@@ -34,7 +34,7 @@ export type NotificationsReadAll = {
     kind?: NotificationKind;
 };
 
-export type NotificationKind = 'complete-profile' | 'asset-expiry' | 'contract-expiry' | 'training-expiry' | 'iaa-assignment' | 'study-affirmation' | 'study-review' | 'study-owner-change' | 'user-name-change' | 'project-deployed';
+export type NotificationKind = 'complete-profile' | 'asset-expiry' | 'contract-expiry' | 'training-expiry' | 'iaa-assignment' | 'study-affirmation' | 'study-review' | 'study-owner-change' | 'user-name-change-request' | 'user-name-change-occurred' | 'project-deployed';
 
 export type Profile = {
     username: string;
@@ -529,9 +529,9 @@ export type ContractImport = {
 export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejected';
 
 /**
- * Derived lifecycle status for a study, intended for display to IG staff only.
+ * Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
  */
-export type StudyLifecycleStatus = 'active' | 'inactive';
+export type StudyLifecycleStatus = 'active' | 'inactive' | 'closed';
 
 export type StudyFeedbackEntry = {
     id: string;
