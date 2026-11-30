@@ -536,16 +536,17 @@ func (e EnvironmentName) Valid() bool {
 
 // Defines values for NotificationKind.
 const (
-	NotificationKindAssetExpiry      NotificationKind = "asset-expiry"
-	NotificationKindCompleteProfile  NotificationKind = "complete-profile"
-	NotificationKindContractExpiry   NotificationKind = "contract-expiry"
-	NotificationKindIaaAssignment    NotificationKind = "iaa-assignment"
-	NotificationKindProjectDeployed  NotificationKind = "project-deployed"
-	NotificationKindStudyAffirmation NotificationKind = "study-affirmation"
-	NotificationKindStudyOwnerChange NotificationKind = "study-owner-change"
-	NotificationKindStudyReview      NotificationKind = "study-review"
-	NotificationKindTrainingExpiry   NotificationKind = "training-expiry"
-	NotificationKindUserNameChange   NotificationKind = "user-name-change"
+	NotificationKindAssetExpiry            NotificationKind = "asset-expiry"
+	NotificationKindCompleteProfile        NotificationKind = "complete-profile"
+	NotificationKindContractExpiry         NotificationKind = "contract-expiry"
+	NotificationKindIaaAssignment          NotificationKind = "iaa-assignment"
+	NotificationKindProjectDeployed        NotificationKind = "project-deployed"
+	NotificationKindStudyAffirmation       NotificationKind = "study-affirmation"
+	NotificationKindStudyOwnerChange       NotificationKind = "study-owner-change"
+	NotificationKindStudyReview            NotificationKind = "study-review"
+	NotificationKindTrainingExpiry         NotificationKind = "training-expiry"
+	NotificationKindUserNameChangeOccurred NotificationKind = "user-name-change-occurred"
+	NotificationKindUserNameChangeRequest  NotificationKind = "user-name-change-request"
 )
 
 // Valid indicates whether the value is a known member of the NotificationKind enum.
@@ -569,7 +570,9 @@ func (e NotificationKind) Valid() bool {
 		return true
 	case NotificationKindTrainingExpiry:
 		return true
-	case NotificationKindUserNameChange:
+	case NotificationKindUserNameChangeOccurred:
+		return true
+	case NotificationKindUserNameChangeRequest:
 		return true
 	default:
 		return false
@@ -705,6 +708,7 @@ func (e StudyApprovalStatus) Valid() bool {
 // Defines values for StudyLifecycleStatus.
 const (
 	StudyLifecycleStatusActive   StudyLifecycleStatus = "active"
+	StudyLifecycleStatusClosed   StudyLifecycleStatus = "closed"
 	StudyLifecycleStatusInactive StudyLifecycleStatus = "inactive"
 )
 
@@ -712,6 +716,8 @@ const (
 func (e StudyLifecycleStatus) Valid() bool {
 	switch e {
 	case StudyLifecycleStatusActive:
+		return true
+	case StudyLifecycleStatusClosed:
 		return true
 	case StudyLifecycleStatusInactive:
 		return true
@@ -1562,7 +1568,7 @@ type Study struct {
 	// LastSignoff Time in RFC3339 format representing when the IAO last confirmed Study details and project access up to date
 	LastSignoff *string `json:"last_signoff,omitempty"`
 
-	// LifecycleStatus Derived lifecycle status for a study, intended for display to IG staff only.
+	// LifecycleStatus Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
 	LifecycleStatus StudyLifecycleStatus `json:"lifecycle_status"`
 
 	// NhsEnglandReference NHS England DARS NIC number
@@ -1728,7 +1734,7 @@ type StudyImport struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
-// StudyLifecycleStatus Derived lifecycle status for a study, intended for display to IG staff only.
+// StudyLifecycleStatus Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
 type StudyLifecycleStatus string
 
 // StudyOwnerUpdate defines model for StudyOwnerUpdate.
