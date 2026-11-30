@@ -67,7 +67,6 @@ services:
     volumes:
       - ../:/repo
       - node_modules:/repo/web/node_modules
-      - cypress_cache:/root/.cache
     environment:
       CYPRESS_baseUrl: "https://nginx:443"
     entrypoint: /bin/sh
@@ -79,4 +78,3 @@ services:
 
 volumes:
   node_modules:
-  cypress_cache:
