@@ -58,8 +58,7 @@ services:
       POSTGRES_DB: dev
 
   cypress:
-    # Must match the cypress version in web/package-lock.json
-    image: cypress/included:15.21.1
+    image: cypress/base:24.20.0
     depends_on:
       - nginx
     working_dir: /repo/web
@@ -67,14 +66,16 @@ services:
     volumes:
       - ../:/repo
       - node_modules:/repo/web/node_modules
+      - cypress_cache:/root/.cache
     environment:
       CYPRESS_baseUrl: "https://nginx:443"
     entrypoint: /bin/sh
     command: >
       -c "
-      CYPRESS_INSTALL_BINARY=0 npm ci &&
+      npm ci &&
       npx cypress run --config-file cypress.config.ts --browser electron
       "
 
 volumes:
   node_modules:
+  cypress_cache:
