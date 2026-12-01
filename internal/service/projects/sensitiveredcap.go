@@ -56,13 +56,18 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	if err := s.validateAssets(data.AssetIds, studyId, environment.Tier); err != nil {
 		return err
 	}
+	var study types.Study
+	if err := s.db.First(&study, "id = ?", studyId).Error; err != nil {
+		return types.NewErrFromGorm(err, "failed to fetch study")
+	}
+
 	tx := s.db.Begin()
 	defer graceful.RollbackTransactionOnPanic(tx)
 	if err := tx.Error; err != nil {
 		return types.NewErrFromGorm(err, "failed to begin create project transaction")
 	}
 
-	linkableProjects, err := s.accessibleRedcapLinkProjects(creator)
+	linkableProjects, err := s.accessibleRedcapLinkProjects(creator, study.ID)
 	if err != nil {
 		tx.Rollback()
 		return err
@@ -96,11 +101,6 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 		return types.NewErrClientInvalidObject("linked project is unavailable")
 	}
 
-	var study types.Study
-	if err := tx.First(&study, "id = ?", studyId).Error; err != nil {
-		tx.Rollback()
-		return types.NewErrFromGorm(err, "failed to fetch study")
-	}
 	project := types.Project{
 		Name:          data.Name,
 		CreatorUserID: creator.ID,
@@ -136,12 +136,22 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
 }
 
-func (s *Service) accessibleRedcapLinkProjects(user types.User) ([]GenericProject, error) {
+func (s *Service) accessibleRedcapLinkProjects(user types.User, studyId uuid.UUID) ([]GenericProject, error) {
 	ids, err := rbac.ProjectIDsWithRole(user, rbac.ProjectOwner)
 	if err != nil {
 		return nil, err
 	}
-	return s.Projects(QueryParams{}, []types.EnvironmentName{}, ids...)
+	visibleProjects, err := s.Projects(QueryParams{}, []types.EnvironmentName{}, ids...)
+	if err != nil {
+		return []GenericProject{}, err
+	}
+	linkableProjects := []GenericProject{}
+	for _, project := range visibleProjects {
+		if project.StudyId == studyId {
+			linkableProjects = append(linkableProjects, project)
+		}
+	}
+	return linkableProjects, nil
 }
 
 func validateRedcapLinkIDs(requested []string, accessible []GenericProject, environment types.EnvironmentName) ([]uuid.UUID, error) {
