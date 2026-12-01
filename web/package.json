@@ -16,15 +16,15 @@
     "test:watch": "node --import tsx --test --watch"
   },
   "dependencies": {
-    "design-system-foundations-public": "^0.1.6",
-    "next": "16.4.5",
+    "design-system-foundations-public": "^0.1.11",
+    "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.91.0",
+    "react-hook-form": "^7.92.0",
     "react-is": "^19.3.1",
     "react-markdown": "^10.1.0",
-    "recharts": "^3.10.1",
-    "uikit-react-public": "^0.43.2"
+    "recharts": "^3.11.1",
+    "uikit-react-public": "^0.53.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -36,8 +36,8 @@
     "cypress": "^15.21.1",
     "cypress-axe": "^1.7.0",
     "eslint": "^10",
-    "eslint-config-next": "^16.4.3",
-    "prettier": "^3.9.10",
+    "eslint-config-next": "^16.4.6",
+    "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.66.0"
