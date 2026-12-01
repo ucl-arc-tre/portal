@@ -8,12 +8,12 @@ UCL is replacing the current Information Governance SharePoint site with the ARC
 All Information Governance records currently held in SharePoint will be transferred to the ARC Services Portal. No information will be lost as part of this move.
 From <transfer date>:
 
-- The Information Governance SharePoint site will become read-only.
+- The Information Governance SharePoint site will become read-only for the moved Studies.
 - The ARC Services Portal will become the primary system for managing Studies that use UCL research data services.
 - Future Study administration and governance activities should be completed through the ARC Services Portal.
 - SharePoint notifications and reminders will cease, and future communications will be issued through the ARC Services Portal.
 
-Once this has been completed, we’ll send you an email so you can log into the Portal and complete next steps.
+Once this has been completed, we’ll send you an email so you can log into the Portal and complete next steps of setting your chosen name and uploading your training certificate to retain access to your Environments.
 
 Kind Regards,
 
