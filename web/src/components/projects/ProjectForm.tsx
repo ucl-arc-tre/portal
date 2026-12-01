@@ -46,6 +46,7 @@ export default function ProjectForm({
   handleCancelCreate,
   editingProject,
 }: Props) {
+  const [canSubmit, setCanSubmit] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [environments, setEnvironments] = useState<Environment[] | null>(null);
@@ -63,8 +64,7 @@ export default function ProjectForm({
     defaultValues: {
       name: "",
       description: "",
-      projectTreIds: [],
-      projectDshIds: [],
+      sensitiveRedcap: { projectTreIds: [], projectDshIds: [] },
       studyId: "",
       environmentId: "",
       assetIds: [],
@@ -88,6 +88,9 @@ export default function ProjectForm({
   const isSensitiveRedcapProject = selectedEnvironment?.name == "Sensitive REDCap";
 
   useEffect(() => {
+    setValue("sensitiveRedcap.projectTreIds", []);
+    setValue("sensitiveRedcap.projectDshIds", []);
+
     if (!isSensitiveRedcapProject) return;
     let cancelled = false;
 
@@ -101,7 +104,7 @@ export default function ProjectForm({
           setLinkedProjectsError(`Failed to load linked projects: ${extractErrorMessage(response)}`);
           return;
         }
-        setLinkedProjects(response.data);
+        setLinkedProjects(response.data.filter((project) => project.study_id === selectedStudyId));
       } catch {
         if (!cancelled) setLinkedProjectsError("Failed to load linked projects. Please reopen the form to try again.");
       }
@@ -111,7 +114,7 @@ export default function ProjectForm({
     return () => {
       cancelled = true;
     };
-  }, [isSensitiveRedcapProject]);
+  }, [isSensitiveRedcapProject, selectedStudyId, setValue]);
 
   const fieldsDisabled = isSubmitting;
   const editing = editingProject !== null && editingProject !== undefined;
@@ -330,8 +333,8 @@ export default function ProjectForm({
             body: {
               name: data.name,
               description: data.description,
-              project_tre_ids: data.projectTreIds,
-              project_dsh_ids: data.projectDshIds,
+              project_tre_ids: data.sensitiveRedcap.projectTreIds,
+              project_dsh_ids: data.sensitiveRedcap.projectDshIds,
               study_id: data.studyId,
               asset_ids: [...new Set(assetIds)],
             },
@@ -398,6 +401,7 @@ export default function ProjectForm({
                 projects={linkedProjects}
                 projectsError={linkedProjectsError}
                 fieldsDisabled={fieldsDisabled}
+                setCanSubmit={setCanSubmit}
               />
             )}
 
@@ -419,11 +423,7 @@ export default function ProjectForm({
               {currentStep === totalSteps && (
                 <Button
                   type="button"
-                  disabled={
-                    isSubmitting ||
-                    !isValid ||
-                    (isSensitiveRedcapProject && (linkedProjects === null || !!linkedProjectsError))
-                  }
+                  disabled={isSubmitting || !isValid || !canSubmit}
                   onClick={handleSubmit((data) => submitProject(data))}
                   cy="submit-project-button"
                 >

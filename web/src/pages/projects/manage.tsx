@@ -23,7 +23,7 @@ import Error from "@/components/ui/Error";
 import ManageProjectTRE from "@/components/projects/tre/ManageProjectTRE";
 import ManageProjectDSH from "@/components/projects/dsh/ManageProjectDSH";
 
-import ManageProjectSensitiveRedcap from "@/components/projects/redcap3/ManageProjectSensitiveRedcap";
+import ManageProjectSensitiveRedcap from "@/components/projects/sensitiveRedcap/ManageProjectSensitiveRedcap";
 
 export default function ManageProjectPage() {
   const router = useRouter();

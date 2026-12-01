@@ -1,5 +1,6 @@
-import { Controller, useFormContext } from "react-hook-form";
-import { HelperText, Label, Textarea } from "@/components/ui/uikitExports";
+import { useEffect } from "react";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { Alert, AlertMessage, HelperText, Label, Textarea } from "@/components/ui/uikitExports";
 import ErrorMessage from "@/components/ui/Error";
 import { Project } from "@/openapi";
 import { ProjectFormData } from "@/types/projects";
@@ -9,15 +10,37 @@ type Props = {
   projects: Project[] | null;
   projectsError: string | null;
   fieldsDisabled: boolean;
+  setCanSubmit: (canSubmit: boolean) => void;
 };
 
 const linkedProjectFields = [
-  { name: "projectTreIds", label: "Linked TRE Projects", environment: "ARC Trusted Research Environment" },
-  { name: "projectDshIds", label: "Linked DSH Projects", environment: "Data Safe Haven" },
+  {
+    name: "sensitiveRedcap.projectTreIds",
+    label: "Linked TRE Projects",
+    environment: "ARC Trusted Research Environment",
+  },
+  {
+    name: "sensitiveRedcap.projectDshIds",
+    label: "Linked DSH Projects",
+    environment: "Data Safe Haven",
+  },
 ] as const;
 
-export default function ProjectFormSensitiveRedcap({ projects, projectsError, fieldsDisabled }: Props) {
+export default function ProjectFormSensitiveRedcap({ projects, projectsError, fieldsDisabled, setCanSubmit }: Props) {
   const { control } = useFormContext<ProjectFormData>();
+  const [projectTreIds, projectDshIds] = useWatch({
+    control,
+    name: ["sensitiveRedcap.projectTreIds", "sensitiveRedcap.projectDshIds"],
+  });
+  const hasLinkedProjects = projectTreIds.length > 0 || projectDshIds.length > 0;
+
+  useEffect(() => {
+    setCanSubmit(hasLinkedProjects);
+  }, [hasLinkedProjects, setCanSubmit]);
+
+  useEffect(() => {
+    return () => setCanSubmit(true);
+  }, [setCanSubmit]);
 
   return (
     <section className={styles.section} aria-label="Sensitive REDCap project details">
@@ -31,6 +54,7 @@ export default function ProjectFormSensitiveRedcap({ projects, projectsError, fi
         <HelperText>Please add a description of the project including the data that will be collected.</HelperText>
       </div>
       {projectsError && <ErrorMessage message={projectsError} />}
+
       {linkedProjectFields.map(({ name, label, environment }) => {
         const options = projects?.filter((project) => project.environment_name === environment) ?? [];
         return (
@@ -80,12 +104,18 @@ export default function ProjectFormSensitiveRedcap({ projects, projectsError, fi
                     ? "Loading projects..."
                     : options.length === 0
                       ? "No projects available to link."
-                      : "Optional. Click a project to select it; click again to deselect."}
+                      : "Select at least one TRE or DSH project. Click again to deselect."}
               </HelperText>
             </div>
           </div>
         );
       })}
+
+      {!hasLinkedProjects && (
+        <Alert type="warning">
+          <AlertMessage>A linked TRE or DSH project is required before submitting.</AlertMessage>
+        </Alert>
+      )}
     </section>
   );
 }
