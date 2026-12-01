@@ -15,35 +15,35 @@ import (
 	"gorm.io/gorm"
 )
 
-func (s *Service) redcapTier3Query() *gorm.DB {
+func (s *Service) sensitiveRedcapQuery() *gorm.DB {
 	return s.db.Model(&types.ProjectSensitiveRedcap{}).
 		Where("project_id IN (?)", s.db.Model(&types.Project{}).Select("id")).
 		Preload("ProjectsTRE").Preload("ProjectsDSH").Preload("Project.Study.Owner").Preload("Project.Environment").Preload("Project.ProjectAssets.Asset")
 }
 
-func (s *Service) ProjectRedcapTier3ById(projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
+func (s *Service) ProjectSensitiveRedcapById(projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
 	project := types.ProjectSensitiveRedcap{}
-	err := s.redcapTier3Query().Where("project_id = ?", projectId).First(&project).Error
+	err := s.sensitiveRedcapQuery().Where("project_id = ?", projectId).First(&project).Error
 	return &project, types.NewErrFromGorm(err, "failed to retrieve REDCap tier 3 project")
 }
 
-func (s *Service) AllProjectsRedcapTier3() ([]types.ProjectSensitiveRedcap, error) {
+func (s *Service) AllProjectsSensitiveRedcap() ([]types.ProjectSensitiveRedcap, error) {
 	projects := []types.ProjectSensitiveRedcap{}
-	err := s.redcapTier3Query().Order("created_at DESC").Find(&projects).Error
+	err := s.sensitiveRedcapQuery().Order("created_at DESC").Find(&projects).Error
 	return projects, types.NewErrFromGorm(err, "failed to retrieve REDCap tier 3 projects")
 }
 
-func (s *Service) ProjectsRedcapTier3ByIds(projectIds ...uuid.UUID) ([]types.ProjectSensitiveRedcap, error) {
+func (s *Service) ProjectsSensitiveRedcapByIds(projectIds ...uuid.UUID) ([]types.ProjectSensitiveRedcap, error) {
 	projects := []types.ProjectSensitiveRedcap{}
 	if len(projectIds) == 0 {
 		return projects, nil
 	}
-	err := s.redcapTier3Query().Where("project_id IN ?", projectIds).Order("created_at DESC").Find(&projects).Error
+	err := s.sensitiveRedcapQuery().Where("project_id IN ?", projectIds).Order("created_at DESC").Find(&projects).Error
 	return projects, types.NewErrFromGorm(err, "failed to retrieve REDCap tier 3 projects")
 }
 
-func (s *Service) CreateProjectRedcapTier3(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveREDCapRequest) error {
-	if !validation.RedcapTier3ProjectNamePattern.MatchString(data.Name) {
+func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveREDCapRequest) error {
+	if !validation.SensitiveRedcapProjectNamePattern.MatchString(data.Name) {
 		return types.NewErrClientInvalidObject("Project name must be 4-14 characters long and contain only lowercase letters and numbers")
 	}
 	if err := s.validateProjectNameUniqueness(data.Name); err != nil {
@@ -129,7 +129,7 @@ func (s *Service) CreateProjectRedcapTier3(creator types.User, studyId uuid.UUID
 		tx.Rollback()
 		return err
 	}
-	if _, err := rbac.AddProjectRedcapTier3OwnerRole(study.ID, project.ID); err != nil {
+	if _, err := rbac.AddProjectSensitiveRedcapOwnerRole(study.ID, project.ID); err != nil {
 		tx.Rollback()
 		return err
 	}

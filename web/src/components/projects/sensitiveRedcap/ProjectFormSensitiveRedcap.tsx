@@ -16,7 +16,7 @@ const linkedProjectFields = [
   { name: "projectDshIds", label: "Linked DSH Projects", environment: "Data Safe Haven" },
 ] as const;
 
-export default function ProjectFormRedcapTier3({ projects, projectsError, fieldsDisabled }: Props) {
+export default function ProjectFormSensitiveRedcap({ projects, projectsError, fieldsDisabled }: Props) {
   const { control } = useFormContext<ProjectFormData>();
 
   return (

@@ -270,7 +270,7 @@ e = some(where (p.eft == allow))
 m = g(r.sub, p.sub) && keyMatch2(r.obj, p.obj) && keyMatch(r.act, p.act)
 `
 
-// AddProjectRedcapTier3OwnerRole lets study owners inherit project ownership.
-func AddProjectRedcapTier3OwnerRole(studyId uuid.UUID, projectId uuid.UUID) (bool, error) {
+// AddProjectSensitiveRedcapOwnerRole lets study owners inherit project ownership.
+func AddProjectSensitiveRedcapOwnerRole(studyId uuid.UUID, projectId uuid.UUID) (bool, error) {
 	return addProjectEnvOwnerRole("sensitiveredcap", studyId, projectId)
 }

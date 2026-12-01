@@ -387,14 +387,14 @@ func (h *Handler) GetProjectsSensitiveredcap(ctx *gin.Context) {
 	}
 	var projects []types.ProjectSensitiveRedcap
 	if canSeeAll {
-		projects, err = h.projects.AllProjectsRedcapTier3()
+		projects, err = h.projects.AllProjectsSensitiveRedcap()
 	} else {
 		ids, roleErr := rbac.ProjectIDsWithRole(user, rbac.ProjectOwner)
 		if roleErr != nil {
 			setError(ctx, roleErr, "Failed to get project IDs")
 			return
 		}
-		projects, err = h.projects.ProjectsRedcapTier3ByIds(ids...)
+		projects, err = h.projects.ProjectsSensitiveRedcapByIds(ids...)
 	}
 	if err != nil {
 		setError(ctx, err, "Failed to get projects")
@@ -425,7 +425,7 @@ func (h *Handler) PostProjectsSensitiveredcap(ctx *gin.Context) {
 		ctx.Status(http.StatusForbidden)
 		return
 	}
-	if err := h.projects.CreateProjectRedcapTier3(user, studyID, data); err != nil {
+	if err := h.projects.CreateProjectSensitiveRedcap(user, studyID, data); err != nil {
 		setError(ctx, err, "Failed to create project")
 		return
 	}
@@ -433,7 +433,7 @@ func (h *Handler) PostProjectsSensitiveredcap(ctx *gin.Context) {
 }
 
 func (h *Handler) GetProjectsSensitiveredcapProjectId(ctx *gin.Context, projectId openapi.ProjectIdParam) {
-	project, err := h.projects.ProjectRedcapTier3ById(projectId)
+	project, err := h.projects.ProjectSensitiveRedcapById(projectId)
 	if err != nil {
 		setError(ctx, err, "Failed to get project")
 		return

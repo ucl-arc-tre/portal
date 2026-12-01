@@ -23,7 +23,7 @@ import Dialog from "../ui/Dialog";
 import styles from "./ProjectForm.module.css";
 import ProjectFormStep1 from "./ProjectFormStep1";
 import ProjectTREStep from "./tre/ProjectFormTRE";
-import ProjectFormRedcapTier3 from "./redcap3/ProjectFormSensitiveRedcap";
+import ProjectFormSensitiveRedcap from "./sensitiveRedcap/ProjectFormSensitiveRedcap";
 import ErrorMessage from "../ui/Error";
 
 type Props = {
@@ -85,10 +85,10 @@ export default function ProjectForm({
   const selectedEnvironment = environments?.find((env) => env.id === selectedEnvironmentId);
   const isTREProject = selectedEnvironment?.name == "ARC Trusted Research Environment";
   const isDSHProject = selectedEnvironment?.name == "Data Safe Haven";
-  const isRedcapTier3Project = selectedEnvironment?.name == "Sensitive REDCap";
+  const isSensitiveRedcapProject = selectedEnvironment?.name == "Sensitive REDCap";
 
   useEffect(() => {
-    if (!isRedcapTier3Project) return;
+    if (!isSensitiveRedcapProject) return;
     let cancelled = false;
 
     const fetchProjects = async () => {
@@ -111,7 +111,7 @@ export default function ProjectForm({
     return () => {
       cancelled = true;
     };
-  }, [isRedcapTier3Project]);
+  }, [isSensitiveRedcapProject]);
 
   const fieldsDisabled = isSubmitting;
   const editing = editingProject !== null && editingProject !== undefined;
@@ -393,8 +393,8 @@ export default function ProjectForm({
               <ProjectTREStep fieldsDisabled={fieldsDisabled} editingProject={editingProject as ProjectTre} />
             )}
 
-            {currentStep === 2 && isRedcapTier3Project && (
-              <ProjectFormRedcapTier3
+            {currentStep === 2 && isSensitiveRedcapProject && (
+              <ProjectFormSensitiveRedcap
                 projects={linkedProjects}
                 projectsError={linkedProjectsError}
                 fieldsDisabled={fieldsDisabled}
@@ -422,7 +422,7 @@ export default function ProjectForm({
                   disabled={
                     isSubmitting ||
                     !isValid ||
-                    (isRedcapTier3Project && (linkedProjects === null || !!linkedProjectsError))
+                    (isSensitiveRedcapProject && (linkedProjects === null || !!linkedProjectsError))
                   }
                   onClick={handleSubmit((data) => submitProject(data))}
                   cy="submit-project-button"
