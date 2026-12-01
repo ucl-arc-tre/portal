@@ -58,7 +58,7 @@ services:
       POSTGRES_DB: dev
 
   cypress:
-    image: cypress/base:24.20.0
+    image: cypress/base:24.0.0
     depends_on:
       - nginx
     working_dir: /repo/web
