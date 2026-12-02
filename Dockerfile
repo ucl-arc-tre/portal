@@ -1,5 +1,5 @@
 # ------------- DEV SECTION ----------------
-FROM golang:1.27.3-alpine AS builder
+FROM golang:1.27.4-alpine AS builder
 
 RUN adduser --uid 1000 --disabled-password user && \
     apk add -U --no-cache ca-certificates
@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # -------------------------------------------
 # Whole repo should be mounted in under /repo
-FROM golang:1.27.3-alpine AS api-dev
+FROM golang:1.27.4-alpine AS api-dev
 
 RUN go install github.com/air-verse/air@latest
 
@@ -49,7 +49,9 @@ ARG NODE_ENV=production
 ENV NODE_ENV=$NODE_ENV
 
 # Will use .env.$(NODE_ENV)
-RUN --mount=type=cache,target=/app/node_modules \
+# Cache npm's download cache, not node_modules: npm ci always deletes node_modules before
+# installing, so a node_modules cache would never be reused.
+RUN --mount=type=cache,target=/root/.npm \
   npm ci --ignore-scripts && \
   npm run build
 
