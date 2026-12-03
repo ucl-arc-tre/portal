@@ -257,8 +257,8 @@ export default function ManageProjectTRE(props: Props) {
             Please review the below project details, members, and assets before approving this project.
           </p>
           <div className={styles["approval-actions"]}>
-            <Button onClick={handleApprove} disabled={isApproving} size="large" cy="accept-project-button">
-              {isApproving ? "Approving..." : "Accept Project"}
+            <Button onClick={handleApprove} disabled={isApproving} size="large" cy="approve-project-button">
+              {isApproving ? "Approving..." : "Approve Project"}
             </Button>
           </div>
         </div>
