@@ -20,7 +20,7 @@ Currently, the entities within the portal have the following relationships:
    `brew install pre-commit`), then run `pre-commit install` to set up the git hooks.
 3. Install the prerequisites: [node](https://nodejs.org/en/download),
    [go](https://go.dev/doc/install), and [Docker](https://docs.docker.com/get-started/get-docker/).
-4. Run `cd web && npm install` to install frontend dependencies.
+4. Run `cd web && npm install -D` to install frontend dependencies.
 5. Create `deploy/dev/oauth2-proxy.cfg` from
    [deploy/dev/oauth2-proxy.sample.cfg](./deploy/dev/oauth2-proxy.sample.cfg).
 6. Create `deploy/dev/config.yaml` from
