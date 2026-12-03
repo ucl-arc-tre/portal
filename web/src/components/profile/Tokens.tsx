@@ -125,7 +125,7 @@ export default function Tokens(props: Props) {
       <Box>
         <div className={styles["title-container"]}>
           <h3>{environmentTitle} API Tokens</h3>
-          <Button onClick={handleCreateClick} data-cy="create-token-button">
+          <Button onClick={handleCreateClick} data-cy={`create-token-button-${environment}`}>
             Create
           </Button>
         </div>

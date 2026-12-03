@@ -12,7 +12,7 @@ describe("Create use and delete TRE API tokens end-to-end", () => {
     cy.becomeApprovedResearcher();
 
     cy.visit("/profile");
-    cy.get('[data-cy="create-token-button"]').click();
+    cy.get('[data-cy="create-token-button-tre"]').click();
     cy.get('[data-cy="create-token-form"]').should("be.visible");
     cy.get('[name="name"]').type(tokenName);
     cy.get('button[aria-disabled="false"][type="submit"]').click();
