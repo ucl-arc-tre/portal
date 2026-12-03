@@ -1,6 +1,7 @@
 package tre
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"testing"
@@ -218,4 +219,30 @@ func TestToApiProjectResponse(t *testing.T) {
 
 	// Requested revision
 	assert.Equal(t, "2026-07-16T14:04:32Z", response.RequestedVersionUpdatedAt)
+}
+
+func TestToApiRedcapAccess(t *testing.T) {
+	response := toApiRedcapAccess(map[string][]int{
+		"zeta":  {3, 7},
+		"alpha": {},
+		"mid":   nil,
+	})
+	require.Len(t, response, 3)
+	assert.Equal(t, "alpha", response[0].TreProject)
+	assert.Equal(t, "mid", response[1].TreProject)
+	assert.Equal(t, "zeta", response[2].TreProject)
+	assert.Equal(t, []int{3, 7}, response[2].RedcapProjectIds)
+
+	bytes, err := json.Marshal(response)
+	require.NoError(t, err)
+	assert.JSONEq(t, `[{"tre_project":"alpha","redcap_project_ids":[]},{"tre_project":"mid","redcap_project_ids":[]},{"tre_project":"zeta","redcap_project_ids":[3,7]}]`, string(bytes))
+}
+
+func TestToApiRedcapAccessEmpty(t *testing.T) {
+	bytes, err := json.Marshal(toApiRedcapAccess(map[string][]int{}))
+	require.NoError(t, err)
+	assert.Equal(t, "[]", string(bytes))
+	bytes, err = json.Marshal(toApiRedcapAccess(nil))
+	require.NoError(t, err)
+	assert.Equal(t, "[]", string(bytes))
 }

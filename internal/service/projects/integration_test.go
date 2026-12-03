@@ -36,6 +36,8 @@ func migrate(db *gorm.DB) error {
 		&types.Environment{},
 		&types.Project{},
 		&types.ProjectTRE{},
+		&types.ProjectDSH{},
+		&types.ProjectSensitiveRedcap{},
 		&types.ProjectTRERoleBinding{},
 		&types.ProjectTREUserConfig{},
 		&types.ProjectTREVMImage{},
@@ -470,4 +472,50 @@ func createNonTREProject(
 		Status:                        status,
 	}
 	require.NoError(t, db.Create(&nonTREProjectTRE).Error)
+}
+
+func TestIntegration_RedcapAccess(t *testing.T) {
+	svc, study, creator, treEnv, otherEnv := setupProjectTRETest(t)
+
+	live1 := createTREProject(t, svc.db, "live1", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	live2 := createTREProject(t, svc.db, "live2", study, creator, treEnv, types.ProjectTREStatusPendingCreation)
+	createTREProject(t, svc.db, "unlinked", study, creator, treEnv, types.ProjectTREStatusPendingDeletion)
+	incomplete := createTREProject(t, svc.db, "incomplete", study, creator, treEnv, types.ProjectTREStatusIncomplete)
+	deleted := createTREProject(t, svc.db, "deleted", study, creator, treEnv, types.ProjectTREStatusDeleted)
+
+	newRedcap := func(name string, redcapID *int) *types.ProjectSensitiveRedcap {
+		project := types.Project{Name: name, StudyID: study.ID, CreatorUserID: creator.ID, EnvironmentID: otherEnv.ID}
+		require.NoError(t, svc.db.Create(&project).Error)
+		redcap := types.ProjectSensitiveRedcap{ProjectID: project.ID, RedcapProjectID: redcapID}
+		require.NoError(t, svc.db.Create(&redcap).Error)
+		return &redcap
+	}
+	link := func(redcap *types.ProjectSensitiveRedcap, tres ...*types.ProjectTRE) {
+		for _, tre := range tres {
+			require.NoError(t, svc.db.Model(redcap).Association("ProjectsTRE").Append(tre))
+		}
+	}
+	intPtr := func(i int) *int { return &i }
+
+	// multiple REDCap projects for one TRE project; one REDCap project for many TRE projects
+	shared := newRedcap("shared", intPtr(20))
+	link(shared, live1, live2, incomplete, deleted)
+	link(newRedcap("second", intPtr(5)), live1)
+	link(newRedcap("third", intPtr(12)), live1)
+	// excluded: no REDCap id, soft-deleted REDCap row, soft-deleted portal project
+	link(newRedcap("noid", nil), live1, live2)
+	softDeletedRow := newRedcap("deletedrow", intPtr(30))
+	link(softDeletedRow, live1)
+	require.NoError(t, svc.db.Delete(softDeletedRow).Error)
+	deletedProject := newRedcap("deletedproj", intPtr(40))
+	link(deletedProject, live1)
+	require.NoError(t, svc.db.Delete(&types.Project{}, "id = ?", deletedProject.ProjectID).Error)
+
+	access, err := svc.RedcapAccess()
+	require.NoError(t, err)
+	assert.Equal(t, map[string][]int{
+		"live1":    {5, 12, 20},
+		"live2":    {20},
+		"unlinked": {},
+	}, access)
 }

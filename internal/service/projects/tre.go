@@ -383,6 +383,21 @@ func (s *Service) genericProjectsQuery() *gorm.DB {
 // Retrieve all active TRE projects together with role bindings and members.
 // Only projects with pending creation, deployed, or pending deletion status
 // are returned
+// restricts a project_tres query to live TRE projects: in the TRE environment,
+// with a non-deleted portal project and a status that is not incomplete/pending-approval/deleted
+func liveProjectTREs(db *gorm.DB) *gorm.DB {
+	return db.
+		Joins("join projects on projects.id = project_tres.project_id").
+		Joins("join environments on environments.id = projects.environment_id").
+		Where("environments.name = ?", environments.TRE).
+		Where("projects.deleted_at IS NULL").
+		Where("project_tres.status IN ?", []types.ProjectTREStatus{
+			types.ProjectTREStatusPendingCreation,
+			types.ProjectTREStatusDeployed,
+			types.ProjectTREStatusPendingDeletion,
+		})
+}
+
 func (s *Service) AllProjectTREs() ([]types.ProjectTRE, error) {
 	var projectTREs []types.ProjectTRE
 	err := s.db.
@@ -392,15 +407,7 @@ func (s *Service) AllProjectTREs() ([]types.ProjectTRE, error) {
 		Preload("Project.Study.StudyAdmins.User").
 		Preload("UserConfigs.User").
 		Preload("UserConfigs.DesktopImage").
-		Joins("join projects on projects.id = project_tres.project_id").
-		Joins("join environments on environments.id = projects.environment_id").
-		Where("environments.name = ?", environments.TRE).
-		Where("projects.deleted_at IS NULL").
-		Where("project_tres.status IN ?", []types.ProjectTREStatus{
-			types.ProjectTREStatusPendingCreation,
-			types.ProjectTREStatusDeployed,
-			types.ProjectTREStatusPendingDeletion,
-		}).
+		Scopes(liveProjectTREs).
 		Find(&projectTREs).Error
 
 	return projectTREs, types.NewErrFromGorm(err, "failed to retrieve project TREs")

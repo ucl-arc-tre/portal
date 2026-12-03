@@ -90,6 +90,26 @@ paths:
           description: Internal server error
         default:
           description: Unexpected error
+  /redcap/access:
+    get:
+      description: For each live TRE project, the REDCap project IDs it may access
+      security:
+        - JWT: ["redcap:r"]
+      responses:
+        "200":
+          description: Access list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RedcapAccess"
+        "401":
+          description: Unauthenticated
+        "500":
+          description: Internal server error
+        default:
+          description: Unexpected error
   /projects/{projectName}:
     parameters:
       - in: path
@@ -134,6 +154,18 @@ components:
       bearerFormat: JWT
 
   schemas:
+    RedcapAccess:
+      type: object
+      required: [tre_project, redcap_project_ids]
+      properties:
+        tre_project:
+          type: string
+          description: Unique TRE project name
+        redcap_project_ids:
+          type: array
+          items:
+            type: integer
+          description: REDCap project IDs this TRE project may access
     Ping:
       type: object
       required:

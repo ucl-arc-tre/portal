@@ -3,6 +3,8 @@ package tre
 import (
 	"errors"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -82,6 +84,30 @@ func (h *Handler) GetProjects(c *gin.Context) {
 		response = append(response, toApiProjectResponse(tre))
 	}
 	c.JSON(http.StatusOK, response)
+}
+
+func (h *Handler) GetRedcapAccess(ctx *gin.Context) {
+	access, err := h.projects.RedcapAccess()
+	if err != nil {
+		setError(ctx, err)
+		return
+	}
+	ctx.JSON(http.StatusOK, toApiRedcapAccess(access))
+}
+
+// converts to a list sorted by TRE project name; never nil so it serialises as []
+func toApiRedcapAccess(access map[string][]int) []openapi.RedcapAccess {
+	response := make([]openapi.RedcapAccess, 0, len(access))
+	for name, ids := range access {
+		if ids == nil {
+			ids = []int{}
+		}
+		response = append(response, openapi.RedcapAccess{TreProject: name, RedcapProjectIds: ids})
+	}
+	slices.SortFunc(response, func(a, b openapi.RedcapAccess) int {
+		return strings.Compare(a.TreProject, b.TreProject)
+	})
+	return response
 }
 
 func (h *Handler) PostProjectsProjectName(ctx *gin.Context, projectName string) {

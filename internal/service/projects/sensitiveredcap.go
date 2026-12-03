@@ -171,3 +171,56 @@ func validateRedcapLinkIDs(requested []string, accessible []GenericProject, envi
 	}
 	return slices.Collect(maps.Keys(ids)), nil
 }
+
+// For each live TRE project (keyed by name) the REDCap project ids it may access.
+// Ids are de-duplicated within a TRE project and sorted ascending.
+func (s *Service) RedcapAccess() (map[string][]int, error) {
+	treProjects := []struct {
+		ID   uuid.UUID
+		Name string
+	}{}
+	err := s.db.Model(&types.ProjectTRE{}).
+		Scopes(liveProjectTREs).
+		Select("project_tres.id AS id, projects.name AS name").
+		Find(&treProjects).Error
+	if err != nil {
+		return nil, types.NewErrFromGorm(err, "failed to retrieve live TRE projects")
+	}
+	access := make(map[string][]int, len(treProjects))
+	nameByID := make(map[uuid.UUID]string, len(treProjects))
+	treIDs := make([]uuid.UUID, 0, len(treProjects))
+	for _, p := range treProjects {
+		access[p.Name] = []int{}
+		nameByID[p.ID] = p.Name
+		treIDs = append(treIDs, p.ID)
+	}
+	if len(treIDs) == 0 {
+		return access, nil
+	}
+
+	links := []struct {
+		ProjectTREID    uuid.UUID
+		RedcapProjectID int
+	}{}
+	err = s.db.Table("project_tres_project_sensitive_redcaps AS link").
+		Select("link.project_tre_id AS project_tre_id, psr.redcap_project_id AS redcap_project_id").
+		Joins("JOIN project_sensitive_redcaps psr ON psr.id = link.project_sensitive_redcap_id").
+		Joins("JOIN projects rp ON rp.id = psr.project_id").
+		Where("link.project_tre_id IN ?", treIDs).
+		Where("psr.deleted_at IS NULL").
+		Where("rp.deleted_at IS NULL").
+		Where("psr.redcap_project_id IS NOT NULL").
+		Find(&links).Error
+	if err != nil {
+		return nil, types.NewErrFromGorm(err, "failed to retrieve REDCap access links")
+	}
+	for _, link := range links {
+		name := nameByID[link.ProjectTREID]
+		access[name] = append(access[name], link.RedcapProjectID)
+	}
+	for name, ids := range access {
+		slices.Sort(ids)
+		access[name] = slices.Compact(ids)
+	}
+	return access, nil
+}

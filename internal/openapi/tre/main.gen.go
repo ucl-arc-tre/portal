@@ -166,6 +166,15 @@ type ProjectUpdate struct {
 // ProjectUpdateStatus Current status of the project in the TRE
 type ProjectUpdateStatus string
 
+// RedcapAccess defines model for RedcapAccess.
+type RedcapAccess struct {
+	// RedcapProjectIds REDCap project IDs this TRE project may access
+	RedcapProjectIds []int `json:"redcap_project_ids"`
+
+	// TreProject Unique TRE project name
+	TreProject string `json:"tre_project"`
+}
+
 // UserStatus defines model for UserStatus.
 type UserStatus struct {
 	// IsApprovedResearcher Is the user an approved researcher?
@@ -228,6 +237,9 @@ type ServerInterface interface {
 
 	// (POST /projects/{projectName})
 	PostProjectsProjectName(c *gin.Context, projectName string)
+
+	// (GET /redcap/access)
+	GetRedcapAccess(c *gin.Context)
 
 	// (GET /user-status)
 	GetUserStatus(c *gin.Context, params GetUserStatusParams)
@@ -300,6 +312,21 @@ func (siw *ServerInterfaceWrapper) PostProjectsProjectName(c *gin.Context) {
 	}
 
 	siw.Handler.PostProjectsProjectName(c, projectName)
+}
+
+// GetRedcapAccess operation middleware
+func (siw *ServerInterfaceWrapper) GetRedcapAccess(c *gin.Context) {
+
+	c.Set(string(JWTScopes), []string{"redcap:r"})
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRedcapAccess(c)
 }
 
 // GetUserStatus operation middleware
@@ -377,5 +404,6 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/user-status", wrapper.GetUserStatus)
 	router.POST(options.BaseURL+"/vm-images", wrapper.PostVmImages)
 	router.GET(options.BaseURL+"/projects", wrapper.GetProjects)
+	router.GET(options.BaseURL+"/redcap/access", wrapper.GetRedcapAccess)
 	router.POST(options.BaseURL+"/projects/:projectName", wrapper.PostProjectsProjectName)
 }

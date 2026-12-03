@@ -229,6 +229,8 @@ type ProjectSensitiveRedcap struct {
 	ModelAuditable
 	ProjectID   uuid.UUID `gorm:"not null;index"`
 	Description string    `gorm:"not null;default:''"`
+	// The REDCap-side project id, populated once the project is created in REDCap (#1073)
+	RedcapProjectID *int `gorm:"uniqueIndex"`
 
 	// Relationships
 	Project     Project      `gorm:"foreignKey:ProjectID"`
