@@ -19,6 +19,8 @@ func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openap
 		environmentName = environments.TRE
 	case openapi.GetTokensEnvironmentParamsEnvironmentDsh:
 		environmentName = environments.DSH
+	case openapi.GetTokensEnvironmentParamsEnvironmentRedcap:
+		environmentName = environments.SensitiveRedCap
 	}
 
 	dshId, err := h.environments.EnvironmentId(environmentName)
@@ -53,16 +55,7 @@ func (h *Handler) PostTokensEnvironment(
 		return
 	}
 
-	environmentName := types.EnvironmentName("")
-	scopes := []string{}
-	switch environmentParam {
-	case openapi.PostTokensEnvironmentParamsEnvironmentTre:
-		environmentName = environments.TRE
-		scopes = []string{"tre:r", "tre:w"} // defined by the OpenAPI schema
-	case openapi.PostTokensEnvironmentParamsEnvironmentDsh:
-		environmentName = environments.DSH
-		scopes = []string{"dsh:r", "dsh:w"} // defined by the OpenAPI schema
-	}
+	environmentName, scopes := tokenEnvironmentAndScopes(environmentParam)
 	dshId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
@@ -101,6 +94,8 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 		environmentName = environments.TRE
 	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh:
 		environmentName = environments.DSH
+	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentRedcap:
+		environmentName = environments.SensitiveRedCap
 	}
 
 	tokenUUID, err := parseUUIDOrSetError(ctx, tokenId)
@@ -117,4 +112,19 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 		return
 	}
 	ctx.Status(http.StatusNoContent)
+}
+
+// The environment and scopes for a new token. The scopes are defined by the OpenAPI schemas
+func tokenEnvironmentAndScopes(
+	environmentParam openapi.PostTokensEnvironmentParamsEnvironment,
+) (types.EnvironmentName, []string) {
+	switch environmentParam {
+	case openapi.PostTokensEnvironmentParamsEnvironmentTre:
+		return environments.TRE, []string{"tre:r", "tre:w"}
+	case openapi.PostTokensEnvironmentParamsEnvironmentDsh:
+		return environments.DSH, []string{"dsh:r", "dsh:w"}
+	case openapi.PostTokensEnvironmentParamsEnvironmentRedcap:
+		return environments.SensitiveRedCap, []string{"redcap:r"}
+	}
+	return types.EnvironmentName(""), []string{}
 }

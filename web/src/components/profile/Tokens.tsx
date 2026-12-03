@@ -11,7 +11,7 @@ import { Alert, AlertMessage, HelperText, Label } from "../ui/uikitExports";
 import Error from "../ui/Error";
 
 type Props = {
-  environment: "tre" | "dsh";
+  environment: "tre" | "dsh" | "redcap";
 };
 
 type FormData = {
@@ -28,7 +28,8 @@ export default function Tokens(props: Props) {
   const [tokenValue, setTokenValue] = useState<string | null>(null);
 
   const { environment } = props;
-  const environmentTitle = environment.toLocaleUpperCase();
+  const environmentTitle = environment === "redcap" ? "REDCap proxy" : environment.toLocaleUpperCase();
+  const apiSpec = environment === "redcap" ? "tre" : environment;
 
   useEffect(() => {
     const fetchTokens = async () => {
@@ -133,10 +134,12 @@ export default function Tokens(props: Props) {
           <div className={styles.list}>
             <p>No items to display</p>
             <HelperText>
-              <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environment}.yaml`}>
+              <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${apiSpec}.yaml`}>
                 {environmentTitle} API
               </TextLink>{" "}
-              tokens can be used to query the state of approved researchers and studies from the portal.
+              {environment === "redcap"
+                ? "tokens can only be used to read which REDCap projects each TRE project may access."
+                : "tokens can be used to query the state of approved researchers and studies from the portal."}
             </HelperText>
           </div>
         )}
@@ -222,13 +225,15 @@ export default function Tokens(props: Props) {
             <div className={styles["token-container"]}>
               <Alert type="info">
                 Use this bearer token for the{" "}
-                <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environment}.yaml`}>
+                <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${apiSpec}.yaml`}>
                   {environmentTitle} API
                 </TextLink>{" "}
                 with e.g.
                 <p className={styles.code}>
                   {environment === "dsh" &&
                     `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/dsh/api/v0/approved-researchers`}
+                  {environment === "redcap" &&
+                    `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/redcap/access`}
                   {environment === "tre" &&
                     `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/user-status?username=bob`}
                 </p>

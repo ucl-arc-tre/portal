@@ -7,11 +7,19 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
+	"github.com/ucl-arc-tre/portal/internal/service/tokens"
 	"github.com/ucl-arc-tre/portal/internal/service/tokens/verify"
 )
 
+type claimsParser interface {
+	ParseClaims(rawToken string) (*tokens.Claims, error)
+}
+
 func NewJWT() func(*gin.Context) {
-	verify := verify.New()
+	return newJWT(verify.New())
+}
+
+func newJWT(verify claimsParser) func(*gin.Context) {
 	return func(ctx *gin.Context) {
 		rawToken, err := extractTokenFromHeader(ctx.GetHeader("Authorization"))
 		if err != nil {

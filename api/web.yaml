@@ -1685,6 +1685,7 @@ components:
         enum:
           - dsh
           - tre
+          - redcap
     UserFindParam:
       in: query
       name: find

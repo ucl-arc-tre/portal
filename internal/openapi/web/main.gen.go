@@ -749,14 +749,17 @@ func (e TrainingKind) Valid() bool {
 
 // Defines values for EnvironmentParam.
 const (
-	EnvironmentParamDsh EnvironmentParam = "dsh"
-	EnvironmentParamTre EnvironmentParam = "tre"
+	EnvironmentParamDsh    EnvironmentParam = "dsh"
+	EnvironmentParamRedcap EnvironmentParam = "redcap"
+	EnvironmentParamTre    EnvironmentParam = "tre"
 )
 
 // Valid indicates whether the value is a known member of the EnvironmentParam enum.
 func (e EnvironmentParam) Valid() bool {
 	switch e {
 	case EnvironmentParamDsh:
+		return true
+	case EnvironmentParamRedcap:
 		return true
 	case EnvironmentParamTre:
 		return true
@@ -785,14 +788,17 @@ func (e PatchProjectsTreProjectIdStatusParamsStatus) Valid() bool {
 
 // Defines values for GetTokensEnvironmentParamsEnvironment.
 const (
-	GetTokensEnvironmentParamsEnvironmentDsh GetTokensEnvironmentParamsEnvironment = "dsh"
-	GetTokensEnvironmentParamsEnvironmentTre GetTokensEnvironmentParamsEnvironment = "tre"
+	GetTokensEnvironmentParamsEnvironmentDsh    GetTokensEnvironmentParamsEnvironment = "dsh"
+	GetTokensEnvironmentParamsEnvironmentRedcap GetTokensEnvironmentParamsEnvironment = "redcap"
+	GetTokensEnvironmentParamsEnvironmentTre    GetTokensEnvironmentParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the GetTokensEnvironmentParamsEnvironment enum.
 func (e GetTokensEnvironmentParamsEnvironment) Valid() bool {
 	switch e {
 	case GetTokensEnvironmentParamsEnvironmentDsh:
+		return true
+	case GetTokensEnvironmentParamsEnvironmentRedcap:
 		return true
 	case GetTokensEnvironmentParamsEnvironmentTre:
 		return true
@@ -803,14 +809,17 @@ func (e GetTokensEnvironmentParamsEnvironment) Valid() bool {
 
 // Defines values for PostTokensEnvironmentParamsEnvironment.
 const (
-	PostTokensEnvironmentParamsEnvironmentDsh PostTokensEnvironmentParamsEnvironment = "dsh"
-	PostTokensEnvironmentParamsEnvironmentTre PostTokensEnvironmentParamsEnvironment = "tre"
+	PostTokensEnvironmentParamsEnvironmentDsh    PostTokensEnvironmentParamsEnvironment = "dsh"
+	PostTokensEnvironmentParamsEnvironmentRedcap PostTokensEnvironmentParamsEnvironment = "redcap"
+	PostTokensEnvironmentParamsEnvironmentTre    PostTokensEnvironmentParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the PostTokensEnvironmentParamsEnvironment enum.
 func (e PostTokensEnvironmentParamsEnvironment) Valid() bool {
 	switch e {
 	case PostTokensEnvironmentParamsEnvironmentDsh:
+		return true
+	case PostTokensEnvironmentParamsEnvironmentRedcap:
 		return true
 	case PostTokensEnvironmentParamsEnvironmentTre:
 		return true
@@ -821,14 +830,17 @@ func (e PostTokensEnvironmentParamsEnvironment) Valid() bool {
 
 // Defines values for DeleteTokensEnvironmentTokenIdParamsEnvironment.
 const (
-	DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh DeleteTokensEnvironmentTokenIdParamsEnvironment = "dsh"
-	DeleteTokensEnvironmentTokenIdParamsEnvironmentTre DeleteTokensEnvironmentTokenIdParamsEnvironment = "tre"
+	DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh    DeleteTokensEnvironmentTokenIdParamsEnvironment = "dsh"
+	DeleteTokensEnvironmentTokenIdParamsEnvironmentRedcap DeleteTokensEnvironmentTokenIdParamsEnvironment = "redcap"
+	DeleteTokensEnvironmentTokenIdParamsEnvironmentTre    DeleteTokensEnvironmentTokenIdParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the DeleteTokensEnvironmentTokenIdParamsEnvironment enum.
 func (e DeleteTokensEnvironmentTokenIdParamsEnvironment) Valid() bool {
 	switch e {
 	case DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh:
+		return true
+	case DeleteTokensEnvironmentTokenIdParamsEnvironmentRedcap:
 		return true
 	case DeleteTokensEnvironmentTokenIdParamsEnvironmentTre:
 		return true
