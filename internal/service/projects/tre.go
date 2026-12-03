@@ -380,11 +380,10 @@ func (s *Service) genericProjectsQuery() *gorm.DB {
 		Joins("left join project_dshes pd on pd.project_id = projects.id")
 }
 
-// Retrieve all active TRE projects together with role bindings and members.
-// Only projects with pending creation, deployed, or pending deletion status
-// are returned
-// restricts a project_tres query to live TRE projects: in the TRE environment,
-// with a non-deleted portal project and a status that is not incomplete/pending-approval/deleted
+// liveProjectTREs restricts a project_tres query to live TRE projects. It is an
+// allowlist: the portal project is not soft-deleted, it belongs to the TRE
+// environment, and the TRE status is pending-creation, deployed or
+// pending-deletion.
 func liveProjectTREs(db *gorm.DB) *gorm.DB {
 	return db.
 		Joins("join projects on projects.id = project_tres.project_id").
@@ -398,6 +397,9 @@ func liveProjectTREs(db *gorm.DB) *gorm.DB {
 		})
 }
 
+// Retrieve all active TRE projects together with role bindings and members.
+// Only projects with pending creation, deployed, or pending deletion status
+// are returned.
 func (s *Service) AllProjectTREs() ([]types.ProjectTRE, error) {
 	var projectTREs []types.ProjectTRE
 	err := s.db.
