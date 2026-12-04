@@ -441,6 +441,20 @@ func (h *Handler) GetProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 	ctx.JSON(http.StatusOK, h.sensitiveRedcapToOpenApi(*project))
 }
 
+func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectId openapi.ProjectIdParam) {
+	data := openapi.ProjectSensitiveREDCapUpdate{}
+	if err := bindJSONOrSetError(ctx, &data); err != nil {
+		return
+	}
+	user := middleware.GetUser(ctx)
+	err := h.projects.UpdateProjectSensitiveRedcap(user, projectId, data)
+	if err != nil {
+		setError(ctx, err, "Failed to get project")
+		return
+	}
+	ctx.Status(http.StatusNoContent)
+}
+
 func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveREDCap {
 	assets := []openapi.Asset{}
 	assetIDs := []string{}

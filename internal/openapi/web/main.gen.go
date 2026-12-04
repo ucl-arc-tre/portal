@@ -1401,6 +1401,9 @@ type ProjectSensitiveREDCapRequest struct {
 	StudyId string `json:"study_id"`
 }
 
+// ProjectSensitiveREDCapUpdate Base REDCap (Tier 3) project properties
+type ProjectSensitiveREDCapUpdate = ProjectSensitiveREDCapBase
+
 // ProjectTRE A TRE project with base project details and environment-specific data
 type ProjectTRE struct {
 	// AirlockOutboundWhitelist List of IPs or FQDNs to whitelist for egress for this project (can be empty)
@@ -2068,6 +2071,9 @@ type PostProfileTrainingJSONRequestBody = ProfileTrainingUpdate
 // PostProjectsSensitiveredcapJSONRequestBody defines body for PostProjectsSensitiveredcap for application/json ContentType.
 type PostProjectsSensitiveredcapJSONRequestBody = ProjectSensitiveREDCapRequest
 
+// PutProjectsSensitiveredcapProjectIdJSONRequestBody defines body for PutProjectsSensitiveredcapProjectId for application/json ContentType.
+type PutProjectsSensitiveredcapProjectIdJSONRequestBody = ProjectSensitiveREDCapUpdate
+
 // PostProjectsTreJSONRequestBody defines body for PostProjectsTre for application/json ContentType.
 type PostProjectsTreJSONRequestBody = ProjectTRERequest
 
@@ -2208,6 +2214,9 @@ type ServerInterface interface {
 
 	// (GET /projects/sensitiveredcap/{projectId})
 	GetProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
+
+	// (PUT /projects/sensitiveredcap/{projectId})
+	PutProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
 
 	// (GET /projects/tre)
 	GetProjectsTre(c *gin.Context)
@@ -2861,6 +2870,31 @@ func (siw *ServerInterfaceWrapper) GetProjectsSensitiveredcapProjectId(c *gin.Co
 	}
 
 	siw.Handler.GetProjectsSensitiveredcapProjectId(c, projectId)
+}
+
+// PutProjectsSensitiveredcapProjectId operation middleware
+func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId ProjectIdParam
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", c.Param("projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter projectId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PutProjectsSensitiveredcapProjectId(c, projectId)
 }
 
 // GetProjectsTre operation middleware
@@ -4286,6 +4320,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/projects/sensitiveredcap", wrapper.GetProjectsSensitiveredcap)
 	router.POST(options.BaseURL+"/projects/sensitiveredcap", wrapper.PostProjectsSensitiveredcap)
 	router.GET(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.GetProjectsSensitiveredcapProjectId)
+	router.PUT(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.PutProjectsSensitiveredcapProjectId)
 	router.GET(options.BaseURL+"/assets", wrapper.GetAssets)
 	router.GET(options.BaseURL+"/studies/:studyId/assets", wrapper.GetStudiesStudyIdAssets)
 	router.POST(options.BaseURL+"/studies/:studyId/assets", wrapper.PostStudiesStudyIdAssets)

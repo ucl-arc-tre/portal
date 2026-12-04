@@ -44,3 +44,8 @@ type DSHMemberImportRecord struct {
 func (d DSHMemberImportRecord) IsExternal() bool {
 	return entra.IsExternalUsername(types.Username(d.MemEmailAddress))
 }
+
+type SensitiveRedcapLinkableProjects struct {
+	TRE []types.ProjectTRE
+	DSH []types.ProjectDSH
+}
