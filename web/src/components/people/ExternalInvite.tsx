@@ -52,6 +52,12 @@ export default function ExternalInvite() {
       {isDialogVisible && (
         <Dialog setDialogOpen={setDialogVisible}>
           <h2>Invite a researcher to the portal</h2>
+          <Alert type="info">
+            <AlertMessage>
+              Please remember that a contract will need to be uploaded to the relevant Studies for any external
+              researchers you invite.
+            </AlertMessage>
+          </Alert>
           <form onSubmit={handleSubmit} className={"form"}>
             <Label htmlFor="email">
               <Input
