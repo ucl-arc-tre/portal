@@ -94,4 +94,27 @@ describe("Sensitive REDCap project creation end-to-end", () => {
       .and("include", `projectId=${treProjectId}`);
     cy.contains("Linked DSH Projects").should("be.visible");
   });
+
+  it("staff member should be able to edit the REDCap project's description", () => {
+    const updatedDescription = "Updated Sensitive REDCap project description";
+    cy.loginAsStaff();
+
+    cy.intercept("PUT", "/web/api/v0/projects/sensitiveredcap/*").as("updateRedcapProject");
+    cy.visit("/projects");
+    cy.contains(projectTitle).should("be.visible").click();
+    cy.contains("button", "Edit Project").click();
+    cy.get('[data-cy="next-form-page-button"]').click();
+    cy.get('[name="description"]').should("have.value", projectDescription).clear().type(updatedDescription);
+    cy.get('[data-cy="submit-project-button"]').click();
+
+    cy.wait("@updateRedcapProject").then(({ request, response }) => {
+      expect(response?.statusCode).to.equal(204);
+      expect(request.body.description).to.equal(updatedDescription);
+      expect(request.body.project_tre_ids).to.deep.equal([treProjectId]);
+    });
+    cy.contains(updatedDescription).should("be.visible");
+    cy.reload();
+    cy.contains(updatedDescription).should("be.visible");
+    cy.contains("a", treProjectTitle).should("be.visible");
+  });
 });
