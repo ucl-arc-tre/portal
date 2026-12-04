@@ -40,6 +40,8 @@ services:
       context: ../..
       target: web-frontend-dev
     restart: on-failure
+    environment:
+      NEXT_WATCH_POLL_INTERVAL_MS: "500"
     volumes:
       - type: bind
         source: ../..
