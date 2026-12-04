@@ -15,11 +15,10 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
   gap: 1rem;
-
-  button {
-    height: auto;
-  }
 }
 
 .review-hint {
