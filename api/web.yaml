@@ -1138,7 +1138,7 @@ paths:
         default:
           description: Unexpected error
     put:
-      description: Update a REDCap (Tier 3)
+      description: Update a REDCap (Tier 3) project
       parameters:
         - $ref: "#/components/parameters/ProjectIdParam"
       requestBody:

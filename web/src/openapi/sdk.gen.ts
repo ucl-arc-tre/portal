@@ -449,7 +449,7 @@ export const postProjectsSensitiveredcap = <ThrowOnError extends boolean = false
 export const getProjectsSensitiveredcapByProjectId = <ThrowOnError extends boolean = false>(options: Options<GetProjectsSensitiveredcapByProjectIdData, ThrowOnError>): RequestResult<GetProjectsSensitiveredcapByProjectIdResponses, GetProjectsSensitiveredcapByProjectIdErrors, ThrowOnError> => (options.client ?? client).get<GetProjectsSensitiveredcapByProjectIdResponses, GetProjectsSensitiveredcapByProjectIdErrors, ThrowOnError>({ url: '/projects/sensitiveredcap/{projectId}', ...options });
 
 /**
- * Update a REDCap (Tier 3)
+ * Update a REDCap (Tier 3) project
  */
 export const putProjectsSensitiveredcapByProjectId = <ThrowOnError extends boolean = false>(options: Options<PutProjectsSensitiveredcapByProjectIdData, ThrowOnError>): RequestResult<PutProjectsSensitiveredcapByProjectIdResponses, PutProjectsSensitiveredcapByProjectIdErrors, ThrowOnError> => (options.client ?? client).put<PutProjectsSensitiveredcapByProjectIdResponses, PutProjectsSensitiveredcapByProjectIdErrors, ThrowOnError>({
     url: '/projects/sensitiveredcap/{projectId}',
