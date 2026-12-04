@@ -39,7 +39,7 @@ type Props = {
 export default function ManageProjectTRE(props: Props) {
   const { project, fetchData } = props;
 
-  const { authInProgress, isAuthed, userData, isAdmin, isTreOpsStaff, isIGAdmin } = useAuth();
+  const { authInProgress, isAuthed, userData, isAdmin, isTreOpsStaff, isIGAdmin, isProjectOwner } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isApproving, setIsApproving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,11 +56,7 @@ export default function ManageProjectTRE(props: Props) {
     (project.status === "deployed" && process.env.NEXT_PUBLIC_ENABLE_DEPLOYED_TRE_PROJECT_EDIT === "true");
   const projectId = project.id;
   const canApprove = (isAdmin || isTreOpsStaff) && project.creator.username !== userData?.username;
-  const canEdit =
-    isAdmin ||
-    project.creator.username == userData?.username ||
-    (userData?.roles as string[]).includes(`project_${project.id}_owner`);
-
+  const canEdit = isAdmin || project.creator.username == userData?.username || isProjectOwner(project.id);
   const canRequestProjectDeletion = canEdit || isIGAdmin;
 
   // Incomplete and Pending Approval projects have nothing in the TRE environment to tear down,
@@ -265,11 +261,23 @@ export default function ManageProjectTRE(props: Props) {
       )}
 
       <PageHeader title={project.name}>
-        {editingEnabled && canEdit && project.status !== "incomplete" && (
-          <Button onClick={() => setShowEditForm(true)} size="medium" variant="secondary" disabled={!editingEnabled}>
-            Edit Project
-          </Button>
-        )}
+        <div className={styles.buttons}>
+          {editingEnabled && canEdit && (
+            <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={!editingEnabled}>
+              Edit Project
+            </Button>
+          )}
+          {!canApprove && canEdit && project.status === "incomplete" && (
+            <Button
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              size="small"
+              cy="mark-project-ready-for-review-button"
+            >
+              {isSubmitting ? "Submitting..." : "Mark Ready for Review"}
+            </Button>
+          )}
+        </div>
       </PageHeader>
 
       <HelperText>Use this page to view your TRE Project members, configuration and request updates. </HelperText>
@@ -293,27 +301,6 @@ export default function ManageProjectTRE(props: Props) {
               </AlertMessage>
             </Alert>
           )}
-
-          <div className={styles.header}>
-            <h2>{project.name}</h2>
-            <div className={styles.buttons}>
-              {editingEnabled && canEdit && (project.status !== "incomplete" || !canApprove) && (
-                <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary">
-                  Edit Project
-                </Button>
-              )}
-              {!canApprove && canEdit && project.status === "incomplete" && (
-                <Button
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  size="small"
-                  cy="mark-project-ready-for-review-button"
-                >
-                  {isSubmitting ? "Submitting..." : "Mark Ready for Review"}
-                </Button>
-              )}
-            </div>
-          </div>
 
           <DetailsField label="Environment" value={project.environment_name} />
           <DetailsField label="Status">
@@ -395,12 +382,14 @@ export default function ManageProjectTRE(props: Props) {
                   {deleting ? "Deleting..." : "Delete"}
                 </Button>
               </div>
-              <Alert type="warning">
-                <AlertMessage>
-                  This is a destructive operation. <strong>All project data will be lost.</strong> Deleting this project
-                  also removes its links to members, assets, and configuration.
-                </AlertMessage>
-              </Alert>
+              {project.status !== "incomplete" && project.status !== "pending-approval" && (
+                <Alert type="warning">
+                  <AlertMessage>
+                    This is a destructive operation. <strong>All project data will be lost.</strong> Deleting this
+                    project also removes its links to members, assets, and configuration.
+                  </AlertMessage>
+                </Alert>
+              )}
             </section>
           </Box>
         )}
