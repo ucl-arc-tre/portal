@@ -7,7 +7,6 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/ucl-arc-tre/portal/internal/config"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
-	"github.com/ucl-arc-tre/portal/internal/service/studies"
 	"github.com/ucl-arc-tre/portal/internal/types"
 	"gorm.io/gorm"
 )
@@ -18,7 +17,7 @@ const (
 
 // Closed studies should not receive any further reminders
 func (m *Manager) excludeClosedStudies(batch []types.Study) ([]types.Study, error) {
-	if err := studies.PopulateLifecycleStatuses(m.db, batch); err != nil {
+	if err := m.studies.PopulateLifecycleStatuses(batch); err != nil {
 		return nil, err
 	}
 	notClosed := []types.Study{}

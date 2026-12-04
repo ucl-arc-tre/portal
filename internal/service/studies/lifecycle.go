@@ -7,11 +7,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/ucl-arc-tre/portal/internal/config"
 	"github.com/ucl-arc-tre/portal/internal/types"
-	"gorm.io/gorm"
 )
 
 // Sets the derived LifecycleStatus on each study
-func PopulateLifecycleStatuses(db *gorm.DB, studies []types.Study) error {
+func (s *Service) PopulateLifecycleStatuses(studies []types.Study) error {
 	approvedStudyIds := []uuid.UUID{}
 	for _, study := range studies {
 		if study.ApprovalStatus == types.StudyApprovalStatusApproved {
@@ -22,7 +21,7 @@ func PopulateLifecycleStatuses(db *gorm.DB, studies []types.Study) error {
 	studyIdsWithActiveProjects := []uuid.UUID{}
 	studyIdsWithRetainedAssets := []uuid.UUID{}
 	if len(approvedStudyIds) > 0 {
-		err := db.Model(&types.Project{}).
+		err := s.db.Model(&types.Project{}).
 			Joins("LEFT JOIN project_tres ON project_tres.project_id = projects.id AND project_tres.deleted_at IS NULL").
 			Joins("LEFT JOIN project_dshes ON project_dshes.project_id = projects.id AND project_dshes.deleted_at IS NULL").
 			Where("projects.study_id IN ?", approvedStudyIds).
@@ -34,7 +33,7 @@ func PopulateLifecycleStatuses(db *gorm.DB, studies []types.Study) error {
 			return types.NewErrFromGorm(err, "failed to get studies with active projects")
 		}
 
-		err = db.Model(&types.Asset{}).
+		err = s.db.Model(&types.Asset{}).
 			Where("study_id IN ?", approvedStudyIds).
 			Where("status != ?", types.AssetStatusDestroyed).
 			Where("(expires_at IS NULL OR expires_at > ?)", time.Now()).
