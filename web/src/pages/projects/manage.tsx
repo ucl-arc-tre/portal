@@ -197,7 +197,10 @@ function ManageProjectContent() {
           <ManageProjectDSH project={project as ProjectDsh} fetchData={() => fetchData(projectId, environment)} />
         )}
         {environment == "Sensitive REDCap" && (
-          <ManageProjectSensitiveRedcap project={project as ProjectSensitiveRedCap} />
+          <ManageProjectSensitiveRedcap
+            project={project as ProjectSensitiveRedCap}
+            fetchData={() => fetchData(projectId, environment)}
+          />
         )}
       </div>
     </>

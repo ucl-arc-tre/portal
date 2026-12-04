@@ -3,17 +3,21 @@ import Link from "next/link";
 import { responseIsError } from "@/lib/errorHandler";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/router";
-import { ProjectSensitiveRedCap, getProjectsTreByProjectId, getProjectsDshByProjectId } from "@/openapi";
+import { ProjectSensitiveRedCap, Study, getProjectsTreByProjectId, getProjectsDshByProjectId } from "@/openapi";
 import LoginFallback from "@/components/ui/LoginFallback";
 import Loading from "@/components/ui/Loading";
 import Box from "@/components/ui/Box";
 import DetailsField from "@/components/ui/DetailsField";
 import TabCollection from "@/components/ui/TabCollection";
 import AssetCard from "@/components/assets/AssetCard";
+import Button from "@/components/ui/Button";
+import PageHeader from "@/components/ui/PageHeader";
+import ProjectForm from "@/components/projects/ProjectForm";
 import styles from "./ManageProjectSensitiveRedcap.module.css";
 
 type Props = {
   project: ProjectSensitiveRedCap;
+  fetchData: () => void;
 };
 
 function LinkedProjects({
@@ -66,8 +70,11 @@ function LinkedProjects({
   );
 }
 
-export default function ManageProjectSensitiveRedcap({ project }: Props) {
-  const { authInProgress, isAuthed } = useAuth();
+export default function ManageProjectSensitiveRedcap({ project, fetchData }: Props) {
+  const { authInProgress, isAuthed, isAdmin, userData } = useAuth();
+  const [showEditForm, setShowEditForm] = useState(false);
+  const canEdit = isAdmin || (userData?.roles as string[] | undefined)?.includes(`project_${project.id}_owner`);
+  const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
 
@@ -76,15 +83,32 @@ export default function ManageProjectSensitiveRedcap({ project }: Props) {
 
   return (
     <>
-      <div className={styles.header}>
-        <h2>{project.name}</h2>
-      </div>
+      <PageHeader title={project.name}>
+        {canEdit && (
+          <div className={styles.buttons}>
+            <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary">
+              Edit Project
+            </Button>
+          </div>
+        )}
+      </PageHeader>
+      {showEditForm && canEdit && (
+        <ProjectForm
+          approvedStudies={approvedStudies}
+          editingProject={project}
+          handleCancelCreate={() => setShowEditForm(false)}
+          handleProjectCreated={() => {
+            setShowEditForm(false);
+            fetchData();
+          }}
+        />
+      )}
       <TabCollection
         tabs={[
           { name: "project", label: "Project Overview" },
           { name: "assets", count: project.assets?.length ?? 0 },
         ]}
-        defaultTab="project"
+        defaultTab={tab}
       />
       {tab === "project" && (
         <Box>

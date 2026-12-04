@@ -3,6 +3,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import {
   postProjectsTre,
   postProjectsSensitiveredcap,
+  putProjectsSensitiveredcapByProjectId,
   putProjectsTreByProjectId,
   ProjectTreRequest,
   Study,
@@ -88,8 +89,10 @@ export default function ProjectForm({
   const isSensitiveRedcapProject = selectedEnvironment?.name == "Sensitive REDCap";
 
   useEffect(() => {
-    setValue("sensitiveRedcap.projectTreIds", []);
-    setValue("sensitiveRedcap.projectDshIds", []);
+    if (!editingProject) {
+      setValue("sensitiveRedcap.projectTreIds", []);
+      setValue("sensitiveRedcap.projectDshIds", []);
+    }
 
     if (!isSensitiveRedcapProject) return;
     let cancelled = false;
@@ -114,7 +117,7 @@ export default function ProjectForm({
     return () => {
       cancelled = true;
     };
-  }, [isSensitiveRedcapProject, selectedStudyId, setValue]);
+  }, [isSensitiveRedcapProject, selectedStudyId, setValue, editingProject]);
 
   const fieldsDisabled = isSubmitting;
   const editing = editingProject !== null && editingProject !== undefined;
@@ -146,6 +149,11 @@ export default function ProjectForm({
     if (editingProject) {
       setValue("name", editingProject.name);
       setValue("studyId", editingProject.study_id);
+      if ("project_tre_ids" in editingProject) {
+        setValue("description", editingProject.description);
+        setValue("sensitiveRedcap.projectTreIds", editingProject.project_tre_ids);
+        setValue("sensitiveRedcap.projectDshIds", editingProject.project_dsh_ids);
+      }
 
       const environment = environments?.find((env) => env.name === editingProject.environment_name);
       if (environment) {
@@ -324,22 +332,23 @@ export default function ProjectForm({
             response = await postProjectsTre({ body: requestBody });
           }
           break;
-        case "Sensitive REDCap":
-          if (editingProject) {
-            setError("Editing Sensitive REDCap projects is not yet supported.");
-            return;
-          }
-          response = await postProjectsSensitiveredcap({
-            body: {
-              name: data.name,
-              description: data.description,
-              project_tre_ids: data.sensitiveRedcap.projectTreIds,
-              project_dsh_ids: data.sensitiveRedcap.projectDshIds,
-              study_id: data.studyId,
-              asset_ids: [...new Set(assetIds)],
-            },
-          });
+        case "Sensitive REDCap": {
+          const body = {
+            description: data.description,
+            project_tre_ids: data.sensitiveRedcap.projectTreIds,
+            project_dsh_ids: data.sensitiveRedcap.projectDshIds,
+            asset_ids: [...new Set(assetIds)],
+          };
+          response = editingProject
+            ? await putProjectsSensitiveredcapByProjectId({
+                path: { projectId: editingProject.id },
+                body,
+              })
+            : await postProjectsSensitiveredcap({
+                body: { ...body, name: data.name, study_id: data.studyId },
+              });
           break;
+        }
         case "Data Safe Haven":
           setEnvironmentsError(
             "DSH projects are not yet supported. Please use the Share Management Tool within the DSH or open a ticket on MyServices."
