@@ -11,6 +11,7 @@ import (
 	s3audit "github.com/ucl-arc-tre/portal/internal/controller/s3/audit"
 	"github.com/ucl-arc-tre/portal/internal/graceful"
 	"github.com/ucl-arc-tre/portal/internal/service/notifications"
+	"github.com/ucl-arc-tre/portal/internal/service/studies"
 	"github.com/ucl-arc-tre/portal/internal/service/users"
 	"gorm.io/gorm"
 )
@@ -20,6 +21,7 @@ type Manager struct {
 	db            *gorm.DB
 	notifications notifications.Interface
 	users         *users.Service
+	studies       *studies.Service
 	s3Audit       s3audit.Interface
 }
 
@@ -30,6 +32,7 @@ func New() *Manager {
 		db:            graceful.NewDB(),
 		notifications: notifications.New(),
 		users:         users.New(),
+		studies:       studies.New(),
 		s3Audit:       s3audit.New(),
 	}
 	return &manager

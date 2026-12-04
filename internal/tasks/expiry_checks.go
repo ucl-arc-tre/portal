@@ -15,6 +15,20 @@ const (
 	batchSize = 100
 )
 
+// Closed studies should not receive any further reminders
+func (m *Manager) excludeClosedStudies(batch []types.Study) ([]types.Study, error) {
+	if err := m.studies.PopulateLifecycleStatuses(batch); err != nil {
+		return nil, err
+	}
+	notClosed := []types.Study{}
+	for _, study := range batch {
+		if study.LifecycleStatus != types.StudyLifecycleStatusClosed {
+			notClosed = append(notClosed, study)
+		}
+	}
+	return notClosed, nil
+}
+
 func (m *Manager) checkAssetsExpiry() error {
 	if !config.NotificationsEnabled() {
 		return nil
@@ -27,7 +41,12 @@ func (m *Manager) checkAssetsExpiry() error {
 		Preload("StudyAdmins.User").
 		Preload("Assets").
 		FindInBatches(&studies, batchSize, func(_ *gorm.DB, batch int) error {
-			for _, study := range studies {
+			notClosedStudies, err := m.excludeClosedStudies(studies)
+			if err != nil {
+				errs = append(errs, err)
+				return nil
+			}
+			for _, study := range notClosedStudies {
 				if err := m.checkAssetExpiry(study); err != nil {
 					errs = append(errs, err)
 				}
@@ -70,7 +89,12 @@ func (m *Manager) checkContractsExpiry() error {
 		Preload("StudyAdmins.User").
 		Preload("Contracts").
 		FindInBatches(&studies, batchSize, func(_ *gorm.DB, batch int) error {
-			for _, study := range studies {
+			notClosedStudies, err := m.excludeClosedStudies(studies)
+			if err != nil {
+				errs = append(errs, err)
+				return nil
+			}
+			for _, study := range notClosedStudies {
 				if err := m.checkContractExpiry(study); err != nil {
 					errs = append(errs, err)
 				}
@@ -155,7 +179,12 @@ func (m *Manager) checkStudiesSignoffExpiry() error {
 		Where("approval_status = ?", openapi.StudyApprovalStatusApproved).
 		Preload("Owner").
 		FindInBatches(&studies, batchSize, func(_ *gorm.DB, _ int) error {
-			for _, study := range studies {
+			notClosedStudies, err := m.excludeClosedStudies(studies)
+			if err != nil {
+				errs = append(errs, err)
+				return nil
+			}
+			for _, study := range notClosedStudies {
 				if err := m.checkStudySignoffExpiry(study); err != nil {
 					errs = append(errs, err)
 				}
@@ -194,7 +223,12 @@ func (m *Manager) checkStudiesIAOAreStaff() error {
 		Where("approval_status = ?", openapi.StudyApprovalStatusApproved).
 		Preload("Owner").
 		FindInBatches(&studies, batchSize, func(_ *gorm.DB, _ int) error {
-			for _, study := range studies {
+			notClosedStudies, err := m.excludeClosedStudies(studies)
+			if err != nil {
+				errs = append(errs, err)
+				return nil
+			}
+			for _, study := range notClosedStudies {
 				if err := m.checkStudyIAOIsStaff(study, igStaff); err != nil {
 					errs = append(errs, err)
 				}

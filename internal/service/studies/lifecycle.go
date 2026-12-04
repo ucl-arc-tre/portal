@@ -10,7 +10,7 @@ import (
 )
 
 // Sets the derived LifecycleStatus on each study
-func (s *Service) populateLifecycleStatuses(studies []types.Study) error {
+func (s *Service) PopulateLifecycleStatuses(studies []types.Study) error {
 	approvedStudyIds := []uuid.UUID{}
 	for _, study := range studies {
 		if study.ApprovalStatus == types.StudyApprovalStatusApproved {
