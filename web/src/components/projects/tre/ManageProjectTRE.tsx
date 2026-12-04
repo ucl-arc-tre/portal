@@ -39,7 +39,7 @@ type Props = {
 export default function ManageProjectTRE(props: Props) {
   const { project, fetchData } = props;
 
-  const { authInProgress, isAuthed, userData, isAdmin, isTreOpsStaff, isIGAdmin } = useAuth();
+  const { authInProgress, isAuthed, userData, isAdmin, isTreOpsStaff, isIGAdmin, isProjectOwner } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isApproving, setIsApproving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,11 +56,7 @@ export default function ManageProjectTRE(props: Props) {
     (project.status === "deployed" && process.env.NEXT_PUBLIC_ENABLE_DEPLOYED_TRE_PROJECT_EDIT === "true");
   const projectId = project.id;
   const canApprove = (isAdmin || isTreOpsStaff) && project.creator.username !== userData?.username;
-  const canEdit =
-    isAdmin ||
-    project.creator.username == userData?.username ||
-    (userData?.roles as string[]).includes(`project_${project.id}_owner`);
-
+  const canEdit = isAdmin || project.creator.username == userData?.username || isProjectOwner(project.id);
   const canRequestProjectDeletion = canEdit || isIGAdmin;
 
   // Incomplete and Pending Approval projects have nothing in the TRE environment to tear down,

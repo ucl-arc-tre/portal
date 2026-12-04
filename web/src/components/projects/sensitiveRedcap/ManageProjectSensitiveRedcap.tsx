@@ -71,9 +71,9 @@ function LinkedProjects({
 }
 
 export default function ManageProjectSensitiveRedcap({ project, fetchData }: Props) {
-  const { authInProgress, isAuthed, isAdmin, userData } = useAuth();
+  const { authInProgress, isAuthed, isProjectOwner } = useAuth();
   const [showEditForm, setShowEditForm] = useState(false);
-  const canEdit = isAdmin || (userData?.roles as string[] | undefined)?.includes(`project_${project.id}_owner`);
+  const canEdit = isProjectOwner(project.id);
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
