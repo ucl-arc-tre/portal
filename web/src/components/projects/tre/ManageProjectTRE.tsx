@@ -254,11 +254,11 @@ export default function ManageProjectTRE(props: Props) {
       {canApprove && project.status === "pending-approval" && (
         <div className={styles["approval-section"]}>
           <p className={styles["approval-info"]}>
-            Please review the below project details, members, and assets before approving this project.
+            Please review the project details, members and assets below before approving it.
           </p>
           <div className={styles["approval-actions"]}>
-            <Button onClick={handleApprove} disabled={isApproving} size="large" cy="accept-project-button">
-              {isApproving ? "Approving..." : "Accept Project"}
+            <Button onClick={handleApprove} disabled={isApproving} size="large" cy="approve-project-button">
+              {isApproving ? "Approving..." : "Approve Project"}
             </Button>
           </div>
         </div>

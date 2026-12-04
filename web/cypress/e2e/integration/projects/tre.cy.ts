@@ -93,7 +93,7 @@ describe("TRE project creation end-to-end", () => {
     cy.get('[data-testid="ucl-uikit-search"]').type(projectTitle);
     cy.get('[data-testid="ucl-uikit-search-search-btn"]').click();
     cy.contains(projectTitle).click();
-    cy.get(`[data-cy="accept-project-button"]`).click();
+    cy.get(`[data-cy="approve-project-button"]`).click();
   });
 
   it("trepos API should be able to get an api token", () => {
