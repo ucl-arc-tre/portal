@@ -172,7 +172,7 @@ func (s *Service) ImportStudy(data openapi.StudyImport) (*types.Study, error) {
 	log.Debug().Any("id", study.ID).Msg("Imported study")
 
 	studies := []types.Study{study}
-	if err := s.populateLifecycleStatuses(studies); err != nil {
+	if err := PopulateLifecycleStatuses(s.db, studies); err != nil {
 		return nil, err
 	}
 	return &studies[0], nil

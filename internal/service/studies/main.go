@@ -192,7 +192,7 @@ func (s *Service) AllStudies(query StudyQueryParams) ([]types.Study, error) {
 	if err != nil {
 		return studies, types.NewErrFromGorm(err)
 	}
-	return studies, s.populateLifecycleStatuses(studies)
+	return studies, PopulateLifecycleStatuses(s.db, studies)
 }
 
 func (s *Service) ApprovedStudies() ([]types.DSHStudyExportRecord, error) {
@@ -224,7 +224,7 @@ func (s *Service) StudiesById(ids ...uuid.UUID) ([]types.Study, error) {
 	if err != nil {
 		return studies, types.NewErrFromGorm(err)
 	}
-	return studies, s.populateLifecycleStatuses(studies)
+	return studies, PopulateLifecycleStatuses(s.db, studies)
 }
 
 // retrieves studies from a list of ids and pagineted
@@ -239,7 +239,7 @@ func (s *Service) StudiesByIdFiltered(query StudyQueryParams, ids ...uuid.UUID) 
 	if err != nil {
 		return studies, types.NewErrFromGorm(err)
 	}
-	return studies, s.populateLifecycleStatuses(studies)
+	return studies, PopulateLifecycleStatuses(s.db, studies)
 }
 
 // given a study and data from a request, line up the values
