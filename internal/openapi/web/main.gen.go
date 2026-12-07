@@ -1313,9 +1313,9 @@ type Project struct {
 // ProjectDSH defines model for ProjectDSH.
 type ProjectDSH struct {
 	// Assets List of assets associated with this project
-	Assets          *[]Asset `json:"assets,omitempty"`
-	EnvironmentName string   `json:"environment_name"`
-	Id              string   `json:"id"`
+	Assets          *[]Asset        `json:"assets,omitempty"`
+	EnvironmentName EnvironmentName `json:"environment_name"`
+	Id              string          `json:"id"`
 
 	// LastAccessReview Time in RFC3339 format representing when an IAO/IAA last reviewed people access and role assignments for this project
 	LastAccessReview *string `json:"last_access_review,omitempty"`
