@@ -501,7 +501,7 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		Assets:          &assets,
 		AssetIds:        assetIDs,
 		Status:          openapi.ProjectSensitiveREDCapStatus(project.Status),
-		RedcapProjectId: *project.RedcapProjectID,
+		RedcapProjectId: project.RedcapProjectID,
 	}
 }
 
