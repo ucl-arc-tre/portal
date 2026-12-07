@@ -277,7 +277,6 @@ func (h *Handler) PatchProjectsTreProjectIdStatus(
 }
 
 func (h *Handler) PostProjectsTreAdminProjectIdApprove(ctx *gin.Context, projectId uuid.UUID) {
-
 	// TODO: check that the project status is "Pending", otherwise return a 400??
 
 	user := middleware.GetUser(ctx)
@@ -350,7 +349,6 @@ func (h *Handler) PostProjectsDshProjectIdAccessReviewSignoff(ctx *gin.Context, 
 
 // Called by an IAO/IAA to confirm access rights for this project have been reviewed, resetting the review timestamp
 func (h *Handler) postProjectsProjectIdAccessReviewSignoff(ctx *gin.Context, projectId uuid.UUID) {
-
 	if err := h.projects.RecordProjectAccessReviewSignoff(projectId, middleware.GetUser(ctx)); err != nil {
 		setError(ctx, err, "Failed to record project access review signoff")
 		return
@@ -455,6 +453,27 @@ func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 	ctx.Status(http.StatusNoContent)
 }
 
+func (h *Handler) PatchProjectsSensitiveredcapProjectIdStatus(
+	ctx *gin.Context,
+	projectId openapi.ProjectIdParam,
+	status openapi.PatchProjectsSensitiveredcapProjectIdStatusParamsStatus,
+) {
+	var err error
+	switch status {
+	case openapi.PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation:
+		err = h.projects.SubmitProjectSensitiveRedcap(projectId)
+	default:
+		ctx.Status(http.StatusNotAcceptable)
+		return
+	}
+
+	if err != nil {
+		setError(ctx, err, "Failed to update project status")
+		return
+	}
+	ctx.Status(http.StatusNoContent)
+}
+
 func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveREDCap {
 	assets := []openapi.Asset{}
 	assetIDs := []string{}
@@ -481,6 +500,8 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		EnvironmentName: string(project.Project.Environment.Name),
 		Assets:          &assets,
 		AssetIds:        assetIDs,
+		Status:          openapi.ProjectSensitiveREDCapStatus(project.Status),
+		RedcapProjectId: *project.RedcapProjectID,
 	}
 }
 

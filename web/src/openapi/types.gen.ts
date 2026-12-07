@@ -716,6 +716,11 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     assets?: Array<Asset>;
     environment_name: string;
     name: string;
+    status: 'incomplete' | 'pending-creation' | 'deployed';
+    /**
+     * Project ID created by REDCap
+     */
+    redcap_project_id: number;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
@@ -2816,6 +2821,56 @@ export type PutProjectsSensitiveredcapByProjectIdResponses = {
 };
 
 export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
+
+export type PatchProjectsSensitiveredcapByProjectIdByStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Project UUID
+         */
+        projectId: string;
+        /**
+         * Target status to transition the project to
+         */
+        status: 'pending-creation';
+    };
+    query?: never;
+    url: '/projects/sensitiveredcap/{projectId}/{status}';
+};
+
+export type PatchProjectsSensitiveredcapByProjectIdByStatusErrors = {
+    /**
+     * Validation error
+     */
+    400: ValidationError;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Project not found
+     */
+    404: unknown;
+    /**
+     * Internal server error
+     */
+    500: unknown;
+    /**
+     * Unexpected error
+     */
+    default: unknown;
+};
+
+export type PatchProjectsSensitiveredcapByProjectIdByStatusError = PatchProjectsSensitiveredcapByProjectIdByStatusErrors[keyof PatchProjectsSensitiveredcapByProjectIdByStatusErrors];
+
+export type PatchProjectsSensitiveredcapByProjectIdByStatusResponses = {
+    /**
+     * Project status updated successfully
+     */
+    204: void;
+};
+
+export type PatchProjectsSensitiveredcapByProjectIdByStatusResponse = PatchProjectsSensitiveredcapByProjectIdByStatusResponses[keyof PatchProjectsSensitiveredcapByProjectIdByStatusResponses];
 
 export type GetAssetsData = {
     body?: never;

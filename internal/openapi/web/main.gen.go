@@ -618,6 +618,27 @@ func (e ProjectDSHStatus) Valid() bool {
 	}
 }
 
+// Defines values for ProjectSensitiveREDCapStatus.
+const (
+	ProjectSensitiveREDCapStatusDeployed        ProjectSensitiveREDCapStatus = "deployed"
+	ProjectSensitiveREDCapStatusIncomplete      ProjectSensitiveREDCapStatus = "incomplete"
+	ProjectSensitiveREDCapStatusPendingCreation ProjectSensitiveREDCapStatus = "pending-creation"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSensitiveREDCapStatus enum.
+func (e ProjectSensitiveREDCapStatus) Valid() bool {
+	switch e {
+	case ProjectSensitiveREDCapStatusDeployed:
+		return true
+	case ProjectSensitiveREDCapStatusIncomplete:
+		return true
+	case ProjectSensitiveREDCapStatusPendingCreation:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectTRERoleName.
 const (
 	APIUser         ProjectTRERoleName = "API_user"
@@ -759,6 +780,21 @@ func (e EnvironmentParam) Valid() bool {
 	case EnvironmentParamDsh:
 		return true
 	case EnvironmentParamTre:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectsSensitiveredcapProjectIdStatusParamsStatus.
+const (
+	PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation PatchProjectsSensitiveredcapProjectIdStatusParamsStatus = "pending-creation"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectsSensitiveredcapProjectIdStatusParamsStatus enum.
+func (e PatchProjectsSensitiveredcapProjectIdStatusParamsStatus) Valid() bool {
+	switch e {
+	case PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation:
 		return true
 	default:
 		return false
@@ -1359,11 +1395,18 @@ type ProjectSensitiveREDCap struct {
 	ProjectDshIds []string `json:"project_dsh_ids"`
 
 	// ProjectTreIds List of TRE project identifiers to link to this redcap project
-	ProjectTreIds []string         `json:"project_tre_ids"`
-	StudyId       string           `json:"study_id"`
-	StudyOwner    *UserDataSummary `json:"study_owner,omitempty"`
-	StudyTitle    string           `json:"study_title"`
+	ProjectTreIds []string `json:"project_tre_ids"`
+
+	// RedcapProjectId Project ID created by REDCap
+	RedcapProjectId int                          `json:"redcap_project_id"`
+	Status          ProjectSensitiveREDCapStatus `json:"status"`
+	StudyId         string                       `json:"study_id"`
+	StudyOwner      *UserDataSummary             `json:"study_owner,omitempty"`
+	StudyTitle      string                       `json:"study_title"`
 }
+
+// ProjectSensitiveREDCapStatus defines model for ProjectSensitiveREDCap.Status.
+type ProjectSensitiveREDCapStatus string
 
 // ProjectSensitiveREDCapBase Base REDCap (Tier 3) project properties
 type ProjectSensitiveREDCapBase struct {
@@ -1982,6 +2025,9 @@ type GetProjectsParams struct {
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
+// PatchProjectsSensitiveredcapProjectIdStatusParamsStatus defines parameters for PatchProjectsSensitiveredcapProjectIdStatus.
+type PatchProjectsSensitiveredcapProjectIdStatusParamsStatus string
+
 // PatchProjectsTreProjectIdStatusParamsStatus defines parameters for PatchProjectsTreProjectIdStatus.
 type PatchProjectsTreProjectIdStatusParamsStatus string
 
@@ -2217,6 +2263,9 @@ type ServerInterface interface {
 
 	// (PUT /projects/sensitiveredcap/{projectId})
 	PutProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
+
+	// (PATCH /projects/sensitiveredcap/{projectId}/{status})
+	PatchProjectsSensitiveredcapProjectIdStatus(c *gin.Context, projectId ProjectIdParam, status PatchProjectsSensitiveredcapProjectIdStatusParamsStatus)
 
 	// (GET /projects/tre)
 	GetProjectsTre(c *gin.Context)
@@ -2895,6 +2944,40 @@ func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Co
 	}
 
 	siw.Handler.PutProjectsSensitiveredcapProjectId(c, projectId)
+}
+
+// PatchProjectsSensitiveredcapProjectIdStatus operation middleware
+func (siw *ServerInterfaceWrapper) PatchProjectsSensitiveredcapProjectIdStatus(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId ProjectIdParam
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", c.Param("projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter projectId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Path parameter "status" -------------
+	var status PatchProjectsSensitiveredcapProjectIdStatusParamsStatus
+
+	err = runtime.BindStyledParameterWithOptions("simple", "status", c.Param("status"), &status, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter status: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PatchProjectsSensitiveredcapProjectIdStatus(c, projectId, status)
 }
 
 // GetProjectsTre operation middleware
@@ -4321,6 +4404,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/projects/sensitiveredcap", wrapper.PostProjectsSensitiveredcap)
 	router.GET(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.GetProjectsSensitiveredcapProjectId)
 	router.PUT(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.PutProjectsSensitiveredcapProjectId)
+	router.PATCH(options.BaseURL+"/projects/sensitiveredcap/:projectId/:status", wrapper.PatchProjectsSensitiveredcapProjectIdStatus)
 	router.GET(options.BaseURL+"/assets", wrapper.GetAssets)
 	router.GET(options.BaseURL+"/studies/:studyId/assets", wrapper.GetStudiesStudyIdAssets)
 	router.POST(options.BaseURL+"/studies/:studyId/assets", wrapper.PostStudiesStudyIdAssets)
