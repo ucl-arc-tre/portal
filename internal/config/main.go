@@ -337,3 +337,18 @@ func shouldNotifyExpiry(daysUntilExpiry Days) bool {
 	}
 	return daysUntilExpiry <= 1 || daysUntilExpiry == 7 || daysUntilExpiry == 14 || daysUntilExpiry == 21 || daysUntilExpiry == 30
 }
+
+const defaultRedcapTimeout = 30 * time.Second
+
+func Redcap() RedcapCredentialBundle {
+	timeout := k.Duration("redcap.timeout")
+	if timeout <= 0 {
+		timeout = defaultRedcapTimeout
+	}
+	return RedcapCredentialBundle{
+		Enabled:    k.Bool("redcap.enabled"),
+		URL:        k.String("redcap.url"),
+		SuperToken: k.String("redcap.super_token"),
+		Timeout:    timeout,
+	}
+}

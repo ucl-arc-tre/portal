@@ -14,11 +14,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/rs/zerolog/log"
+	"github.com/ucl-arc-tre/portal/internal/config"
 )
 
 var (
-	ErrNotCreated       = errors.New("redcap: project not created")
-	ErrOutcomeUnknown   = errors.New("redcap: project creation outcome unknown")
+	// ErrNotCreated means the project was definitely not created in REDCap, so creation may be retried
+	ErrNotCreated = errors.New("redcap: project not created")
+	// ErrOutcomeUnknown means the project may or may not exist in REDCap, so creation must not be retried automatically
+	ErrOutcomeUnknown = errors.New("redcap: project creation outcome unknown")
+
 	projectTokenPattern = regexp.MustCompile(`^[0-9A-F]{32}$`)
 )
 
@@ -27,10 +32,20 @@ const (
 	maxResponseBody = 64 << 10 // 64 KiB
 )
 
+type Interface interface {
+	// CreateProject creates a project in REDCap and returns its REDCap project ID.
+	// Errors wrap either ErrNotCreated or ErrOutcomeUnknown
+	CreateProject(ctx context.Context, spec ProjectSpec) (int, error)
+}
+
 type ProjectSpec struct {
 	Title           string
-	Notes           string
 	PortalProjectID uuid.UUID
+}
+
+// Notes stored on the REDCap project, so ops can match it to the Portal project
+func (s ProjectSpec) notes() string {
+	return fmt.Sprintf("Created by ARC Portal. portal_project_id=%s", s.PortalProjectID)
 }
 
 // Field names as REDCap expects them in the `data` JSON array
@@ -48,25 +63,42 @@ type apiError struct {
 	Error string `json:"error"`
 }
 
-type Client struct {
+// Controller calls the REDCap API (a single form-encoded POST /api/ endpoint) with a super API token
+type Controller struct {
 	apiURL     string // e.g. http://redcap-app:8080/api/
 	superToken string
-	http       *http.Client
+	http       *http.Client // nil when the integration is disabled
 }
 
-func NewClient(baseURL, superToken string, timeout time.Duration) *Client {
-	return &Client{
+func New() *Controller {
+	cfg := config.Redcap()
+
+	if !cfg.Enabled {
+		log.Warn().Msg("REDCap integration disabled - nil controller")
+		return &Controller{}
+	}
+
+	log.Debug().Str("url", cfg.URL).Dur("timeout", cfg.Timeout).Msg("Set up REDCap controller")
+	return newController(cfg.URL, cfg.SuperToken, cfg.Timeout)
+}
+
+func newController(baseURL, superToken string, timeout time.Duration) *Controller {
+	return &Controller{
 		apiURL:     strings.TrimRight(baseURL, "/") + "/api/",
 		superToken: superToken,
 		http:       &http.Client{Timeout: timeout},
 	}
 }
 
-func (c *Client) CreateProject(ctx context.Context, spec ProjectSpec) (int, error) {
+func (c *Controller) CreateProject(ctx context.Context, spec ProjectSpec) (int, error) {
+	if c.http == nil {
+		return 0, fmt.Errorf("%w: REDCap integration disabled", ErrNotCreated)
+	}
+
 	data, err := json.Marshal([]createProjectData{{
 		ProjectTitle: spec.Title,
 		Purpose:      PurposeResearch,
-		ProjectNotes: spec.Notes,
+		ProjectNotes: spec.notes(),
 	}})
 	if err != nil {
 		return 0, fmt.Errorf("%w: encode data: %v", ErrNotCreated, err)
@@ -85,15 +117,20 @@ func (c *Client) CreateProject(ctx context.Context, spec ProjectSpec) (int, erro
 			return 0, fmt.Errorf("%w: %v", ErrNotCreated, err)
 		}
 		// Timeout or connection dropped after sending: REDCap may have created it
-		return 0, fmt.Errorf("%w: create request:  %v", ErrOutcomeUnknown, err)
+		return 0, fmt.Errorf("%w: create request: %v", ErrOutcomeUnknown, err)
 	}
-	if status != http.StatusOK {
+	switch {
+	case status >= 400 && status < 500:
+		// REDCap rejected the request (400 invalid input, 403 invalid token)
 		return 0, fmt.Errorf("%w: HTTP %d: %s", ErrNotCreated, status, errorMessage(body))
+	case status != http.StatusOK:
+		// e.g. a 500 part way through creating the project
+		return 0, fmt.Errorf("%w: HTTP %d: %s", ErrOutcomeUnknown, status, errorMessage(body))
 	}
 
 	projectToken := strings.TrimSpace(string(body))
 	if !projectTokenPattern.MatchString(projectToken) {
-		// 200 but not a valid project token; something weird happened
+		// Never include the body: it may contain a token
 		return 0, fmt.Errorf("%w: unexpected create response (%d bytes)", ErrOutcomeUnknown, len(body))
 	}
 
@@ -105,7 +142,7 @@ func (c *Client) CreateProject(ctx context.Context, spec ProjectSpec) (int, erro
 }
 
 // exportProjectID uses the new project's token once to read its ID, then the token is dropped
-func (c *Client) exportProjectID(ctx context.Context, projectToken string) (int, error) {
+func (c *Controller) exportProjectID(ctx context.Context, projectToken string) (int, error) {
 	form := url.Values{
 		"token":        {projectToken},
 		"content":      {"project"},
@@ -129,7 +166,7 @@ func (c *Client) exportProjectID(ctx context.Context, projectToken string) (int,
 	return info.ProjectID, nil
 }
 
-func (c *Client) post(ctx context.Context, form url.Values) (int, []byte, error) {
+func (c *Controller) post(ctx context.Context, form url.Values) (int, []byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.apiURL, strings.NewReader(form.Encode()))
 	if err != nil {
 		return 0, nil, err
@@ -141,7 +178,7 @@ func (c *Client) post(ctx context.Context, form url.Values) (int, []byte, error)
 	if err != nil {
 		return 0, nil, err
 	}
-	defer resp.Body.Close()
+	defer resp.Body.Close() //nolint:errcheck
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBody))
 	if err != nil {
 		return 0, nil, err
@@ -149,6 +186,8 @@ func (c *Client) post(ctx context.Context, form url.Values) (int, []byte, error)
 	return resp.StatusCode, body, nil
 }
 
+// requestNeverSent reports errors where REDCap cannot have received the request,
+// e.g. connection refused or a DNS failure
 func requestNeverSent(err error) bool {
 	var opErr *net.OpError
 	if errors.As(err, &opErr) && opErr.Op == "dial" {

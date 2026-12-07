@@ -1,5 +1,7 @@
 package config
 
+import "time"
+
 type Days = int
 
 type EntraCredentialBundle struct {
@@ -26,4 +28,11 @@ type MyservicesCredentialBundle struct {
 	APIClientID    string
 	SupportDomain  string
 	RequestorEmail string
+}
+
+type RedcapCredentialBundle struct {
+	Enabled    bool
+	URL        string
+	SuperToken string
+	Timeout    time.Duration
 }
