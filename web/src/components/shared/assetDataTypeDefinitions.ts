@@ -15,7 +15,7 @@ export const assetDataTypeDefinitions: AssetDataTypeDefinition[] = [
     value: "special_category_personal",
     // See: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/special-category-data/what-is-special-category-data/
     definition:
-      "Special category data concerning (a) persons: racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic, biometric, health, sex life or sexual orientation.",
+      "Special category data concerning (a) person's: racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic, biometric, health, sex life or sexual orientation.",
   },
   {
     name: "Commercially confidential information",
