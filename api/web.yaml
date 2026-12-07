@@ -2888,7 +2888,8 @@ components:
                 - deployed
             redcap_project_id:
               type: integer
-              description: Project ID created by REDCap
+              description: Project ID created by REDCap. May not exist yet.
+              nullable: true
 
     ProjectSensitiveREDCapUpdate:
       type: object

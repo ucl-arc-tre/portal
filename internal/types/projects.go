@@ -232,7 +232,6 @@ type ProjectSensitiveRedcap struct {
 	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete'"`
 	RedcapProjectID *int                         `gorm:"uniqueIndex"`
 
-	CreatedAt     *time.Time
 	CreationError string `gorm:"not null;default:''"`
 
 	// Relationships

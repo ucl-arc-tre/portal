@@ -718,9 +718,9 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     name: string;
     status: 'incomplete' | 'pending-creation' | 'deployed';
     /**
-     * Project ID created by REDCap
+     * Project ID created by REDCap. May not exist yet.
      */
-    redcap_project_id: number;
+    redcap_project_id: number | null;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
