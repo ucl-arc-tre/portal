@@ -12,7 +12,7 @@ import HelperBlock from "../ui/HelperBlock";
 const helperText = `Use this page to view, register and manage research Studies that you have access to.\n Select a Study to view its details, manage governance records, Assets, Contracts, Projects and Study team access, or complete outstanding actions.`;
 
 export default function Studies() {
-  const { userData, isApprovedStaffResearcher, canSeeAllStudies } = useAuth();
+  const { userData, isApprovedStaffResearcher, isIAO, isIAA, canSeeAllStudies } = useAuth();
 
   const [infoCalloutExpanded, setInfoCalloutExpanded] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -40,8 +40,8 @@ export default function Studies() {
             }}
           />
         )}
-
-        {isApprovedStaffResearcher && process.env.NEXT_PUBLIC_ENABLE_STUDY_CREATION === "true" && (
+        {/* update to approved researcher after launch complete */}
+        {(isIAO || isIAA) && process.env.NEXT_PUBLIC_ENABLE_STUDY_CREATION === "true" && (
           <div className={styles["create-study-section"]}>
             <Button onClick={() => setIsFormOpen(true)} size="medium" data-cy="create-study-button">
               Create Study
