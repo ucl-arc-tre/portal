@@ -15,7 +15,7 @@ From <transfer date>:
 
 Once this has been completed, we’ll send you an email so you can log into the Portal and complete next steps, including setting your chosen name. Note that if your training has expired you will need to renew it in order to retain access to any Environments (i.e TRE/DSH) you use. Training Certificates can be uploaded to your [Profile](https://portal.arc.ucl.ac.uk/profile) on the Portal.
 
-You may also be asked to sign the Study agreement when viewing your Study if it was not recorded in SharePoint. Note also that Study creation is not currently available in the Portal, we’ll provide an update when it is.
+You may also be asked to sign the Study agreement when viewing your Study if it was not recorded in SharePoint. Note also that Study creation is only available to people with the "Information Asset Owner" role in the Portal: you will obtain this only if an existing Study of yours has been migrated into the Portal. We’ll provide an update when Study creation is available to all eligible UCL staff.
 
 Kind Regards,
 
