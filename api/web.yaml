@@ -1137,6 +1137,33 @@ paths:
           description: Internal server error
         default:
           description: Unexpected error
+    put:
+      description: Update a REDCap (Tier 3) project
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectSensitiveREDCapUpdate"
+      responses:
+        "204":
+          description: Project updated successfully
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        "403":
+          description: Forbidden
+        "404":
+          description: Project not found
+        "500":
+          description: Internal server error
+        default:
+          description: Unexpected error
 
   # Asset Management
   /assets:
@@ -2820,6 +2847,11 @@ components:
               type: string
             name:
               type: string
+
+    ProjectSensitiveREDCapUpdate:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
 
     Project:
       type: object

@@ -53,3 +53,7 @@ func parseManyUUID(values []string) ([]uuid.UUID, error) {
 func (p ProjectSensitiveREDCapRequest) AssetUUIDs() ([]uuid.UUID, error) {
 	return parseManyUUID(p.AssetIds)
 }
+
+func (p ProjectSensitiveREDCapUpdate) AssetUUIDs() ([]uuid.UUID, error) {
+	return parseManyUUID(p.AssetIds)
+}

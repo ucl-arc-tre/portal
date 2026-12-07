@@ -718,6 +718,8 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     name: string;
 };
 
+export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
+
 /**
  * A project with base details (environment-agnostic)
  */
@@ -2768,6 +2770,52 @@ export type GetProjectsSensitiveredcapByProjectIdResponses = {
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponse = GetProjectsSensitiveredcapByProjectIdResponses[keyof GetProjectsSensitiveredcapByProjectIdResponses];
+
+export type PutProjectsSensitiveredcapByProjectIdData = {
+    body: ProjectSensitiveRedCapUpdate;
+    path: {
+        /**
+         * Project UUID
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/sensitiveredcap/{projectId}';
+};
+
+export type PutProjectsSensitiveredcapByProjectIdErrors = {
+    /**
+     * Validation error
+     */
+    400: ValidationError;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Project not found
+     */
+    404: unknown;
+    /**
+     * Internal server error
+     */
+    500: unknown;
+    /**
+     * Unexpected error
+     */
+    default: unknown;
+};
+
+export type PutProjectsSensitiveredcapByProjectIdError = PutProjectsSensitiveredcapByProjectIdErrors[keyof PutProjectsSensitiveredcapByProjectIdErrors];
+
+export type PutProjectsSensitiveredcapByProjectIdResponses = {
+    /**
+     * Project updated successfully
+     */
+    204: void;
+};
+
+export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
 
 export type GetAssetsData = {
     body?: never;

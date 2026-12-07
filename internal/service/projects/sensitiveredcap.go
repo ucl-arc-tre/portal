@@ -66,41 +66,11 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	if err := tx.Error; err != nil {
 		return types.NewErrFromGorm(err, "failed to begin create project transaction")
 	}
-
-	linkableProjects, err := s.accessibleRedcapLinkProjects(creator, study.ID)
+	linkableProjects, err := s.redcapLinkableProjects(tx, creator, study.ID, data.ProjectTreIds, data.ProjectDshIds)
 	if err != nil {
 		tx.Rollback()
 		return err
 	}
-	treIDs, err := validateRedcapLinkIDs(data.ProjectTreIds, linkableProjects, environments.TRE)
-	if err != nil {
-		tx.Rollback()
-		return err
-	}
-	dshIDs, err := validateRedcapLinkIDs(data.ProjectDshIds, linkableProjects, environments.DSH)
-	if err != nil {
-		tx.Rollback()
-		return err
-	}
-	var treProjects []types.ProjectTRE
-	var dshProjects []types.ProjectDSH
-	if len(treIDs) > 0 {
-		if err := tx.Where("project_id IN ?", treIDs).Find(&treProjects).Error; err != nil {
-			tx.Rollback()
-			return types.NewErrFromGorm(err, "failed to load linked TRE projects")
-		}
-	}
-	if len(dshIDs) > 0 {
-		if err := tx.Where("project_id IN ?", dshIDs).Find(&dshProjects).Error; err != nil {
-			tx.Rollback()
-			return types.NewErrFromGorm(err, "failed to load linked DSH projects")
-		}
-	}
-	if len(treProjects) != len(treIDs) || len(dshProjects) != len(dshIDs) {
-		tx.Rollback()
-		return types.NewErrClientInvalidObject("linked project is unavailable")
-	}
-
 	project := types.Project{
 		Name:          data.Name,
 		CreatorUserID: creator.ID,
@@ -114,8 +84,8 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	redcapProject := types.ProjectSensitiveRedcap{
 		ProjectID:   project.ID,
 		Description: data.Description,
-		ProjectsTRE: treProjects,
-		ProjectsDSH: dshProjects,
+		ProjectsTRE: linkableProjects.TRE,
+		ProjectsDSH: linkableProjects.DSH,
 	}
 	if err := tx.Omit("ProjectsTRE.*", "ProjectsDSH.*").Create(&redcapProject).Error; err != nil {
 		tx.Rollback()
@@ -136,14 +106,58 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
 }
 
-func (s *Service) accessibleRedcapLinkProjects(user types.User, studyId uuid.UUID) ([]GenericProject, error) {
+func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uuid.UUID, data openapi.ProjectSensitiveREDCapUpdate) error {
+	environment, err := s.environments.SensitiveRedcap()
+	if err != nil {
+		return err
+	}
+	var existing types.ProjectSensitiveRedcap
+	if result := s.db.Preload("Project.Study").Where("project_id = ?", projectId).Find(&existing); result.Error != nil {
+		return types.NewErrFromGorm(result.Error, "failed to get existing sensitive redcap project")
+	} else if result.RowsAffected == 0 {
+		return types.NewNotFoundError("failed to find sensitive redcap project")
+	}
+	if err := s.validateAssets(data.AssetIds, existing.Project.StudyID, environment.Tier); err != nil {
+		return err
+	}
+	tx := s.db.Begin()
+	defer graceful.RollbackTransactionOnPanic(tx)
+	if err := tx.Error; err != nil {
+		return types.NewErrFromGorm(err, "failed to begin update sensitive redcap project transaction")
+	}
+	if err := s.createOrUpdateProjectAssets(tx, existing.Project.ID, data); err != nil {
+		tx.Rollback()
+		return err
+	}
+	linkableProjects, err := s.redcapLinkableProjects(tx, updater, existing.Project.StudyID, data.ProjectTreIds, data.ProjectDshIds)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+	if err := tx.Model(&existing).Omit("ProjectsTRE.*").Association("ProjectsTRE").Replace(linkableProjects.TRE); err != nil {
+		tx.Rollback()
+		return types.NewErrFromGorm(err, "failed to update linked TRE projects")
+	}
+	if err := tx.Model(&existing).Omit("ProjectsDSH.*").Association("ProjectsDSH").Replace(linkableProjects.DSH); err != nil {
+		tx.Rollback()
+		return types.NewErrFromGorm(err, "failed to update linked DSH projects")
+	}
+	if err := tx.Model(&existing).Update("description", data.Description).Error; err != nil {
+		tx.Rollback()
+		return types.NewErrFromGorm(err, "failed to update REDCap tier 3 project")
+	}
+	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
+}
+
+func (s *Service) redcapLinkableProjects(tx *gorm.DB, user types.User, studyId uuid.UUID, treProjectIds []string, dshProjectIds []string) (SensitiveRedcapLinkableProjects, error) {
+	projects := SensitiveRedcapLinkableProjects{}
 	ids, err := rbac.ProjectIDsWithRole(user, rbac.ProjectOwner)
 	if err != nil {
-		return nil, err
+		return projects, err
 	}
 	visibleProjects, err := s.Projects(QueryParams{}, []types.EnvironmentName{}, ids...)
 	if err != nil {
-		return []GenericProject{}, err
+		return projects, err
 	}
 	linkableProjects := []GenericProject{}
 	for _, project := range visibleProjects {
@@ -151,7 +165,31 @@ func (s *Service) accessibleRedcapLinkProjects(user types.User, studyId uuid.UUI
 			linkableProjects = append(linkableProjects, project)
 		}
 	}
-	return linkableProjects, nil
+	treIDs, err := validateRedcapLinkIDs(treProjectIds, linkableProjects, environments.TRE)
+	if err != nil {
+		return projects, err
+	}
+	if len(treIDs) > 0 {
+		if err := tx.Where("project_id IN ?", treIDs).Find(&projects.TRE).Error; err != nil {
+			return projects, types.NewErrFromGorm(err, "failed to load linked TRE projects")
+		}
+	}
+	if len(projects.TRE) != len(treIDs) {
+		return projects, types.NewErrClientInvalidObject("linked TRE project(s) unavailable")
+	}
+	dshIDs, err := validateRedcapLinkIDs(dshProjectIds, linkableProjects, environments.DSH)
+	if err != nil {
+		return projects, err
+	}
+	if len(dshIDs) > 0 {
+		if err := tx.Where("project_id IN ?", dshIDs).Find(&projects.DSH).Error; err != nil {
+			return projects, types.NewErrFromGorm(err, "failed to load linked DSH projects")
+		}
+	}
+	if len(projects.DSH) != len(dshIDs) {
+		return projects, types.NewErrClientInvalidObject("linked project(s) DSH unavailable")
+	}
+	return projects, nil
 }
 
 func validateRedcapLinkIDs(requested []string, accessible []GenericProject, environment types.EnvironmentName) ([]uuid.UUID, error) {
