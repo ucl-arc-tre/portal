@@ -305,7 +305,25 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 	if query.FuzzyTitle != nil && *query.FuzzyTitle != "" {
 		db = db.Where("title % ? OR title ILIKE ?", *query.FuzzyTitle, "%"+*query.FuzzyTitle+"%")
 	}
+	if query.Expiry != nil {
+		now := time.Now()
+		db = db.Where("status = ? AND expires_at IS NOT NULL", types.AssetStatusActive)
+		switch *query.Expiry {
+		case openapi.Expired:
+			db = db.Where("expires_at <= ?", now)
+		case openapi.Expiring:
+			db = db.Where("expires_at > ? AND expires_at <= ?", now, now.Add(config.ExpiringSoonDuration))
+		}
+	}
 	return db
+}
+
+// Soonest expiry first when filtering by expiry, otherwise newest first
+func assetOrder(query AssetQueryParams) string {
+	if query.Expiry != nil {
+		return "expires_at ASC"
+	}
+	return "created_at DESC"
 }
 
 // retrieves all assets across all studies (for admin/IG-ops-type users) filtered by query
@@ -313,7 +331,7 @@ func (s *Service) AllAssets(query AssetQueryParams) ([]types.Asset, error) {
 	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Order(assetOrder(query)).Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
@@ -322,7 +340,7 @@ func (s *Service) AssetsByStudyIdsFiltered(query AssetQueryParams, studyIDs ...u
 	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}).Where("study_id IN (?)", studyIDs), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Order(assetOrder(query)).Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
