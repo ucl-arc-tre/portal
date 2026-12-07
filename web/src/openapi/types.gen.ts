@@ -716,7 +716,7 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     assets?: Array<Asset>;
     environment_name: string;
     name: string;
-    status: 'incomplete' | 'pending-creation' | 'deployed';
+    status: 'incomplete' | 'creating' | 'deployed' | 'failed';
     /**
      * Project ID created by REDCap. May not exist yet.
      */
@@ -2822,27 +2822,19 @@ export type PutProjectsSensitiveredcapByProjectIdResponses = {
 
 export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
 
-export type PatchProjectsSensitiveredcapByProjectIdByStatusData = {
+export type PostProjectsSensitiveredcapByProjectIdCreateData = {
     body?: never;
     path: {
         /**
          * Project UUID
          */
         projectId: string;
-        /**
-         * Target status to transition the project to
-         */
-        status: 'pending-creation';
     };
     query?: never;
-    url: '/projects/sensitiveredcap/{projectId}/{status}';
+    url: '/projects/sensitiveredcap/{projectId}/create';
 };
 
-export type PatchProjectsSensitiveredcapByProjectIdByStatusErrors = {
-    /**
-     * Validation error
-     */
-    400: ValidationError;
+export type PostProjectsSensitiveredcapByProjectIdCreateErrors = {
     /**
      * Forbidden
      */
@@ -2852,7 +2844,12 @@ export type PatchProjectsSensitiveredcapByProjectIdByStatusErrors = {
      */
     404: unknown;
     /**
-     * Internal server error
+     * Project is not in a status that allows creation in REDCap
+     */
+    406: unknown;
+    /**
+     * REDCap creation failed. Re-fetch the project: status incomplete means it was not created and can be retried; status failed means it needs manual reconciliation.
+     *
      */
     500: unknown;
     /**
@@ -2861,16 +2858,14 @@ export type PatchProjectsSensitiveredcapByProjectIdByStatusErrors = {
     default: unknown;
 };
 
-export type PatchProjectsSensitiveredcapByProjectIdByStatusError = PatchProjectsSensitiveredcapByProjectIdByStatusErrors[keyof PatchProjectsSensitiveredcapByProjectIdByStatusErrors];
-
-export type PatchProjectsSensitiveredcapByProjectIdByStatusResponses = {
+export type PostProjectsSensitiveredcapByProjectIdCreateResponses = {
     /**
-     * Project status updated successfully
+     * Project created in REDCap
      */
-    204: void;
+    200: ProjectSensitiveRedCap;
 };
 
-export type PatchProjectsSensitiveredcapByProjectIdByStatusResponse = PatchProjectsSensitiveredcapByProjectIdByStatusResponses[keyof PatchProjectsSensitiveredcapByProjectIdByStatusResponses];
+export type PostProjectsSensitiveredcapByProjectIdCreateResponse = PostProjectsSensitiveredcapByProjectIdCreateResponses[keyof PostProjectsSensitiveredcapByProjectIdCreateResponses];
 
 export type GetAssetsData = {
     body?: never;

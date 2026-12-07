@@ -620,19 +620,22 @@ func (e ProjectDSHStatus) Valid() bool {
 
 // Defines values for ProjectSensitiveREDCapStatus.
 const (
-	ProjectSensitiveREDCapStatusDeployed        ProjectSensitiveREDCapStatus = "deployed"
-	ProjectSensitiveREDCapStatusIncomplete      ProjectSensitiveREDCapStatus = "incomplete"
-	ProjectSensitiveREDCapStatusPendingCreation ProjectSensitiveREDCapStatus = "pending-creation"
+	ProjectSensitiveREDCapStatusCreating   ProjectSensitiveREDCapStatus = "creating"
+	ProjectSensitiveREDCapStatusDeployed   ProjectSensitiveREDCapStatus = "deployed"
+	ProjectSensitiveREDCapStatusFailed     ProjectSensitiveREDCapStatus = "failed"
+	ProjectSensitiveREDCapStatusIncomplete ProjectSensitiveREDCapStatus = "incomplete"
 )
 
 // Valid indicates whether the value is a known member of the ProjectSensitiveREDCapStatus enum.
 func (e ProjectSensitiveREDCapStatus) Valid() bool {
 	switch e {
+	case ProjectSensitiveREDCapStatusCreating:
+		return true
 	case ProjectSensitiveREDCapStatusDeployed:
 		return true
-	case ProjectSensitiveREDCapStatusIncomplete:
+	case ProjectSensitiveREDCapStatusFailed:
 		return true
-	case ProjectSensitiveREDCapStatusPendingCreation:
+	case ProjectSensitiveREDCapStatusIncomplete:
 		return true
 	default:
 		return false
@@ -780,21 +783,6 @@ func (e EnvironmentParam) Valid() bool {
 	case EnvironmentParamDsh:
 		return true
 	case EnvironmentParamTre:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for PatchProjectsSensitiveredcapProjectIdStatusParamsStatus.
-const (
-	PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation PatchProjectsSensitiveredcapProjectIdStatusParamsStatus = "pending-creation"
-)
-
-// Valid indicates whether the value is a known member of the PatchProjectsSensitiveredcapProjectIdStatusParamsStatus enum.
-func (e PatchProjectsSensitiveredcapProjectIdStatusParamsStatus) Valid() bool {
-	switch e {
-	case PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation:
 		return true
 	default:
 		return false
@@ -2025,9 +2013,6 @@ type GetProjectsParams struct {
 	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
-// PatchProjectsSensitiveredcapProjectIdStatusParamsStatus defines parameters for PatchProjectsSensitiveredcapProjectIdStatus.
-type PatchProjectsSensitiveredcapProjectIdStatusParamsStatus string
-
 // PatchProjectsTreProjectIdStatusParamsStatus defines parameters for PatchProjectsTreProjectIdStatus.
 type PatchProjectsTreProjectIdStatusParamsStatus string
 
@@ -2264,8 +2249,8 @@ type ServerInterface interface {
 	// (PUT /projects/sensitiveredcap/{projectId})
 	PutProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
 
-	// (PATCH /projects/sensitiveredcap/{projectId}/{status})
-	PatchProjectsSensitiveredcapProjectIdStatus(c *gin.Context, projectId ProjectIdParam, status PatchProjectsSensitiveredcapProjectIdStatusParamsStatus)
+	// (POST /projects/sensitiveredcap/{projectId}/create)
+	PostProjectsSensitiveredcapProjectIdCreate(c *gin.Context, projectId ProjectIdParam)
 
 	// (GET /projects/tre)
 	GetProjectsTre(c *gin.Context)
@@ -2946,8 +2931,8 @@ func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Co
 	siw.Handler.PutProjectsSensitiveredcapProjectId(c, projectId)
 }
 
-// PatchProjectsSensitiveredcapProjectIdStatus operation middleware
-func (siw *ServerInterfaceWrapper) PatchProjectsSensitiveredcapProjectIdStatus(c *gin.Context) {
+// PostProjectsSensitiveredcapProjectIdCreate operation middleware
+func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdCreate(c *gin.Context) {
 
 	var err error
 	_ = err
@@ -2961,15 +2946,6 @@ func (siw *ServerInterfaceWrapper) PatchProjectsSensitiveredcapProjectIdStatus(c
 		return
 	}
 
-	// ------------- Path parameter "status" -------------
-	var status PatchProjectsSensitiveredcapProjectIdStatusParamsStatus
-
-	err = runtime.BindStyledParameterWithOptions("simple", "status", c.Param("status"), &status, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter status: %w", err), http.StatusBadRequest)
-		return
-	}
-
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2977,7 +2953,7 @@ func (siw *ServerInterfaceWrapper) PatchProjectsSensitiveredcapProjectIdStatus(c
 		}
 	}
 
-	siw.Handler.PatchProjectsSensitiveredcapProjectIdStatus(c, projectId, status)
+	siw.Handler.PostProjectsSensitiveredcapProjectIdCreate(c, projectId)
 }
 
 // GetProjectsTre operation middleware
@@ -4404,7 +4380,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/projects/sensitiveredcap", wrapper.PostProjectsSensitiveredcap)
 	router.GET(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.GetProjectsSensitiveredcapProjectId)
 	router.PUT(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.PutProjectsSensitiveredcapProjectId)
-	router.PATCH(options.BaseURL+"/projects/sensitiveredcap/:projectId/:status", wrapper.PatchProjectsSensitiveredcapProjectIdStatus)
+	router.POST(options.BaseURL+"/projects/sensitiveredcap/:projectId/create", wrapper.PostProjectsSensitiveredcapProjectIdCreate)
 	router.GET(options.BaseURL+"/assets", wrapper.GetAssets)
 	router.GET(options.BaseURL+"/studies/:studyId/assets", wrapper.GetStudiesStudyIdAssets)
 	router.POST(options.BaseURL+"/studies/:studyId/assets", wrapper.PostStudiesStudyIdAssets)

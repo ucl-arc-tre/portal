@@ -1165,34 +1165,32 @@ paths:
         default:
           description: Unexpected error
 
-  /projects/sensitiveredcap/{projectId}/{status}:
-    patch:
-      description: Transition a REDCap (Tier 3) project's status
+  /projects/sensitiveredcap/{projectId}/create:
+    post:
+      description: >
+        Create the project in REDCap through the REDCap API. Only allowed while the
+        project is incomplete. The call is synchronous: on success the project is
+        deployed and has a REDCap project ID.
       parameters:
         - $ref: "#/components/parameters/ProjectIdParam"
-        - in: path
-          name: status
-          required: true
-          description: Target status to transition the project to
-          schema:
-            type: string
-            enum:
-              - pending-creation
       responses:
-        "204":
-          description: Project status updated successfully
-        "400":
-          description: Validation error
+        "200":
+          description: Project created in REDCap
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ValidationError"
+                $ref: "#/components/schemas/ProjectSensitiveREDCap"
         "403":
           description: Forbidden
         "404":
           description: Project not found
+        "406":
+          description: Project is not in a status that allows creation in REDCap
         "500":
-          description: Internal server error
+          description: >
+            REDCap creation failed. Re-fetch the project: status incomplete means it
+            was not created and can be retried; status failed means it needs manual
+            reconciliation.
         default:
           description: Unexpected error
 
@@ -2884,8 +2882,9 @@ components:
               type: string
               enum:
                 - incomplete
-                - pending-creation
+                - creating
                 - deployed
+                - failed
             redcap_project_id:
               type: integer
               description: Project ID created by REDCap. May not exist yet.
