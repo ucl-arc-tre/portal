@@ -200,6 +200,7 @@ export default function ManageStudy({ study, fetchStudy }: ManageStudyProps) {
         projects={projects}
         tab={tab}
         ownerIsNotStaff={study.owner?.is_staff === false}
+        isStudyClosed={study.lifecycle_status === "closed"}
       />
 
       {tab === "study" && (
