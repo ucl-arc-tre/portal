@@ -110,6 +110,16 @@ func LogProjectCreation(tx *gorm.DB, creator types.User, project types.Project) 
 	return createOrError(tx, &event, "failed to record project creation audit event")
 }
 
+func LogProjectSensitiveRedcapCreatedInRedcap(tx *gorm.DB, creator types.User, project types.Project, redcapProjectID int) error {
+	event := types.AuditEvent{
+		UserID:    creator.ID,
+		Operation: types.AuditOperationUpdate,
+		Object:    project.EventObject(),
+		Body:      fmt.Sprintf("Project '%s' created in REDCap with REDCap project ID %d.", project.Name, redcapProjectID),
+	}
+	return createOrError(tx, &event, "failed to record REDCap project creation audit event")
+}
+
 func LogProjectTREApproval(tx *gorm.DB, approver types.User, project types.Project) error {
 	event := types.AuditEvent{
 		UserID:    approver.ID,

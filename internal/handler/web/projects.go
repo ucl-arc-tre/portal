@@ -453,25 +453,14 @@ func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 	ctx.Status(http.StatusNoContent)
 }
 
-func (h *Handler) PatchProjectsSensitiveredcapProjectIdStatus(
-	ctx *gin.Context,
-	projectId openapi.ProjectIdParam,
-	status openapi.PatchProjectsSensitiveredcapProjectIdStatusParamsStatus,
-) {
-	var err error
-	switch status {
-	case openapi.PatchProjectsSensitiveredcapProjectIdStatusParamsStatusPendingCreation:
-		err = h.projects.SubmitProjectSensitiveRedcap(projectId)
-	default:
-		ctx.Status(http.StatusNotAcceptable)
-		return
-	}
-
+func (h *Handler) PostProjectsSensitiveredcapProjectIdCreate(ctx *gin.Context, projectId openapi.ProjectIdParam) {
+	user := middleware.GetUser(ctx)
+	project, err := h.projects.CreateProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
 	if err != nil {
-		setError(ctx, err, "Failed to update project status")
+		setError(ctx, err, "Failed to create project in REDCap")
 		return
 	}
-	ctx.Status(http.StatusNoContent)
+	ctx.JSON(http.StatusOK, h.sensitiveRedcapToOpenApi(*project))
 }
 
 func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveREDCap {
