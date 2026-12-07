@@ -2829,6 +2829,7 @@ components:
             - study_title
             - environment_name
             - name
+            - status
           properties:
             id:
               type: string
@@ -2847,6 +2848,8 @@ components:
               type: string
             name:
               type: string
+            status:
+              $ref: "#/components/schemas/ProjectTREStatus"
 
     ProjectSensitiveREDCapUpdate:
       type: object

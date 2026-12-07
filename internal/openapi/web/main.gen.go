@@ -1360,6 +1360,7 @@ type ProjectSensitiveREDCap struct {
 
 	// ProjectTreIds List of TRE project identifiers to link to this redcap project
 	ProjectTreIds []string         `json:"project_tre_ids"`
+	Status        ProjectTREStatus `json:"status"`
 	StudyId       string           `json:"study_id"`
 	StudyOwner    *UserDataSummary `json:"study_owner,omitempty"`
 	StudyTitle    string           `json:"study_title"`

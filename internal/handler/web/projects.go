@@ -481,6 +481,7 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		EnvironmentName: string(project.Project.Environment.Name),
 		Assets:          &assets,
 		AssetIds:        assetIDs,
+		Status:          openapi.ProjectTREStatus(string(project.Status)),
 	}
 }
 

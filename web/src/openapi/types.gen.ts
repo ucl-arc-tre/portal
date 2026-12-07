@@ -716,6 +716,7 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     assets?: Array<Asset>;
     environment_name: string;
     name: string;
+    status: ProjectTreStatus;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;

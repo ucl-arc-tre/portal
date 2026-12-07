@@ -14,6 +14,7 @@ import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import ProjectForm from "@/components/projects/ProjectForm";
 import styles from "./ManageProjectSensitiveRedcap.module.css";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 type Props = {
   project: ProjectSensitiveRedCap;
@@ -132,6 +133,12 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
                 : project.study_owner.username}
             </DetailsField>
           )}
+          <DetailsField label="Status">
+            <StatusBadge
+              status={`${project.status}${project.is_pending_deployment_update ? " & pending update" : ""}`}
+              type="sensitiveRedcapProject"
+            />
+          </DetailsField>
         </Box>
       )}
       {tab === "assets" && (
