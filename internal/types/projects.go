@@ -227,11 +227,25 @@ const (
 
 type ProjectSensitiveRedcap struct {
 	ModelAuditable
-	ProjectID   uuid.UUID `gorm:"not null;index"`
-	Description string    `gorm:"not null;default:''"`
+	ProjectID       uuid.UUID                    `gorm:"not null;index"`
+	Description     string                       `gorm:"not null;default:''"`
+	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete'"`
+	RedcapProjectID *int                         `gorm:"uniqueIndex"`
+
+	CreatedAt     *time.Time
+	CreationError string `gorm:"not null;default:''"`
 
 	// Relationships
 	Project     Project      `gorm:"foreignKey:ProjectID"`
 	ProjectsTRE []ProjectTRE `gorm:"many2many:project_tres_project_sensitive_redcaps;"`
 	ProjectsDSH []ProjectDSH `gorm:"many2many:project_dshes_project_sensitive_redcaps;"`
 }
+
+type ProjectSensitiveRedcapStatus string
+
+const (
+	ProjectSensitiveRedcapStatusIncomplete      = "incomplete"
+	ProjectSensitiveRedcapStatusPendingCreation = "pending-creation"
+	ProjectSensitiveRedcapStatusDeployed        = "deployed"
+	ProjectSensitiveRedcapStatusFailed          = "failed"
+)
