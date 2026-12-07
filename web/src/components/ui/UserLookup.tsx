@@ -264,7 +264,7 @@ export default function UserLookup(props: UserLookupProps) {
               </Button>
             )}
             <AlertMessage>
-              {searchQuery.includes("@") && !searchQuery.includes("ucl.ac.uk") && (
+              {searchQuery.includes("@") && !searchQuery.includes(process.env.NEXT_PUBLIC_DOMAIN_NAME!) && (
                 <HelperText>
                   This user appears to be external to UCL. You will need to upload a contract to the relevant Studies
                   for any external researchers you invite.
