@@ -1350,10 +1350,10 @@ type ProjectSensitiveREDCap struct {
 	Assets *[]Asset `json:"assets,omitempty"`
 
 	// Description Description of the project
-	Description     string `json:"description"`
-	EnvironmentName string `json:"environment_name"`
-	Id              string `json:"id"`
-	Name            string `json:"name"`
+	Description     string          `json:"description"`
+	EnvironmentName EnvironmentName `json:"environment_name"`
+	Id              string          `json:"id"`
+	Name            string          `json:"name"`
 
 	// ProjectDshIds List of DSH project identifiers to link to this redcap project
 	ProjectDshIds []string `json:"project_dsh_ids"`

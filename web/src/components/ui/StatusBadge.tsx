@@ -64,24 +64,21 @@ function getProjectTREDescription(
         case "active":
           return "This project has been approved and deployed.";
       }
-  }
-  return "Status information not available.";
-}
-
-function getProjectRedcapDescription(status: string | undefined, isOpsStaff: boolean): string {
-  switch (status) {
-    case "incomplete":
-      return isOpsStaff
-        ? "The project owner has not created the Redcap project."
-        : "Please click the button to create the Redcap project.";
-    case "deployed":
-      return "This Redcap project has been created.";
+    case "Sensitive REDCap":
+      switch (status) {
+        case "incomplete":
+          return isOpsStaff
+            ? "The project owner has not yet completed the project setup."
+            : "Please complete the required project setup.";
+        case "deployed":
+          return "This project has been deployed.";
+      }
   }
   return "Status information not available.";
 }
 
 function getDescription(
-  type: "study" | "project" | "sensitiveRedcapProject",
+  type: "study" | "project",
   status: string | undefined,
   environment: EnvironmentName | undefined,
   isOpsStaff: boolean
@@ -91,8 +88,6 @@ function getDescription(
       return getStudyDescription(status as StudyApprovalStatus, isOpsStaff);
     case "project":
       return getProjectTREDescription(status, environment, isOpsStaff);
-    case "sensitiveRedcapProject":
-      return getProjectRedcapDescription(status, isOpsStaff);
   }
 }
 

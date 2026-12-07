@@ -2845,7 +2845,7 @@ components:
               items:
                 $ref: "#/components/schemas/Asset"
             environment_name:
-              type: string
+              $ref: "#/components/schemas/EnvironmentName"
             name:
               type: string
             status:

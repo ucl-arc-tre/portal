@@ -714,7 +714,7 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
      * List of assets associated with this project
      */
     assets?: Array<Asset>;
-    environment_name: string;
+    environment_name: EnvironmentName;
     name: string;
     status: ProjectTreStatus;
 };

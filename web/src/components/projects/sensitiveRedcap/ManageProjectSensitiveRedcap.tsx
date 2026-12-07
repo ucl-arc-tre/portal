@@ -134,10 +134,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             </DetailsField>
           )}
           <DetailsField label="Status">
-            <StatusBadge
-              status={`${project.status}${project.is_pending_deployment_update ? " & pending update" : ""}`}
-              type="sensitiveRedcapProject"
-            />
+            <StatusBadge status={project.status} type="project" environment={project.environment_name} />
           </DetailsField>
         </Box>
       )}
