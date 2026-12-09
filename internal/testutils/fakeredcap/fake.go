@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -77,6 +78,14 @@ func NewServer(t *testing.T) (*Fake, *httptest.Server) {
 	return fake, server
 }
 
+// SetNextID sets the ID of the next project created. The dev server uses it so
+// that IDs are not reused after a restart
+func (f *Fake) SetNextID(id int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.nextID = id
+}
+
 func (f *Fake) SetMode(mode Mode) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -95,10 +104,11 @@ func (f *Fake) CreateCalls() int {
 func (f *Fake) Projects() []Project {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	projects := make([]Project, len(f.projects))
+	projects := make([]Project, 0, len(f.projects))
 	for _, p := range f.projects {
-		projects[p.ID-1] = p
+		projects = append(projects, p)
 	}
+	slices.SortFunc(projects, func(a, b Project) int { return a.ID - b.ID })
 	return projects
 }
 

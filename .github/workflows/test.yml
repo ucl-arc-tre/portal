@@ -123,6 +123,11 @@ jobs:
             primary_domain: arctretest.onmicrosoft.com
           tre:
             users: {}
+          redcap:
+            enabled: true
+            url: http://fake-redcap:8080
+            super_token: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF # pragma: allowlist secret (fakeredcap.SuperToken)
+            timeout: 5s
           EOF
 
       - name: Create cypress env
