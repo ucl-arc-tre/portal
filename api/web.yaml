@@ -2550,6 +2550,12 @@ components:
         feedback:
           type: string
 
+    ProjectSensitiveRedcapStatus:
+      type: string
+      enum:
+        - incomplete
+        - deployed
+
     ProjectTREStatus:
       type: string
       enum:
@@ -2849,7 +2855,7 @@ components:
             name:
               type: string
             status:
-              $ref: "#/components/schemas/ProjectTREStatus"
+              $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
 
     ProjectSensitiveREDCapUpdate:
       type: object

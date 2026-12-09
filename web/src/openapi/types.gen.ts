@@ -544,6 +544,8 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deployed';
+
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
 export type StudyReview = {
@@ -716,7 +718,7 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     assets?: Array<Asset>;
     environment_name: EnvironmentName;
     name: string;
-    status: ProjectTreStatus;
+    status: ProjectSensitiveRedcapStatus;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;

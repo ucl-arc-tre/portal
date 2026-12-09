@@ -618,6 +618,24 @@ func (e ProjectDSHStatus) Valid() bool {
 	}
 }
 
+// Defines values for ProjectSensitiveRedcapStatus.
+const (
+	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"
+	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSensitiveRedcapStatus enum.
+func (e ProjectSensitiveRedcapStatus) Valid() bool {
+	switch e {
+	case ProjectSensitiveRedcapStatusDeployed:
+		return true
+	case ProjectSensitiveRedcapStatusIncomplete:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectTRERoleName.
 const (
 	APIUser         ProjectTRERoleName = "API_user"
@@ -1359,11 +1377,11 @@ type ProjectSensitiveREDCap struct {
 	ProjectDshIds []string `json:"project_dsh_ids"`
 
 	// ProjectTreIds List of TRE project identifiers to link to this redcap project
-	ProjectTreIds []string         `json:"project_tre_ids"`
-	Status        ProjectTREStatus `json:"status"`
-	StudyId       string           `json:"study_id"`
-	StudyOwner    *UserDataSummary `json:"study_owner,omitempty"`
-	StudyTitle    string           `json:"study_title"`
+	ProjectTreIds []string                     `json:"project_tre_ids"`
+	Status        ProjectSensitiveRedcapStatus `json:"status"`
+	StudyId       string                       `json:"study_id"`
+	StudyOwner    *UserDataSummary             `json:"study_owner,omitempty"`
+	StudyTitle    string                       `json:"study_title"`
 }
 
 // ProjectSensitiveREDCapBase Base REDCap (Tier 3) project properties
@@ -1404,6 +1422,9 @@ type ProjectSensitiveREDCapRequest struct {
 
 // ProjectSensitiveREDCapUpdate Base REDCap (Tier 3) project properties
 type ProjectSensitiveREDCapUpdate = ProjectSensitiveREDCapBase
+
+// ProjectSensitiveRedcapStatus defines model for ProjectSensitiveRedcapStatus.
+type ProjectSensitiveRedcapStatus string
 
 // ProjectTRE A TRE project with base project details and environment-specific data
 type ProjectTRE struct {
