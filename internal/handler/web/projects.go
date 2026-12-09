@@ -326,7 +326,7 @@ func (h *Handler) GetProjectsDshProjectId(ctx *gin.Context, projectId uuid.UUID)
 	response := openapi.ProjectDSH{
 		Name:             projectDSH.Project.Name,
 		Id:               projectId.String(),
-		EnvironmentName:  openapi.EnvironmentName(string(environments.DSH)),
+		EnvironmentName:  openapi.EnvironmentName(environments.DSH),
 		StudyId:          projectDSH.Project.Study.ID.String(),
 		StudyTitle:       projectDSH.Project.Study.Title,
 		Assets:           new([]openapi.Asset{}),
@@ -478,7 +478,7 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		StudyId:         project.Project.StudyID.String(),
 		StudyTitle:      project.Project.Study.Title,
 		StudyOwner:      h.optionalStudyOwnerSummary(&project.Project.Study),
-		EnvironmentName: openapi.EnvironmentName(string(project.Project.Environment.Name)),
+		EnvironmentName: openapi.EnvironmentName(project.Project.Environment.Name),
 		Assets:          &assets,
 		AssetIds:        assetIDs,
 		Status:          openapi.ProjectTREStatus(string(project.Status)),
