@@ -319,28 +319,28 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 }
 
 // Soonest expiry first when filtering by expiry, otherwise newest first
-func assetOrder(query AssetQueryParams) string {
+func applyAssetOrder(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 	if query.Expiry != nil {
-		return "expires_at ASC"
+		db = db.Order("expires_at ASC")
 	}
-	return "created_at DESC"
+	return db.Order("created_at DESC")
 }
 
 // retrieves all assets across all studies (for admin/IG-ops-type users) filtered by query
 func (s *Service) AllAssets(query AssetQueryParams) ([]types.Asset, error) {
-	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}), query)
+	db := applyAssetOrder(applyAssetQueryFilters(s.db.Model(&types.Asset{}), query), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order(assetOrder(query)).Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
 // retrieves assets belonging to a study id (filtered by query)
 func (s *Service) AssetsByStudyIdsFiltered(query AssetQueryParams, studyIDs ...uuid.UUID) ([]types.Asset, error) {
-	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}).Where("study_id IN (?)", studyIDs), query)
+	db := applyAssetOrder(applyAssetQueryFilters(s.db.Model(&types.Asset{}).Where("study_id IN (?)", studyIDs), query), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order(assetOrder(query)).Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
