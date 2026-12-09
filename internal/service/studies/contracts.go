@@ -440,7 +440,8 @@ func applyContractOrder(db *gorm.DB, query ContractQueryParams) *gorm.DB {
 
 // retrieves all contracts across all studies (for admin/IG-ops-type users) filtered by query
 func (s *Service) AllContracts(query ContractQueryParams) ([]types.Contract, error) {
-	db := applyContractOrder(applyContractQueryFilters(s.db.Model(&types.Contract{}), query), query)
+	db := applyContractQueryFilters(s.db.Model(&types.Contract{}), query)
+	db = applyContractOrder(db, query)
 	contracts := []types.Contract{}
 	err := db.Preload("Assets").Preload("Objects").
 		Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
@@ -449,7 +450,8 @@ func (s *Service) AllContracts(query ContractQueryParams) ([]types.Contract, err
 
 // retrieves contracts belonging to a study id (filtered by query)
 func (s *Service) ContractsByStudyIdsFiltered(query ContractQueryParams, studyIDs ...uuid.UUID) ([]types.Contract, error) {
-	db := applyContractOrder(applyContractQueryFilters(s.db.Model(&types.Contract{}).Where("study_id IN (?)", studyIDs), query), query)
+	db := applyContractQueryFilters(s.db.Model(&types.Contract{}).Where("study_id IN (?)", studyIDs), query)
+	db = applyContractOrder(db, query)
 	contracts := []types.Contract{}
 	err := db.Preload("Assets").Preload("Objects").
 		Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
