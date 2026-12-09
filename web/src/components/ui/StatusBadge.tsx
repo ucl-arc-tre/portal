@@ -34,7 +34,7 @@ function getStudyBadgeText(status: StudyApprovalStatus | string | undefined): st
   return status === "Rejected" ? "Updates Requested" : status;
 }
 
-function getProjectTREDescription(
+function getProjectDescription(
   status: string | undefined,
   environment: EnvironmentName | undefined,
   isOpsStaff: boolean
@@ -91,7 +91,7 @@ function getDescription(
     case "study":
       return getStudyDescription(status as StudyApprovalStatus, isOpsStaff);
     case "project":
-      return getProjectTREDescription(status, environment, isOpsStaff);
+      return getProjectDescription(status, environment, isOpsStaff);
   }
 }
 

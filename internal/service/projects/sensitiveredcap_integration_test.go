@@ -233,3 +233,14 @@ func TestIntegration_UpdateProjectSensitiveRedcap_BlockedWhileCreatingOrFailed(t
 		})
 	}
 }
+
+func TestIntegration_Projects_IncludesSensitiveRedcapStatus(t *testing.T) {
+	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusDeployed)
+
+	projects, err := f.svc.Projects(QueryParams{Limit: 10}, nil, f.project.ID)
+
+	require.NoError(t, err)
+	require.Len(t, projects, 1)
+	assert.Equal(t, string(environments.SensitiveRedCap), projects[0].EnvironmentName)
+	assert.Equal(t, string(types.ProjectSensitiveRedcapStatusDeployed), projects[0].Status)
+}
