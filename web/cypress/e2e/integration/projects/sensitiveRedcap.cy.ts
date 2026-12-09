@@ -117,4 +117,60 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     cy.contains(updatedDescription).should("be.visible");
     cy.contains("a", treProjectTitle).should("be.visible");
   });
+
+  it("staff member should see the REDCap project as incomplete with a create button", () => {
+    cy.loginAsStaff();
+
+    cy.visit("/projects");
+    cy.contains(projectTitle).should("be.visible").click();
+    cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
+    cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
+    cy.contains("REDCap Project ID").should("not.exist");
+  });
+
+  // The create call is stubbed so these UI tests don't depend on whether the backend has a REDCap
+  // configured. The unstubbed flow is tested against the dev fake REDCap.
+  it("failed REDCap creation should show an error and allow retrying", () => {
+    cy.loginAsStaff();
+
+    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create", { statusCode: 500 }).as("createInRedcap");
+    cy.visit("/projects");
+    cy.contains(projectTitle).should("be.visible").click();
+    cy.get('[data-cy="create-redcap-project-button"]').click();
+    cy.get('[data-cy="create-redcap-project-dialog"]').should("be.visible");
+    cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
+
+    cy.wait("@createInRedcap");
+    cy.get('[data-cy="redcap-create-error"]').should("be.visible");
+    cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
+    cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
+  });
+
+  it("successful REDCap creation should show the project as deployed with its REDCap project ID", () => {
+    const redcapProjectId = 4242;
+    cy.loginAsStaff();
+
+    cy.visit("/projects");
+    cy.contains(projectTitle).should("be.visible").click();
+
+    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create", { statusCode: 200, body: {} }).as(
+      "createInRedcap"
+    );
+    // Simulate the backend state after a successful creation
+    cy.intercept("GET", "/web/api/v0/projects/sensitiveredcap/*", (req) => {
+      req.continue((res) => {
+        res.body = { ...res.body, status: "deployed", redcap_project_id: redcapProjectId };
+      });
+    }).as("getRedcapProject");
+    cy.get('[data-cy="create-redcap-project-button"]').click();
+    cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
+
+    cy.wait("@createInRedcap");
+    cy.wait("@getRedcapProject");
+    cy.get('[data-cy="status-badge"]').should("contain.text", "deployed");
+    cy.contains("REDCap Project ID").should("be.visible");
+    cy.contains(String(redcapProjectId)).should("be.visible");
+    cy.get('[data-cy="create-redcap-project-button"]').should("not.exist");
+    cy.contains("button", "Edit Project").should("be.visible");
+  });
 });

@@ -3,7 +3,14 @@ import Link from "next/link";
 import { responseIsError } from "@/lib/errorHandler";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/router";
-import { ProjectSensitiveRedCap, Study, getProjectsTreByProjectId, getProjectsDshByProjectId } from "@/openapi";
+import {
+  EnvironmentName,
+  ProjectSensitiveRedCap,
+  Study,
+  getProjectsTreByProjectId,
+  getProjectsDshByProjectId,
+  postProjectsSensitiveredcapByProjectIdCreate,
+} from "@/openapi";
 import LoginFallback from "@/components/ui/LoginFallback";
 import Loading from "@/components/ui/Loading";
 import Box from "@/components/ui/Box";
@@ -12,6 +19,9 @@ import TabCollection from "@/components/ui/TabCollection";
 import AssetCard from "@/components/assets/AssetCard";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
+import StatusBadge from "@/components/ui/StatusBadge";
+import Dialog from "@/components/ui/Dialog";
+import { Alert, AlertMessage } from "@/components/ui/uikitExports";
 import ProjectForm from "@/components/projects/ProjectForm";
 import styles from "./ManageProjectSensitiveRedcap.module.css";
 
@@ -73,10 +83,35 @@ function LinkedProjects({
 export default function ManageProjectSensitiveRedcap({ project, fetchData }: Props) {
   const { authInProgress, isAuthed, isProjectOwner } = useAuth();
   const [showEditForm, setShowEditForm] = useState(false);
+  const [showCreateConfirm, setShowCreateConfirm] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const canEdit = isProjectOwner(project.id);
+  // Projects being created in REDCap, or needing manual reconciliation, can't be edited
+  const editingEnabled = project.status === "incomplete" || project.status === "deployed";
+  const canCreateInRedcap = canEdit && project.status === "incomplete";
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
+
+  const handleCreateInRedcap = async () => {
+    setIsCreating(true);
+    setCreateError(null);
+    try {
+      const response = await postProjectsSensitiveredcapByProjectIdCreate({ path: { projectId: project.id } });
+      if (responseIsError(response)) {
+        // The refetched status says what happened: back to incomplete (retry) or failed (needs the REDCap team)
+        setCreateError("The project could not be created in REDCap.");
+      }
+    } catch (err) {
+      console.error("Failed to create project in REDCap:", err);
+      setCreateError("The project could not be created in REDCap.");
+    } finally {
+      setIsCreating(false);
+      setShowCreateConfirm(false);
+      fetchData();
+    }
+  };
 
   if (authInProgress) return <Loading />;
   if (!isAuthed) return <LoginFallback />;
@@ -86,9 +121,21 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       <PageHeader title={project.name}>
         {canEdit && (
           <div className={styles.buttons}>
-            <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary">
-              Edit Project
-            </Button>
+            {editingEnabled && (
+              <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={isCreating}>
+                Edit Project
+              </Button>
+            )}
+            {canCreateInRedcap && (
+              <Button
+                onClick={() => setShowCreateConfirm(true)}
+                size="small"
+                disabled={isCreating}
+                cy="create-redcap-project-button"
+              >
+                {isCreating ? "Creating in REDCap..." : "Create REDCap Project"}
+              </Button>
+            )}
           </div>
         )}
       </PageHeader>
@@ -112,8 +159,47 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       />
       {tab === "project" && (
         <Box>
+          {canCreateInRedcap && createError && (
+            <Alert type="error" className={styles.alert}>
+              <AlertMessage>
+                <span data-cy="redcap-create-error">{createError} Please try again.</span>
+              </AlertMessage>
+            </Alert>
+          )}
+          {canCreateInRedcap && !createError && (
+            <Alert type="info" className={styles.alert}>
+              <AlertMessage>
+                Please review your project details below. Once you are satisfied, create the project in REDCap. The
+                linked TRE and DSH projects will then be given access to it.
+              </AlertMessage>
+            </Alert>
+          )}
+          {project.status === "creating" && (
+            <Alert type="info" className={styles.alert}>
+              <AlertMessage>This project is being created in REDCap.</AlertMessage>
+            </Alert>
+          )}
+          {project.status === "failed" && (
+            <Alert type="error" className={styles.alert}>
+              <AlertMessage>
+                <span data-cy="redcap-create-failed">
+                  Something went wrong while creating this project in REDCap. Please contact the REDCap team.
+                </span>
+              </AlertMessage>
+            </Alert>
+          )}
           <DetailsField label="Description" value={project.description} />
           <DetailsField label="Environment" value={project.environment_name} />
+          <DetailsField label="Status">
+            <StatusBadge
+              status={project.status}
+              type="project"
+              environment={project.environment_name as EnvironmentName}
+            />
+          </DetailsField>
+          {project.redcap_project_id != null && (
+            <DetailsField label="REDCap Project ID" value={String(project.redcap_project_id)} />
+          )}
           <DetailsField label="Study" value={project.study_title} />
           <DetailsField label="Linked TRE Projects">
             <LinkedProjects
@@ -133,6 +219,26 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             </DetailsField>
           )}
         </Box>
+      )}
+      {showCreateConfirm && (
+        <Dialog setDialogOpen={(open) => !isCreating && setShowCreateConfirm(open)} cy="create-redcap-project-dialog">
+          <div className={styles.dialog}>
+            <h2>Create REDCap Project</h2>
+            <p>
+              This creates <strong>{project.name}</strong> in REDCap. The linked TRE and DSH projects will be given
+              access to it.
+            </p>
+            <p>This cannot be undone from the Portal.</p>
+            <div className={styles.dialogActions}>
+              <Button onClick={() => setShowCreateConfirm(false)} variant="secondary" disabled={isCreating}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateInRedcap} disabled={isCreating} cy="confirm-create-redcap-project-button">
+                {isCreating ? "Creating..." : "Create in REDCap"}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
       )}
       {tab === "assets" && (
         <Box>

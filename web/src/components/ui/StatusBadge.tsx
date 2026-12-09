@@ -64,6 +64,19 @@ function getProjectTREDescription(
         case "active":
           return "This project has been approved and deployed.";
       }
+    case "Sensitive REDCap":
+      switch (status) {
+        case "incomplete":
+          return isOpsStaff
+            ? "The project owner has not yet created this project in REDCap."
+            : "Review the project details, then create the project in REDCap.";
+        case "creating":
+          return "This project is being created in REDCap.";
+        case "deployed":
+          return "This project has been created in REDCap.";
+        case "failed":
+          return "Creating this project in REDCap needs attention from the REDCap team.";
+      }
   }
   return "Status information not available.";
 }
@@ -84,13 +97,13 @@ function getDescription(
 
 function getStatusClassName(status: string | undefined): string {
   status = status?.toLowerCase() || "";
-  if (status.includes("pending")) {
+  if (status.includes("pending") || status === "creating") {
     return styles["status-pending"];
   } else if (status.includes("incomplete")) {
     return styles["status-incomplete"];
   } else if (status.includes("approve") || status.includes("deploy") || status === "active") {
     return styles["status-approved"];
-  } else if (status.includes("reject")) {
+  } else if (status.includes("reject") || status === "failed") {
     return styles["status-rejected"];
   } else if (status.includes("delete")) {
     return styles["status-deleted"];
