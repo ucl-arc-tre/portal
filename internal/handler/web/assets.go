@@ -14,6 +14,9 @@ import (
 )
 
 func assetQueryParams(params openapi.GetAssetsParams) (studies.AssetQueryParams, error) {
+	if !params.Valid() {
+		return studies.AssetQueryParams{}, types.NewErrClientInvalidObject("invalid query param")
+	}
 	if params.Limit != nil && *params.Limit > config.MaxPageSize {
 		return studies.AssetQueryParams{}, types.NewErrClientInvalidObjectF("maxItems cannot be greater than %d", config.MaxPageSize)
 	}
@@ -25,6 +28,7 @@ func assetQueryParams(params openapi.GetAssetsParams) (studies.AssetQueryParams,
 	}
 	queryParams := studies.AssetQueryParams{
 		FuzzyTitle: params.Query,
+		Expiry:     params.Expiry,
 		Limit:      config.DefaultPageSize,
 		Offset:     0,
 	}

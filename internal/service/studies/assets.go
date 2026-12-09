@@ -305,24 +305,42 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 	if query.FuzzyTitle != nil && *query.FuzzyTitle != "" {
 		db = db.Where("title % ? OR title ILIKE ?", *query.FuzzyTitle, "%"+*query.FuzzyTitle+"%")
 	}
+	if query.Expiry != nil {
+		now := time.Now()
+		db = db.Where("status = ? AND expires_at IS NOT NULL", types.AssetStatusActive)
+		switch *query.Expiry {
+		case openapi.Expired:
+			db = db.Where("expires_at <= ?", now)
+		case openapi.Expiring:
+			db = db.Where("expires_at > ? AND expires_at <= ?", now, now.Add(config.ExpiringSoonDuration))
+		}
+	}
 	return db
+}
+
+// Soonest expiry first when filtering by expiry, otherwise newest first
+func applyAssetOrder(db *gorm.DB, query AssetQueryParams) *gorm.DB {
+	if query.Expiry != nil {
+		db = db.Order("expires_at ASC")
+	}
+	return db.Order("created_at DESC")
 }
 
 // retrieves all assets across all studies (for admin/IG-ops-type users) filtered by query
 func (s *Service) AllAssets(query AssetQueryParams) ([]types.Asset, error) {
-	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}), query)
+	db := applyAssetOrder(applyAssetQueryFilters(s.db.Model(&types.Asset{}), query), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
 // retrieves assets belonging to a study id (filtered by query)
 func (s *Service) AssetsByStudyIdsFiltered(query AssetQueryParams, studyIDs ...uuid.UUID) ([]types.Asset, error) {
-	db := applyAssetQueryFilters(s.db.Model(&types.Asset{}).Where("study_id IN (?)", studyIDs), query)
+	db := applyAssetOrder(applyAssetQueryFilters(s.db.Model(&types.Asset{}).Where("study_id IN (?)", studyIDs), query), query)
 	assets := []types.Asset{}
 	err := db.Preload("Locations").Preload("DataTypes").Preload("Contracts.Assets").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&assets).Error
 	return assets, types.NewErrFromGorm(err, "failed to get assets")
 }
 
