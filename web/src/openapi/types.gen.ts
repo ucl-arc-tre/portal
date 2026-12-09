@@ -2831,7 +2831,7 @@ export type GetAssetsData = {
          */
         query?: string;
         /**
-         * Only return active assets that have expired or are expiring soon
+         * Only return assets that have expired or are expiring soon
          */
         expiry?: ExpiryFilter;
         /**
@@ -3273,9 +3273,13 @@ export type GetContractsData = {
     path?: never;
     query?: {
         /**
-         * Fuzzy contract title to search by
+         * Fuzzy contract title or third party name to search by
          */
         query?: string;
+        /**
+         * Only return contracts that have expired or are expiring soon
+         */
+        expiry?: ExpiryFilter;
         /**
          * Maximum number of items to return
          */
