@@ -86,7 +86,7 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 		Description: data.Description,
 		ProjectsTRE: linkableProjects.TRE,
 		ProjectsDSH: linkableProjects.DSH,
-		Status:      types.ProjectRedcapStatusIncomplete,
+		Status:      types.ProjectSensitiveRedcapStatusIncomplete,
 	}
 	if err := tx.Omit("ProjectsTRE.*", "ProjectsDSH.*").Create(&redcapProject).Error; err != nil {
 		tx.Rollback()
