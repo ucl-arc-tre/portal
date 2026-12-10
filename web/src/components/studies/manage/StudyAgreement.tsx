@@ -18,7 +18,7 @@ type StudyAgreementProps = {
 export default function StudyAgreement(props: StudyAgreementProps) {
   const { studyId, studyTitle, setAgreementCompleted, isOwner } = props;
   const [studyAgreementText, setStudyAgreementText] = useState<Agreement | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { refreshAuth, isIAO } = useAuth();
   const studyRole = isOwner ? "Owner" : "Administrator";

@@ -326,13 +326,14 @@ describe("Study creation end-to-end", () => {
     cy.get('[data-testid="ucl-uikit-search-search-btn"]').click();
     cy.contains(studyTitle).click();
     cy.get('[data-cy="study-approve-button"]').click();
+    cy.contains("Updated successfully").should("be.visible");
   });
 
   it("staff should see an approved study", () => {
     cy.loginAsStaff();
 
     cy.visit("/studies");
-    cy.contains(studyTitle).get('[data-cy="status-badge"]').contains("Approved").should("exist");
+    cy.contains("article", studyTitle).find('[data-cy="status-badge"]').should("contain.text", "Approved");
 
     cy.contains(studyTitle).click();
     cy.contains("Last signed off").should("exist");
@@ -356,6 +357,8 @@ describe("Study creation end-to-end", () => {
     cy.visit("/studies");
     cy.contains(studyTitle).click();
 
+    cy.url().should("include", "/studies/manage");
+    cy.get('[data-cy="study-title"]').should("be.visible").and("contain.text", studyTitle);
     cy.contains("This study has new feedback:").should("not.exist");
     cy.get('[data-cy="view-feedback-history-button"]').click();
     cy.get('[data-cy="study-feedback-history"]').within(() => {
