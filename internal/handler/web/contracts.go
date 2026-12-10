@@ -225,6 +225,9 @@ func contractToOpenApiContract(contract types.Contract) openapi.Contract {
 }
 
 func contractQueryParams(params openapi.GetContractsParams) (studies.ContractQueryParams, error) {
+	if !params.Valid() {
+		return studies.ContractQueryParams{}, types.NewErrClientInvalidObject("invalid query param")
+	}
 	if params.Limit != nil && *params.Limit > config.MaxPageSize {
 		return studies.ContractQueryParams{}, types.NewErrClientInvalidObjectF("maxItems cannot be greater than %d", config.MaxPageSize)
 	}
@@ -235,9 +238,10 @@ func contractQueryParams(params openapi.GetContractsParams) (studies.ContractQue
 		return studies.ContractQueryParams{}, types.NewErrClientInvalidObject("startIndex cannot be negative")
 	}
 	queryParams := studies.ContractQueryParams{
-		FuzzyTitle: params.Query,
-		Limit:      config.DefaultPageSize,
-		Offset:     0,
+		FuzzyTitleOrThirdParty: params.Query,
+		Expiry:                 params.Expiry,
+		Limit:                  config.DefaultPageSize,
+		Offset:                 0,
 	}
 	if params.Limit != nil {
 		queryParams.Limit = *params.Limit

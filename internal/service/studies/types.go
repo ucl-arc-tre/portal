@@ -27,9 +27,10 @@ type AssetQueryParams struct {
 }
 
 type ContractQueryParams struct {
-	FuzzyTitle *string
-	Limit      int
-	Offset     int
+	FuzzyTitleOrThirdParty *string
+	Expiry                 *openapi.ExpiryFilter
+	Limit                  int
+	Offset                 int
 }
 
 type ContractObject struct {

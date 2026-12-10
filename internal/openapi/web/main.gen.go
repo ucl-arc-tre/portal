@@ -1991,7 +1991,7 @@ type GetAssetsParams struct {
 	// Query Fuzzy asset title to search by
 	Query *string `form:"query,omitempty" json:"query,omitempty"`
 
-	// Expiry Only return active assets that have expired or are expiring soon
+	// Expiry Only return assets that have expired or are expiring soon
 	Expiry *ExpiryFilter `form:"expiry,omitempty" json:"expiry,omitempty"`
 
 	// Limit Maximum number of items to return
@@ -2003,8 +2003,11 @@ type GetAssetsParams struct {
 
 // GetContractsParams defines parameters for GetContracts.
 type GetContractsParams struct {
-	// Query Fuzzy contract title to search by
+	// Query Fuzzy contract title or third party name to search by
 	Query *string `form:"query,omitempty" json:"query,omitempty"`
+
+	// Expiry Only return contracts that have expired or are expiring soon
+	Expiry *ExpiryFilter `form:"expiry,omitempty" json:"expiry,omitempty"`
 
 	// Limit Maximum number of items to return
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -2527,6 +2530,14 @@ func (siw *ServerInterfaceWrapper) GetContracts(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "query", c.Request.URL.Query(), &params.Query, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter query: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "expiry" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "expiry", c.Request.URL.Query(), &params.Expiry, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter expiry: %w", err), http.StatusBadRequest)
 		return
 	}
 
