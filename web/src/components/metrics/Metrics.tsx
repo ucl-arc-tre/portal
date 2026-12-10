@@ -5,7 +5,7 @@ import { Label, Pie, PieChart, Tooltip } from "recharts";
 import styles from "./Metrics.module.css";
 
 export default function Metrics() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [metrics, setMetrics] = useState<UserMetrics | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
