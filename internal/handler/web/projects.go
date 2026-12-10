@@ -478,19 +478,20 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		dshIDs = append(dshIDs, linked.ProjectID.String())
 	}
 	return openapi.ProjectSensitiveREDCap{
-		ProjectTreIds:   treIDs,
-		ProjectDshIds:   dshIDs,
-		Id:              project.ProjectID.String(),
-		Name:            project.Project.Name,
-		Description:     project.Description,
-		StudyId:         project.Project.StudyID.String(),
-		StudyTitle:      project.Project.Study.Title,
-		StudyOwner:      h.optionalStudyOwnerSummary(&project.Project.Study),
-		EnvironmentName: openapi.EnvironmentName(project.Project.Environment.Name),
-		Assets:          &assets,
-		AssetIds:        assetIDs,
-		Status:          openapi.ProjectSensitiveRedcapStatus(project.Status),
-		RedcapProjectId: project.RedcapProjectID,
+		ProjectTreIds:      treIDs,
+		ProjectDshIds:      dshIDs,
+		Id:                 project.ProjectID.String(),
+		Name:               project.Project.Name,
+		Description:        project.Description,
+		StudyId:            project.Project.StudyID.String(),
+		StudyTitle:         project.Project.Study.Title,
+		StudyOwner:         h.optionalStudyOwnerSummary(&project.Project.Study),
+		EnvironmentName:    openapi.EnvironmentName(project.Project.Environment.Name),
+		Assets:             &assets,
+		AssetIds:           assetIDs,
+		Status:             openapi.ProjectSensitiveRedcapStatus(project.Status),
+		RedcapProjectId:    project.RedcapProjectID,
+		LastCreationFailed: project.CreationError != "",
 	}
 }
 

@@ -728,6 +728,10 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
      * Project ID created by REDCap. May not exist yet.
      */
     redcap_project_id: number | null;
+    /**
+     * Whether the last creation in REDCap attempt failed.
+     */
+    last_creation_failed: boolean;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;

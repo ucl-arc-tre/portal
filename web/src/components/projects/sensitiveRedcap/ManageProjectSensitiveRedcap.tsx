@@ -85,27 +85,23 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
   const [showEditForm, setShowEditForm] = useState(false);
   const [showCreateConfirm, setShowCreateConfirm] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
   const canEdit = isProjectOwner(project.id);
   // Projects being created in REDCap, or needing manual reconciliation, can't be edited
   const editingEnabled = project.status === "incomplete" || project.status === "deployed";
   const canCreateInRedcap = canEdit && project.status === "incomplete";
+  const previousAttemptFailed = canCreateInRedcap && project.last_creation_failed
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
 
   const handleCreateInRedcap = async () => {
     setIsCreating(true);
-    setCreateError(null);
     try {
       const response = await postProjectsSensitiveredcapByProjectIdCreate({ path: { projectId: project.id } });
       if (responseIsError(response)) {
-        // The refetched status says what happened: back to incomplete (retry) or failed (needs the REDCap team)
-        setCreateError("The project could not be created in REDCap.");
       }
     } catch (err) {
       console.error("Failed to create project in REDCap:", err);
-      setCreateError("The project could not be created in REDCap.");
     } finally {
       setIsCreating(false);
       setShowCreateConfirm(false);
@@ -159,14 +155,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       />
       {tab === "project" && (
         <Box>
-          {canCreateInRedcap && createError && (
-            <Alert type="error" className={styles.alert}>
-              <AlertMessage>
-                <span data-cy="redcap-create-error">{createError} Please try again.</span>
-              </AlertMessage>
-            </Alert>
-          )}
-          {canCreateInRedcap && !createError && (
+          {canCreateInRedcap && !previousAttemptFailed && (
             <Alert type="info" className={styles.alert}>
               <AlertMessage>
                 Please review your project details below. Once you are satisfied, create the project in REDCap. The
@@ -174,18 +163,18 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
               </AlertMessage>
             </Alert>
           )}
+          {canCreateInRedcap && previousAttemptFailed && (
+            <Alert type="warning" className={styles.alert}>
+              <AlertMessage>
+                <span data-cy="redcap-create-warning">
+                  A previous attempt to create this project in REDCap failed. Please review the details below and try again.
+                </span>
+              </AlertMessage>
+            </Alert>
+          )}
           {project.status === "creating" && (
             <Alert type="info" className={styles.alert}>
               <AlertMessage>This project is being created in REDCap.</AlertMessage>
-            </Alert>
-          )}
-          {project.status === "failed" && (
-            <Alert type="error" className={styles.alert}>
-              <AlertMessage>
-                <span data-cy="redcap-create-failed">
-                  Something went wrong while creating this project in REDCap. Please contact the REDCap team.
-                </span>
-              </AlertMessage>
             </Alert>
           )}
           <DetailsField label="Description" value={project.description} />

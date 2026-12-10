@@ -1395,7 +1395,10 @@ type ProjectSensitiveREDCap struct {
 	Description     string          `json:"description"`
 	EnvironmentName EnvironmentName `json:"environment_name"`
 	Id              string          `json:"id"`
-	Name            string          `json:"name"`
+
+	// LastCreationFailed Whether the last creation in REDCap attempt failed.
+	LastCreationFailed bool   `json:"last_creation_failed"`
+	Name               string `json:"name"`
 
 	// ProjectDshIds List of DSH project identifiers to link to this redcap project
 	ProjectDshIds []string `json:"project_dsh_ids"`

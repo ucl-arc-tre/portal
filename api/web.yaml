@@ -2880,6 +2880,7 @@ components:
             - name
             - status
             - redcap_project_id
+            - last_creation_failed
           properties:
             id:
               type: string
@@ -2904,6 +2905,9 @@ components:
               type: integer
               description: Project ID created by REDCap. May not exist yet.
               nullable: true
+            last_creation_failed:
+              type: boolean
+              description: Whether the last creation in REDCap attempt failed.
 
     ProjectSensitiveREDCapUpdate:
       type: object

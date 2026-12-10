@@ -129,7 +129,7 @@ describe("Sensitive REDCap project creation end-to-end", () => {
   });
 
   // Stubbed, because the failure modes of the fake REDCap are set per container, not per test.
-  it("failed REDCap creation should show an error and allow retrying", () => {
+  it("failed REDCap creation should show a warning and allow retrying", () => {
     cy.loginAsStaff();
 
     cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create", { statusCode: 500 }).as("createInRedcap");
