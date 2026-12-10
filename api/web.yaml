@@ -1179,7 +1179,7 @@ paths:
         - in: query
           name: expiry
           required: false
-          description: Only return active assets that have expired or are expiring soon
+          description: Only return assets that have expired or are expiring soon
           schema:
             $ref: "#/components/schemas/ExpiryFilter"
         - in: query
@@ -1443,9 +1443,15 @@ paths:
         - in: query
           name: query
           required: false
-          description: Fuzzy contract title to search by
+          description: Fuzzy contract title or third party name to search by
           schema:
             type: string
+        - in: query
+          name: expiry
+          required: false
+          description: Only return contracts that have expired or are expiring soon
+          schema:
+            $ref: "#/components/schemas/ExpiryFilter"
         - in: query
           name: limit
           required: false
@@ -2563,6 +2569,12 @@ components:
         feedback:
           type: string
 
+    ProjectSensitiveRedcapStatus:
+      type: string
+      enum:
+        - incomplete
+        - deployed
+
     ProjectTREStatus:
       type: string
       enum:
@@ -2743,7 +2755,7 @@ components:
           items:
             $ref: "#/components/schemas/Asset"
         environment_name:
-          type: string
+          $ref: "#/components/schemas/EnvironmentName"
         name:
           type: string
         last_access_review:
@@ -2842,6 +2854,7 @@ components:
             - study_title
             - environment_name
             - name
+            - status
           properties:
             id:
               type: string
@@ -2857,9 +2870,11 @@ components:
               items:
                 $ref: "#/components/schemas/Asset"
             environment_name:
-              type: string
+              $ref: "#/components/schemas/EnvironmentName"
             name:
               type: string
+            status:
+              $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
 
     ProjectSensitiveREDCapUpdate:
       type: object

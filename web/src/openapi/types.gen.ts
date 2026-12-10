@@ -549,6 +549,8 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deployed';
+
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
 export type StudyReview = {
@@ -651,7 +653,7 @@ export type ProjectDsh = {
      * List of assets associated with this project
      */
     assets?: Array<Asset>;
-    environment_name: string;
+    environment_name: EnvironmentName;
     name: string;
     /**
      * Time in RFC3339 format representing when an IAO/IAA last reviewed people access and role assignments for this project
@@ -719,8 +721,9 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
      * List of assets associated with this project
      */
     assets?: Array<Asset>;
-    environment_name: string;
+    environment_name: EnvironmentName;
     name: string;
+    status: ProjectSensitiveRedcapStatus;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
@@ -2831,7 +2834,7 @@ export type GetAssetsData = {
          */
         query?: string;
         /**
-         * Only return active assets that have expired or are expiring soon
+         * Only return assets that have expired or are expiring soon
          */
         expiry?: ExpiryFilter;
         /**
@@ -3273,9 +3276,13 @@ export type GetContractsData = {
     path?: never;
     query?: {
         /**
-         * Fuzzy contract title to search by
+         * Fuzzy contract title or third party name to search by
          */
         query?: string;
+        /**
+         * Only return contracts that have expired or are expiring soon
+         */
+        expiry?: ExpiryFilter;
         /**
          * Maximum number of items to return
          */
