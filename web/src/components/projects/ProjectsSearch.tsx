@@ -27,7 +27,7 @@ function projectsRequestData(raw: string): GetProjectsData {
   return request;
 }
 
-export default function AllProjects(props: Props) {
+export default function ProjectsSearch(props: Props) {
   const { refreshToken } = props;
   const { canSeeAllProjects } = useAuth();
 

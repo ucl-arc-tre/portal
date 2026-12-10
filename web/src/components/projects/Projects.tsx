@@ -5,7 +5,7 @@ import { getAllProjects } from "@/lib/projects";
 import Button from "@/components/ui/Button";
 import Loading from "@/components/ui/Loading";
 import ProjectForm from "./ProjectForm";
-import AllProjects from "./AllProjects";
+import ProjectsSearch from "./ProjectsSearch";
 import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
 
 import styles from "./Projects.module.css";
@@ -191,7 +191,7 @@ export default function Projects() {
         />
       )}
       {canSeeAllProjects || projects.length > 0 ? (
-        <AllProjects refreshToken={refreshToken} />
+        <ProjectsSearch refreshToken={refreshToken} />
       ) : !isApprovedStaffResearcher ? (
         <div className={styles["no-projects-message"]}>
           <h2>You haven&apos;t been added to any Projects yet</h2>
