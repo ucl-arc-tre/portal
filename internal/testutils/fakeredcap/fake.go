@@ -1,5 +1,5 @@
 // Package fakeredcap is an in-memory fake of the REDCap API, covering only the
-// methods the Portal uses. It is used by unit tests and by the dev environment.
+// methods the Portal uses.
 //
 // Its responses mirror those observed from REDCap 17.4.6:
 //   - create project (super token + content=project + data): HTTP 200 with a

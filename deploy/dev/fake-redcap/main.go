@@ -28,6 +28,13 @@ func main() {
 	// restart doesn't reuse IDs the Portal has already stored (they must be unique)
 	fake.SetNextID(int(time.Now().Unix()))
 
+	mode, err := fakeredcap.ParseMode(os.Getenv("FAKE_REDCAP_MODE"))
+	if err != nil {
+		slog.Error("Invalid mode", "mode", mode)
+		os.Exit(1)
+	}
+	fake.SetMode(mode)
+
 	server := &http.Server{
 		Addr:              ":" + port,
 		Handler:           logRequests(fake),
