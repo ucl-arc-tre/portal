@@ -529,6 +529,11 @@ export type ContractImport = {
 export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejected';
 
 /**
+ * Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+ */
+export type ExpiryFilter = 'expired' | 'expiring';
+
+/**
  * Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
  */
 export type StudyLifecycleStatus = 'active' | 'inactive' | 'closed';
@@ -2875,6 +2880,10 @@ export type GetAssetsData = {
          * Fuzzy asset title to search by
          */
         query?: string;
+        /**
+         * Only return active assets that have expired or are expiring soon
+         */
+        expiry?: ExpiryFilter;
         /**
          * Maximum number of items to return
          */

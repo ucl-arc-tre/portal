@@ -12,6 +12,8 @@ services:
       - type: bind
         source: ../..
         target: /repo
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
 
   s3:
     # https://github.com/seaweedfs/seaweedfs
@@ -79,3 +81,7 @@ services:
       POSTGRES_DB: dev
     ports:
       - "5432:5432"
+
+volumes:
+  go-mod-cache:
+  go-build-cache:

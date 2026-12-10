@@ -537,6 +537,24 @@ func (e EnvironmentName) Valid() bool {
 	}
 }
 
+// Defines values for ExpiryFilter.
+const (
+	Expired  ExpiryFilter = "expired"
+	Expiring ExpiryFilter = "expiring"
+)
+
+// Valid indicates whether the value is a known member of the ExpiryFilter enum.
+func (e ExpiryFilter) Valid() bool {
+	switch e {
+	case Expired:
+		return true
+	case Expiring:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for NotificationKind.
 const (
 	NotificationKindAssetExpiry            NotificationKind = "asset-expiry"
@@ -1240,6 +1258,9 @@ type Environment struct {
 
 // EnvironmentName defines model for EnvironmentName.
 type EnvironmentName string
+
+// ExpiryFilter Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+type ExpiryFilter string
 
 // Feedback defines model for Feedback.
 type Feedback struct {
@@ -1979,6 +2000,9 @@ type GetAssetsParams struct {
 	// Query Fuzzy asset title to search by
 	Query *string `form:"query,omitempty" json:"query,omitempty"`
 
+	// Expiry Only return active assets that have expired or are expiring soon
+	Expiry *ExpiryFilter `form:"expiry,omitempty" json:"expiry,omitempty"`
+
 	// Limit Maximum number of items to return
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -2451,6 +2475,14 @@ func (siw *ServerInterfaceWrapper) GetAssets(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "query", c.Request.URL.Query(), &params.Query, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter query: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "expiry" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "expiry", c.Request.URL.Query(), &params.Expiry, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter expiry: %w", err), http.StatusBadRequest)
 		return
 	}
 

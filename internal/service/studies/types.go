@@ -21,6 +21,7 @@ type StudyQueryParams struct {
 
 type AssetQueryParams struct {
 	FuzzyTitle *string
+	Expiry     *openapi.ExpiryFilter
 	Limit      int
 	Offset     int
 }
