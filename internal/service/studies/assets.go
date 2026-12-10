@@ -307,7 +307,7 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 	}
 	if query.Expiry != nil {
 		now := time.Now()
-		db = db.Where("status = ? AND expires_at IS NOT NULL", types.AssetStatusActive)
+		db = db.Where("expires_at IS NOT NULL")
 		switch *query.Expiry {
 		case openapi.Expired:
 			db = db.Where("expires_at <= ?", now)

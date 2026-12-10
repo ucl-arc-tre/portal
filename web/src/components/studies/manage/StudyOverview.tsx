@@ -137,7 +137,7 @@ export default function StudyOverview({
       )}
 
       <div className={styles.header}>
-        <h2>{study.title}</h2>
+        <h2 data-cy="study-title">{study.title}</h2>
         <div className={styles.buttons}>
           <StudyFeedbackHistory feedbackHistory={feedbackHistory} />
 

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import Search from "@/components/ui/Search";
 import { HelperText } from "@/components/ui/uikitExports";
+import ToggleGroup from "@/components/ui/ToggleGroup";
 import styles from "./ContractsSearch.module.css";
 import PageHeader from "../ui/PageHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { ContractDefinition } from "../shared/entityDefinitions";
-import { Contract, getContracts, GetContractsData } from "@/openapi";
+import { Contract, ExpiryFilter, getContracts, GetContractsData } from "@/openapi";
 import { usePagination, DEFAULT_PAGE_SIZE } from "@/hooks/usePagination";
 import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
 import Error from "../ui/Error";
@@ -18,15 +19,21 @@ export default function ContractsSearch() {
   const [infoCalloutExpanded, setInfoCalloutExpanded] = useState(false);
   const { canSeeAllStudies } = useAuth();
   const [query, setQuery] = useState("");
+  const [expiry, setExpiry] = useState<ExpiryFilter | undefined>(undefined);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchPage = async (offset: number, searchQuery: string): Promise<Contract[] | undefined> => {
+  const fetchPage = async (
+    offset: number,
+    searchQuery: string,
+    expiryFilter: ExpiryFilter | undefined
+  ): Promise<Contract[] | undefined> => {
     setError(null);
     try {
       const request: GetContractsData = { url: "/contracts", query: { offset, limit: DEFAULT_PAGE_SIZE } };
       if (searchQuery) request.query = { ...request.query, query: searchQuery };
+      if (expiryFilter) request.query = { ...request.query, expiry: expiryFilter };
 
       const response = await getContracts(request);
       if (responseIsError(response) || !response.data) {
@@ -42,14 +49,14 @@ export default function ContractsSearch() {
   };
 
   const { offset, noMore, nextPage, previousPage, reset } = usePagination<Contract>({
-    fetchPage: (offset) => fetchPage(offset, query),
+    fetchPage: (offset) => fetchPage(offset, query, expiry),
     onItemsFetched: setContracts,
   });
 
-  const loadFirstPage = async (searchQuery: string) => {
+  const loadFirstPage = async (searchQuery: string, expiryFilter: ExpiryFilter | undefined) => {
     setIsLoading(true);
     reset();
-    const items = await fetchPage(0, searchQuery);
+    const items = await fetchPage(0, searchQuery, expiryFilter);
     if (items !== undefined) setContracts(items);
     setIsLoading(false);
   };
@@ -57,18 +64,24 @@ export default function ContractsSearch() {
   useEffect(() => {
     // Reuse the search loader on mount; its synchronous resets match the initial state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadFirstPage("");
+    loadFirstPage("", undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearch = (searchQuery: string) => {
     setQuery(searchQuery);
-    loadFirstPage(searchQuery);
+    loadFirstPage(searchQuery, expiry);
   };
 
   const handleClearSearch = () => {
     setQuery("");
-    loadFirstPage("");
+    loadFirstPage("", expiry);
+  };
+
+  const handleExpiryChange = (value: string) => {
+    const expiryFilter = value === "all" ? undefined : (value as ExpiryFilter);
+    setExpiry(expiryFilter);
+    loadFirstPage(query, expiryFilter);
   };
 
   if (error) {
@@ -90,10 +103,23 @@ export default function ContractsSearch() {
 
       <HelperText>Search contracts you have access to across all studies.</HelperText>
       <Search
-        placeholder="Search contracts by name, study, third party..."
+        placeholder="Search contracts by name or third party"
         onSearch={handleSearch}
         id="contracts-search"
         onClear={handleClearSearch}
+      />
+
+      <ToggleGroup
+        className={styles.filters}
+        ariaLabel="Filter contracts by expiry"
+        testId="contracts-expiry-filter"
+        value={expiry ?? "all"}
+        onValueChange={handleExpiryChange}
+        options={[
+          { value: "all", label: "All contracts" },
+          { value: "expired", label: "Expired" },
+          { value: "expiring", label: "Expiring within 90 days" },
+        ]}
       />
 
       <div className={styles.results}>
