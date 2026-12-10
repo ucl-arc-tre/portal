@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isApprovedStaffResearcher = userData?.roles.includes("approved-staff-researcher") ?? false;
   const isIAO = userData?.roles.includes("information-asset-owner") ?? false;
   const canSeeAllStudies = isIGStaff || isIGAdmin || isTreOpsStaff || isDshOpsStaff || isAdmin;
-  const canSeeAllProjects = isIGStaff || isTreOpsStaff || isDshOpsStaff || isAdmin;
+  const canSeeAllProjects = isIGStaff || isIGAdmin || isTreOpsStaff || isDshOpsStaff || isAdmin;
   const isProjectOwner = (projectId: string) =>
     (userData?.roles as string[] | undefined)?.includes(`project_${projectId}_owner`) ?? false;
 
