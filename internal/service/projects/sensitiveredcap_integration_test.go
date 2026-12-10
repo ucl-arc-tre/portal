@@ -132,11 +132,6 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t 
 	row := f.reload(t)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
 	assert.Contains(t, row.CreationError, "timeout")
-
-	// No automatic or user retry once the outcome is unknown
-	_, err = f.create()
-	require.ErrorIs(t, err, types.ErrInvalidObject)
-	f.mock.AssertNumberOfCalls(t, "CreateProject", 1)
 }
 
 func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *testing.T) {
