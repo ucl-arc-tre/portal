@@ -9,6 +9,7 @@ import Search from "../ui/Search";
 import Pagination from "../ui/Pagination";
 import NoObjects from "../ui/NoObjects";
 import { usePagination, DEFAULT_PAGE_SIZE } from "@/hooks/usePagination";
+import { useAuth } from "@/hooks/useAuth";
 
 type Props = {
   refreshToken: number;
@@ -28,6 +29,7 @@ function projectsRequestData(raw: string): GetProjectsData {
 
 export default function AllProjects(props: Props) {
   const { refreshToken } = props;
+  const { canSeeAllProjects } = useAuth();
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setError] = useState<string | null>(null);
@@ -83,9 +85,11 @@ export default function AllProjects(props: Props) {
     <>
       <div>
         <Search placeholder="Search Projects" onSearch={runSearch} id="project-search" onClear={() => runSearch("")} />
-        <HelperText>
-          <small>You can use keywords to narrow your search: owner. eg. `owner:bob`</small>
-        </HelperText>
+        {canSeeAllProjects && (
+          <HelperText>
+            <small>You can use keywords to narrow your search: owner. eg. `owner:bob`</small>
+          </HelperText>
+        )}
       </div>
 
       {errorMessage && <Error message={errorMessage} />}
