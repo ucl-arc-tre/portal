@@ -2569,6 +2569,12 @@ components:
         feedback:
           type: string
 
+    ProjectSensitiveRedcapStatus:
+      type: string
+      enum:
+        - incomplete
+        - deployed
+
     ProjectTREStatus:
       type: string
       enum:
@@ -2749,7 +2755,7 @@ components:
           items:
             $ref: "#/components/schemas/Asset"
         environment_name:
-          type: string
+          $ref: "#/components/schemas/EnvironmentName"
         name:
           type: string
         last_access_review:
@@ -2848,6 +2854,7 @@ components:
             - study_title
             - environment_name
             - name
+            - status
           properties:
             id:
               type: string
@@ -2863,9 +2870,11 @@ components:
               items:
                 $ref: "#/components/schemas/Asset"
             environment_name:
-              type: string
+              $ref: "#/components/schemas/EnvironmentName"
             name:
               type: string
+            status:
+              $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
 
     ProjectSensitiveREDCapUpdate:
       type: object

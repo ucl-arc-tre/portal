@@ -636,6 +636,24 @@ func (e ProjectDSHStatus) Valid() bool {
 	}
 }
 
+// Defines values for ProjectSensitiveRedcapStatus.
+const (
+	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"
+	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSensitiveRedcapStatus enum.
+func (e ProjectSensitiveRedcapStatus) Valid() bool {
+	switch e {
+	case ProjectSensitiveRedcapStatusDeployed:
+		return true
+	case ProjectSensitiveRedcapStatusIncomplete:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectTRERoleName.
 const (
 	APIUser         ProjectTRERoleName = "API_user"
@@ -1334,9 +1352,9 @@ type Project struct {
 // ProjectDSH defines model for ProjectDSH.
 type ProjectDSH struct {
 	// Assets List of assets associated with this project
-	Assets          *[]Asset `json:"assets,omitempty"`
-	EnvironmentName string   `json:"environment_name"`
-	Id              string   `json:"id"`
+	Assets          *[]Asset        `json:"assets,omitempty"`
+	EnvironmentName EnvironmentName `json:"environment_name"`
+	Id              string          `json:"id"`
 
 	// LastAccessReview Time in RFC3339 format representing when an IAO/IAA last reviewed people access and role assignments for this project
 	LastAccessReview *string `json:"last_access_review,omitempty"`
@@ -1371,19 +1389,20 @@ type ProjectSensitiveREDCap struct {
 	Assets *[]Asset `json:"assets,omitempty"`
 
 	// Description Description of the project
-	Description     string `json:"description"`
-	EnvironmentName string `json:"environment_name"`
-	Id              string `json:"id"`
-	Name            string `json:"name"`
+	Description     string          `json:"description"`
+	EnvironmentName EnvironmentName `json:"environment_name"`
+	Id              string          `json:"id"`
+	Name            string          `json:"name"`
 
 	// ProjectDshIds List of DSH project identifiers to link to this redcap project
 	ProjectDshIds []string `json:"project_dsh_ids"`
 
 	// ProjectTreIds List of TRE project identifiers to link to this redcap project
-	ProjectTreIds []string         `json:"project_tre_ids"`
-	StudyId       string           `json:"study_id"`
-	StudyOwner    *UserDataSummary `json:"study_owner,omitempty"`
-	StudyTitle    string           `json:"study_title"`
+	ProjectTreIds []string                     `json:"project_tre_ids"`
+	Status        ProjectSensitiveRedcapStatus `json:"status"`
+	StudyId       string                       `json:"study_id"`
+	StudyOwner    *UserDataSummary             `json:"study_owner,omitempty"`
+	StudyTitle    string                       `json:"study_title"`
 }
 
 // ProjectSensitiveREDCapBase Base REDCap (Tier 3) project properties
@@ -1424,6 +1443,9 @@ type ProjectSensitiveREDCapRequest struct {
 
 // ProjectSensitiveREDCapUpdate Base REDCap (Tier 3) project properties
 type ProjectSensitiveREDCapUpdate = ProjectSensitiveREDCapBase
+
+// ProjectSensitiveRedcapStatus defines model for ProjectSensitiveRedcapStatus.
+type ProjectSensitiveRedcapStatus string
 
 // ProjectTRE A TRE project with base project details and environment-specific data
 type ProjectTRE struct {
