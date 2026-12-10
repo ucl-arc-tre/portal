@@ -43,6 +43,11 @@ func migrate(db *gorm.DB) error {
 		&types.AssetLocation{},
 		&types.Contract{},
 		&types.ContractObjectMetadata{},
+		&types.Environment{},
+		&types.Project{},
+		&types.ProjectTRE{},
+		&types.ProjectDSH{},
+		&types.ProjectSensitiveRedcap{},
 	)
 	if err != nil {
 		return err
@@ -715,4 +720,44 @@ func TestIntegration_UpdateStudyReview_BlocksAdminSelfReview(t *testing.T) {
 	err := svc.UpdateStudyReview(ctx, study.ID, review, admin)
 
 	assert.ErrorContains(t, err, "cannot review a study you own or are an administrator of")
+}
+
+func TestIntegration_PopulateLifecycleStatuses_SensitiveRedcapProjectKeepsStudyOpen(t *testing.T) {
+	db := mockdb.NewTestDBSchema(t, migrate)
+	graceful.SetDBForTesting(db)
+	service := &Service{db: db}
+
+	owner := types.User{Username: "owner@testIntegration.com"}
+	require.NoError(t, db.Create(&owner).Error)
+	signoff := time.Now()
+	study := types.Study{
+		OwnerUserID:                owner.ID,
+		Title:                      "Study",
+		DataControllerOrganisation: "UCL",
+		ApprovalStatus:             types.StudyApprovalStatusApproved,
+		LastSignoff:                &signoff,
+	}
+	require.NoError(t, db.Create(&study).Error)
+
+	lifecycle := func() types.StudyLifecycleStatus {
+		studies := []types.Study{study}
+		require.NoError(t, service.PopulateLifecycleStatuses(studies))
+		return studies[0].LifecycleStatus
+	}
+
+	// No projects or assets
+	assert.Equal(t, types.StudyLifecycleStatusClosed, lifecycle())
+
+	env := types.Environment{Name: "Sensitive REDCap", Tier: 3}
+	require.NoError(t, db.Create(&env).Error)
+	project := types.Project{Name: "redcapproj", CreatorUserID: owner.ID, StudyID: study.ID, EnvironmentID: env.ID}
+	require.NoError(t, db.Create(&project).Error)
+	redcapProject := types.ProjectSensitiveRedcap{ProjectID: project.ID}
+	require.NoError(t, db.Create(&redcapProject).Error)
+
+	assert.Equal(t, types.StudyLifecycleStatusActive, lifecycle())
+
+	// A soft-deleted REDCap project no longer keeps the study open
+	require.NoError(t, db.Delete(&redcapProject).Error)
+	assert.Equal(t, types.StudyLifecycleStatusClosed, lifecycle())
 }
