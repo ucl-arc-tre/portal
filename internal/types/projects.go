@@ -229,7 +229,7 @@ type ProjectSensitiveRedcap struct {
 	ModelAuditable
 	ProjectID       uuid.UUID                    `gorm:"not null;index"`
 	Description     string                       `gorm:"not null;default:''"`
-	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete'"`
+	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete';index"`
 	RedcapProjectID *int                         `gorm:"uniqueIndex"`
 
 	CreationError string `gorm:"not null;default:''"`

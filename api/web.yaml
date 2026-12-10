@@ -2592,6 +2592,14 @@ components:
         feedback:
           type: string
 
+    ProjectSensitiveRedcapStatus:
+      type: string
+      enum:
+        - incomplete
+        - creating
+        - deployed
+        - failed
+
     ProjectTREStatus:
       type: string
       enum:
@@ -2772,7 +2780,7 @@ components:
           items:
             $ref: "#/components/schemas/Asset"
         environment_name:
-          type: string
+          $ref: "#/components/schemas/EnvironmentName"
         name:
           type: string
         last_access_review:
@@ -2888,16 +2896,11 @@ components:
               items:
                 $ref: "#/components/schemas/Asset"
             environment_name:
-              type: string
+              $ref: "#/components/schemas/EnvironmentName"
             name:
               type: string
             status:
-              type: string
-              enum:
-                - incomplete
-                - creating
-                - deployed
-                - failed
+              $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
             redcap_project_id:
               type: integer
               description: Project ID created by REDCap. May not exist yet.
