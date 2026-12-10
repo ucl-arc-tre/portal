@@ -2598,7 +2598,6 @@ components:
         - incomplete
         - creating
         - deployed
-        - failed
 
     ProjectTREStatus:
       type: string

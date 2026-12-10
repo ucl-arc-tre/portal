@@ -549,7 +549,7 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
-export type ProjectSensitiveRedcapStatus = 'incomplete' | 'creating' | 'deployed' | 'failed';
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'creating' | 'deployed';
 
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 

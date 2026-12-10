@@ -21,7 +21,8 @@ import (
 var (
 	// ErrNotCreated means the project was definitely not created in REDCap, so creation may be retried
 	ErrNotCreated = errors.New("redcap: project not created")
-	// ErrOutcomeUnknown means the project may or may not exist in REDCap, so creation must not be retried automatically
+	// ErrOutcomeUnknown means the project may or may not exist in REDCap, retrying creation may
+	// result in duplicate projects
 	ErrOutcomeUnknown = errors.New("redcap: project creation outcome unknown")
 
 	projectTokenPattern = regexp.MustCompile(`^[0-9A-F]{32}$`)

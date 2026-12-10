@@ -246,5 +246,4 @@ const (
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete" // Not yet created in REDCap
 	ProjectSensitiveRedcapStatusCreating   ProjectSensitiveRedcapStatus = "creating"   // Claimed; REDCap creation in progress (or interrupted)
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"   // Created in REDCap; RedcapProjectID is set
-	ProjectSensitiveRedcapStatusFailed     ProjectSensitiveRedcapStatus = "failed"     // REDCap creation outcome unknown; needs manual reconciliation
 )

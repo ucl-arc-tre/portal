@@ -640,7 +640,6 @@ func (e ProjectDSHStatus) Valid() bool {
 const (
 	ProjectSensitiveRedcapStatusCreating   ProjectSensitiveRedcapStatus = "creating"
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"
-	ProjectSensitiveRedcapStatusFailed     ProjectSensitiveRedcapStatus = "failed"
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete"
 )
 
@@ -650,8 +649,6 @@ func (e ProjectSensitiveRedcapStatus) Valid() bool {
 	case ProjectSensitiveRedcapStatusCreating:
 		return true
 	case ProjectSensitiveRedcapStatusDeployed:
-		return true
-	case ProjectSensitiveRedcapStatusFailed:
 		return true
 	case ProjectSensitiveRedcapStatusIncomplete:
 		return true

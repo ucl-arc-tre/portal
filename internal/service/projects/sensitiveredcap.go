@@ -2,7 +2,6 @@ package projects
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -222,31 +221,20 @@ func (s *Service) recordRedcapCreationSuccess(user types.User, project *types.Pr
 
 // recordRedcapCreationFailure stores the outcome of a failed creation and returns the error for the client
 func (s *Service) recordRedcapCreationFailure(project *types.ProjectSensitiveRedcap, creationErr error) error {
-	status := types.ProjectSensitiveRedcapStatusFailed
-	if errors.Is(creationErr, redcap.ErrNotCreated) {
-		status = types.ProjectSensitiveRedcapStatusIncomplete
-	}
+	status := types.ProjectSensitiveRedcapStatusIncomplete
 	update := s.db.Model(&types.ProjectSensitiveRedcap{}).
 		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusCreating).
 		Updates(map[string]any{"status": status, "creation_error": creationErr.Error()})
 
-	logEvent := log.Warn()
-	if status == types.ProjectSensitiveRedcapStatusFailed {
-		logEvent = log.Error()
-	}
-	logEvent.Err(creationErr).
+	log.Warn().Err(creationErr).
 		Str("projectId", project.ProjectID.String()).
 		Str("projectName", project.Project.Name).
 		Str("newStatus", string(status)).
-		Msg("Failed to create project in REDCap")
+		Msg("Failed to create project in REDCap. Reverting project status.")
 	if update.Error != nil {
 		log.Err(update.Error).Str("projectId", project.ProjectID.String()).Msg("Failed to record REDCap creation failure")
 	}
-
-	if status == types.ProjectSensitiveRedcapStatusIncomplete {
-		return types.NewErrServerErrorF("project was not created in REDCap and can be retried")
-	}
-	return types.NewErrServerErrorF("REDCap project creation needs manual reconciliation")
+	return types.NewErrServerErrorF("failed to create REDCap project")
 }
 
 func (s *Service) redcapLinkableProjects(tx *gorm.DB, user types.User, studyId uuid.UUID, treProjectIds []string, dshProjectIds []string) (SensitiveRedcapLinkableProjects, error) {

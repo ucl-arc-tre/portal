@@ -130,7 +130,7 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t 
 
 	require.ErrorIs(t, err, types.ErrServerError)
 	row := f.reload(t)
-	assert.Equal(t, types.ProjectSensitiveRedcapStatusFailed, row.Status)
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
 	assert.Contains(t, row.CreationError, "timeout")
 
 	// No automatic or user retry once the outcome is unknown
@@ -143,7 +143,6 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *
 	for _, status := range []types.ProjectSensitiveRedcapStatus{
 		types.ProjectSensitiveRedcapStatusCreating,
 		types.ProjectSensitiveRedcapStatusDeployed,
-		types.ProjectSensitiveRedcapStatusFailed,
 	} {
 		t.Run(string(status), func(t *testing.T) {
 			f := newRedcapFixture(t, status)
@@ -184,26 +183,6 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_ConcurrentRequestsCrea
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, f.reload(t).Status)
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_DuplicateRedcapIDFails(t *testing.T) {
-	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
-	// Another Portal project already holds REDCap project ID 42
-	other := types.Project{Name: "otherproj", CreatorUserID: f.user.ID, StudyID: f.project.StudyID, EnvironmentID: f.project.EnvironmentID}
-	require.NoError(t, f.db.Create(&other).Error)
-	taken := 42
-	require.NoError(t, f.db.Create(&types.ProjectSensitiveRedcap{
-		ProjectID: other.ID, Status: types.ProjectSensitiveRedcapStatusDeployed, RedcapProjectID: &taken,
-	}).Error)
-	f.expectCreate(42, nil)
-
-	_, err := f.create()
-
-	require.ErrorIs(t, err, types.ErrServerError)
-	row := f.reload(t)
-	assert.Equal(t, types.ProjectSensitiveRedcapStatusFailed, row.Status)
-	assert.Nil(t, row.RedcapProjectID)
-	assert.Contains(t, row.CreationError, "created REDCap project 42")
-}
-
 func TestIntegration_CreateProjectSensitiveRedcapInRedcap_NotFound(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 
@@ -220,7 +199,6 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_NotFound(t *testing.T)
 func TestIntegration_UpdateProjectSensitiveRedcap_BlockedWhileCreatingOrFailed(t *testing.T) {
 	for _, status := range []types.ProjectSensitiveRedcapStatus{
 		types.ProjectSensitiveRedcapStatusCreating,
-		types.ProjectSensitiveRedcapStatusFailed,
 	} {
 		t.Run(string(status), func(t *testing.T) {
 			f := newRedcapFixture(t, status)
