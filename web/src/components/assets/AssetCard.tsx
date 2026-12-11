@@ -10,6 +10,7 @@ import { calculateAssetRiskScore } from "../../lib/riskScoreCalculations";
 import Badge from "../ui/Badge";
 import Error from "../ui/Error";
 import RiskLevelBadge from "../ui/RiskLevelBadge";
+import LifecycleStatusBadge from "../ui/LifecycleStatusBadge";
 
 type AssetCardProps = {
   asset: Asset;
@@ -71,6 +72,8 @@ export default function AssetCard(props: AssetCardProps) {
       headerContent={
         <>
           <div className={styles["asset-meta"]}>
+            {asset.status === "destroyed" && <LifecycleStatusBadge status="destroyed" />}
+
             <Badge className={getClassificationClass(asset.classification_impact)} cy="asset-classification-badge">
               {formatClassification(asset.classification_impact)}
             </Badge>

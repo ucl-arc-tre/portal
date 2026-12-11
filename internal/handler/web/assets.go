@@ -27,10 +27,13 @@ func assetQueryParams(params openapi.GetAssetsParams) (studies.AssetQueryParams,
 		return studies.AssetQueryParams{}, types.NewErrClientInvalidObject("startIndex cannot be negative")
 	}
 	queryParams := studies.AssetQueryParams{
-		FuzzyTitle: params.Query,
-		Expiry:     params.Expiry,
-		Limit:      config.DefaultPageSize,
-		Offset:     0,
+		FuzzyTitle:      params.Query,
+		Expiry:          params.Expiry,
+		Sort:            params.Sort,
+		CreatedDateFrom: params.DateFrom,
+		CreatedDateTo:   params.DateTo,
+		Limit:           config.DefaultPageSize,
+		Offset:          0,
 	}
 	if params.Limit != nil {
 		queryParams.Limit = *params.Limit
