@@ -1168,7 +1168,7 @@ paths:
   /projects/sensitiveredcap/{projectId}/create:
     post:
       description: >
-        Create the project in REDCap through the REDCap API. Only allowed while the
+        Deploy the project in REDCap through the REDCap API. Only allowed while the
         project is incomplete. The call is synchronous: on success the project is
         deployed and has a REDCap project ID.
       parameters:

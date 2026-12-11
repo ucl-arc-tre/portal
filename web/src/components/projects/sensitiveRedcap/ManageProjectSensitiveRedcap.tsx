@@ -98,6 +98,8 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
 
   const handleCreateInRedcap = async () => {
     setIsCreating(true);
+    setError(null);
+
     try {
       const response = await postProjectsSensitiveredcapByProjectIdCreate({ path: { projectId: project.id } });
       if (responseIsError(response)) {
@@ -107,6 +109,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       }
     } catch (err) {
       console.error("Failed to deploy project in REDCap:", err);
+      setError("Failed to deploy project in REDCap. Please try again.")
     } finally {
       setIsCreating(false);
       setShowCreateConfirm(false);
@@ -175,7 +178,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
           {canCreateInRedcap && !previousAttemptFailed && (
             <Alert type="info" className={styles.alert}>
               <AlertMessage>
-                Please review your project details below. Once you are satisfied, create the project in REDCap. The
+                Please review your project details below. Once you are satisfied, deploy the project in REDCap. The
                 linked TRE Projects and DSH Projects within the same Study will then be given access to it.
               </AlertMessage>
             </Alert>

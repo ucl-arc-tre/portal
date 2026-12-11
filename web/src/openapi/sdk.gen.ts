@@ -461,7 +461,7 @@ export const putProjectsSensitiveredcapByProjectId = <ThrowOnError extends boole
 });
 
 /**
- * Create the project in REDCap through the REDCap API. Only allowed while the project is incomplete. The call is synchronous: on success the project is deployed and has a REDCap project ID.
+ * Deploy the project in REDCap through the REDCap API. Only allowed while the project is incomplete. The call is synchronous: on success the project is deployed and has a REDCap project ID.
  *
  */
 export const postProjectsSensitiveredcapByProjectIdCreate = <ThrowOnError extends boolean = false>(options: Options<PostProjectsSensitiveredcapByProjectIdCreateData, ThrowOnError>): RequestResult<PostProjectsSensitiveredcapByProjectIdCreateResponses, PostProjectsSensitiveredcapByProjectIdCreateErrors, ThrowOnError> => (options.client ?? client).post<PostProjectsSensitiveredcapByProjectIdCreateResponses, PostProjectsSensitiveredcapByProjectIdCreateErrors, ThrowOnError>({ url: '/projects/sensitiveredcap/{projectId}/create', ...options });

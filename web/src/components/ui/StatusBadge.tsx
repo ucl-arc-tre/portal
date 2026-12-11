@@ -68,14 +68,12 @@ function getProjectDescription(
       switch (status) {
         case "incomplete":
           return isOpsStaff
-            ? "The project owner has not yet created this project in REDCap."
-            : "Review the project details, then create the project in REDCap.";
+            ? "The project owner has not yet deployed this project in REDCap."
+            : "Review the project details, then deploy the project in REDCap.";
         case "creating":
-          return "This project is being created in REDCap.";
+          return "This project is being deployed in REDCap.";
         case "deployed":
-          return "This project has been created in REDCap.";
-        case "failed":
-          return "Creating this project in REDCap needs attention from the REDCap team.";
+          return "This project has been deployed in REDCap.";
       }
   }
   return "Status information not available.";
