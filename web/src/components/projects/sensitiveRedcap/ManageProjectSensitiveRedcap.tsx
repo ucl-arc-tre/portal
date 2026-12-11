@@ -159,7 +159,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             <Alert type="info" className={styles.alert}>
               <AlertMessage>
                 Please review your project details below. Once you are satisfied, create the project in REDCap. The
-                linked TRE and DSH projects will then be given access to it.
+                linked TRE Projects and DSH Projects within this Study will then be given access to it.
               </AlertMessage>
             </Alert>
           )}
