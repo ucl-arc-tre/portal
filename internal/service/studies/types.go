@@ -3,6 +3,8 @@ package studies
 import (
 	"context"
 
+	openapi_types "github.com/oapi-codegen/runtime/types"
+
 	"github.com/ucl-arc-tre/portal/internal/graceful"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/types"
@@ -22,6 +24,9 @@ type StudyQueryParams struct {
 type AssetQueryParams struct {
 	FuzzyTitle *string
 	Expiry     *openapi.ExpiryFilter
+	Sort       *openapi.SortOrder
+	DateFrom   *openapi_types.Date // created on or after
+	DateTo     *openapi_types.Date // created on or before
 	Limit      int
 	Offset     int
 }
@@ -29,6 +34,9 @@ type AssetQueryParams struct {
 type ContractQueryParams struct {
 	FuzzyTitleOrThirdParty *string
 	Expiry                 *openapi.ExpiryFilter
+	Sort                   *openapi.SortOrder
+	DateFrom               *openapi_types.Date // starting on or after
+	DateTo                 *openapi_types.Date // starting on or before
 	Limit                  int
 	Offset                 int
 }

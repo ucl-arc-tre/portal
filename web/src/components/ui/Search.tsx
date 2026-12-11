@@ -11,9 +11,10 @@ type Props = React.ComponentProps<typeof UCLSearch> & {
   onSearch: (query: string) => void;
   id: string;
   onClear?: () => void;
+  defaultValue?: string;
 };
 export default function Search(props: Props) {
-  const { placeholder, onSearch, id, onClear } = props;
+  const { placeholder, onSearch, id, onClear, defaultValue } = props;
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       const inputValue = event.currentTarget.querySelector("input")?.value;
@@ -45,6 +46,7 @@ export default function Search(props: Props) {
       id={id}
       className={styles.search}
       onKeyDown={handleKeyDown}
+      inputProps={defaultValue ? { defaultValue } : undefined}
     />
   );
 }

@@ -315,12 +315,21 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 			db = db.Where("expires_at > ? AND expires_at <= ?", now, now.Add(config.ExpiringSoonDuration))
 		}
 	}
+	if query.DateFrom != nil {
+		db = db.Where("created_at >= ?", query.DateFrom.Time)
+	}
+	if query.DateTo != nil {
+		db = db.Where("created_at < ?", query.DateTo.Add(config.Day)) // inclusive of the whole day
+	}
 	return db
 }
 
-// Soonest expiry first when filtering by expiry, otherwise newest first
+// An explicit sort orders by created date. Otherwise soonest expiry first when filtering by expiry, then newest first
 func applyAssetOrder(db *gorm.DB, query AssetQueryParams) *gorm.DB {
-	if query.Expiry != nil {
+	if query.Sort != nil && *query.Sort == openapi.Oldest {
+		return db.Order("created_at ASC")
+	}
+	if query.Expiry != nil && query.Sort == nil {
 		db = db.Order("expires_at ASC")
 	}
 	return db.Order("created_at DESC")

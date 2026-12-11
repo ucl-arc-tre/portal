@@ -427,12 +427,21 @@ func applyContractQueryFilters(db *gorm.DB, query ContractQueryParams) *gorm.DB 
 			db = db.Where("expiry_date > ? AND expiry_date <= ?", now, now.Add(config.ExpiringSoonDuration))
 		}
 	}
+	if query.DateFrom != nil {
+		db = db.Where("start_date >= ?", query.DateFrom.Time)
+	}
+	if query.DateTo != nil {
+		db = db.Where("start_date < ?", query.DateTo.Add(config.Day)) // inclusive of the whole day
+	}
 	return db
 }
 
-// Soonest expiry first when filtering by expiry, otherwise newest first
+// An explicit sort orders by created date. Otherwise soonest expiry first when filtering by expiry, then newest first
 func applyContractOrder(db *gorm.DB, query ContractQueryParams) *gorm.DB {
-	if query.Expiry != nil {
+	if query.Sort != nil && *query.Sort == openapi.Oldest {
+		return db.Order("created_at ASC")
+	}
+	if query.Expiry != nil && query.Sort == nil {
 		db = db.Order("expiry_date ASC")
 	}
 	return db.Order("created_at DESC")

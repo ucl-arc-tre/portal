@@ -240,6 +240,9 @@ func contractQueryParams(params openapi.GetContractsParams) (studies.ContractQue
 	queryParams := studies.ContractQueryParams{
 		FuzzyTitleOrThirdParty: params.Query,
 		Expiry:                 params.Expiry,
+		Sort:                   params.Sort,
+		DateFrom:               params.DateFrom,
+		DateTo:                 params.DateTo,
 		Limit:                  config.DefaultPageSize,
 		Offset:                 0,
 	}
