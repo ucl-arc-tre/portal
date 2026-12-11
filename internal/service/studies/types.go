@@ -22,21 +22,21 @@ type StudyQueryParams struct {
 }
 
 type AssetQueryParams struct {
-	FuzzyTitle *string
-	Expiry     *openapi.ExpiryFilter
-	Sort       *openapi.SortOrder
-	DateFrom   *openapi_types.Date // created on or after
-	DateTo     *openapi_types.Date // created on or before
-	Limit      int
-	Offset     int
+	FuzzyTitle      *string
+	Expiry          *openapi.ExpiryFilter
+	Sort            *openapi.SortOrder
+	CreatedDateFrom *openapi_types.Date
+	CreatedDateTo   *openapi_types.Date
+	Limit           int
+	Offset          int
 }
 
 type ContractQueryParams struct {
 	FuzzyTitleOrThirdParty *string
 	Expiry                 *openapi.ExpiryFilter
 	Sort                   *openapi.SortOrder
-	DateFrom               *openapi_types.Date // starting on or after
-	DateTo                 *openapi_types.Date // starting on or before
+	StartDateFrom          *openapi_types.Date
+	StartDateTo            *openapi_types.Date
 	Limit                  int
 	Offset                 int
 }

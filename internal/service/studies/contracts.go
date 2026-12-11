@@ -427,11 +427,11 @@ func applyContractQueryFilters(db *gorm.DB, query ContractQueryParams) *gorm.DB 
 			db = db.Where("expiry_date > ? AND expiry_date <= ?", now, now.Add(config.ExpiringSoonDuration))
 		}
 	}
-	if query.DateFrom != nil {
-		db = db.Where("start_date >= ?", query.DateFrom.Time)
+	if query.StartDateFrom != nil {
+		db = db.Where("start_date >= ?", query.StartDateFrom.Time)
 	}
-	if query.DateTo != nil {
-		db = db.Where("start_date < ?", query.DateTo.Add(config.Day)) // inclusive of the whole day
+	if query.StartDateTo != nil {
+		db = db.Where("start_date < ?", query.StartDateTo.Add(config.Day)) // inclusive of the whole day
 	}
 	return db
 }

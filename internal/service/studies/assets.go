@@ -315,11 +315,11 @@ func applyAssetQueryFilters(db *gorm.DB, query AssetQueryParams) *gorm.DB {
 			db = db.Where("expires_at > ? AND expires_at <= ?", now, now.Add(config.ExpiringSoonDuration))
 		}
 	}
-	if query.DateFrom != nil {
-		db = db.Where("created_at >= ?", query.DateFrom.Time)
+	if query.CreatedDateFrom != nil {
+		db = db.Where("created_at >= ?", query.CreatedDateFrom.Time)
 	}
-	if query.DateTo != nil {
-		db = db.Where("created_at < ?", query.DateTo.Add(config.Day)) // inclusive of the whole day
+	if query.CreatedDateTo != nil {
+		db = db.Where("created_at < ?", query.CreatedDateTo.Add(config.Day)) // inclusive of the whole day
 	}
 	return db
 }
