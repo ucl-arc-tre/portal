@@ -520,7 +520,7 @@ func (e ContractBaseStatus) Valid() bool {
 const (
 	ARCTrustedResearchEnvironment EnvironmentName = "ARC Trusted Research Environment"
 	DataSafeHaven                 EnvironmentName = "Data Safe Haven"
-	SensitiveRedcap               EnvironmentName = "Sensitive REDCap"
+	SensitiveREDCap               EnvironmentName = "Sensitive REDCap"
 )
 
 // Valid indicates whether the value is a known member of the EnvironmentName enum.
@@ -530,7 +530,7 @@ func (e EnvironmentName) Valid() bool {
 		return true
 	case DataSafeHaven:
 		return true
-	case SensitiveRedcap:
+	case SensitiveREDCap:
 		return true
 	default:
 		return false

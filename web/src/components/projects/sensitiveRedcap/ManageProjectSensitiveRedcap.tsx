@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/router";
 import {
   EnvironmentName,
-  ProjectSensitiveRedCap,
+  ProjectSensitiveRedcap,
   Study,
   getProjectsTreByProjectId,
   getProjectsDshByProjectId,
@@ -26,7 +26,7 @@ import ProjectForm from "@/components/projects/ProjectForm";
 import styles from "./ManageProjectSensitiveRedcap.module.css";
 
 type Props = {
-  project: ProjectSensitiveRedCap;
+  project: ProjectSensitiveRedcap;
   fetchData: () => void;
 };
 
@@ -86,7 +86,6 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
   const [showCreateConfirm, setShowCreateConfirm] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const canEdit = isProjectOwner(project.id);
-  // Projects being created in REDCap, or needing manual reconciliation, can't be edited
   const editingEnabled = project.status === "incomplete" || project.status === "deployed";
   const canCreateInRedcap = canEdit && project.status === "incomplete";
   const previousAttemptFailed = canCreateInRedcap && project.last_creation_failed
@@ -101,7 +100,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       if (responseIsError(response)) {
       }
     } catch (err) {
-      console.error("Failed to create project in REDCap:", err);
+      console.error("Failed to deploy project in REDCap:", err);
     } finally {
       setIsCreating(false);
       setShowCreateConfirm(false);
@@ -129,7 +128,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
                 disabled={isCreating}
                 cy="create-redcap-project-button"
               >
-                {isCreating ? "Creating in REDCap..." : "Create REDCap Project"}
+                {isCreating ? "Deploying in REDCap..." : "Deploy REDCap Project"}
               </Button>
             )}
           </div>
@@ -159,7 +158,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             <Alert type="info" className={styles.alert}>
               <AlertMessage>
                 Please review your project details below. Once you are satisfied, create the project in REDCap. The
-                linked TRE Projects and DSH Projects within this Study will then be given access to it.
+                linked TRE Projects and DSH Projects within the same Study will then be given access to it.
               </AlertMessage>
             </Alert>
           )}
@@ -167,14 +166,14 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             <Alert type="warning" className={styles.alert}>
               <AlertMessage>
                 <span data-cy="redcap-create-warning">
-                  A previous attempt to create this project in REDCap failed. Please review the details below and try again.
+                  A previous attempt to deploy this project in REDCap failed. Please review the details below and try again.
                 </span>
               </AlertMessage>
             </Alert>
           )}
           {project.status === "creating" && (
             <Alert type="info" className={styles.alert}>
-              <AlertMessage>This project is being created in REDCap.</AlertMessage>
+              <AlertMessage>This project is being deployed in REDCap.</AlertMessage>
             </Alert>
           )}
           <DetailsField label="Description" value={project.description} />
@@ -214,7 +213,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
           <div className={styles.dialog}>
             <h2>Create REDCap Project</h2>
             <p>
-              This creates <strong>{project.name}</strong> in REDCap. The linked TRE and DSH projects will be given
+              This deploys <strong>{project.name}</strong> in REDCap. The linked TRE Projects and DSH projects within the same Study will be given
               access to it.
             </p>
             <p>This cannot be undone from the Portal.</p>
@@ -223,7 +222,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
                 Cancel
               </Button>
               <Button onClick={handleCreateInRedcap} disabled={isCreating} cy="confirm-create-redcap-project-button">
-                {isCreating ? "Creating..." : "Create in REDCap"}
+                {isCreating ? "Deploying..." : "Deploy in REDCap"}
               </Button>
             </div>
           </div>
