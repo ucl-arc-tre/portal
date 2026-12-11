@@ -1,160 +1,190 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents when working with code in this repository.
+UCL ARC Services Portal: a Go API (Gin, GORM, Casbin, PostgreSQL) plus a statically exported Next.js
+frontend in `web/`, behind nginx and oauth2-proxy (Entra ID). It manages governance of sensitive
+research data (studies, assets, contracts, TRE/DSH projects), so authorization and audit correctness
+matter more than anything else.
 
-## Overview
+## Commands
 
-The UCL ARC Services Portal is a management portal that serves as a single entry point for
-researchers to manage ARC services — primarily the Trusted Research Environment (TRE) and Data Safe
-Haven (DSH). It handles sensitive research data, so authorization correctness and data governance
-are first-order concerns.
+Run from the repo root unless a `cd` is shown. `make help` lists all Make targets.
 
-The backend is Go (Gin + GORM + Casbin + PostgreSQL); the frontend is a statically-exported Next.js
-(Pages Router) React app. The two are served behind nginx, with oauth2-proxy (Entra ID / Azure AD)
-handling authentication.
+### Setup
 
-## Common commands
+```bash
+pre-commit install              # hooks = the checks CI's Lint workflow runs
+cd web && npm ci                # set CYPRESS_INSTALL_BINARY=0 if you don't need Cypress (CI does)
+```
 
-All from the repo root unless noted. Run `make help` to list targets.
+Toolchain: Go from `go.mod` (CI uses `go-version-file: go.mod`), Node 26 (CI), Docker.
 
-| Task                                | Command                                                                          |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| Start dev environment               | `make dev` (requires `deploy/dev/oauth2-proxy.cfg` and `deploy/dev/config.yaml`) |
-| Tear down dev                       | `make dev-destroy` (add `-all` to drop volumes/images)                           |
-| Regenerate API code                 | `make codegen` (run after editing any `api/*.yaml`)                              |
-| Go unit tests                       | `make test-unit` (`go test ./internal/...`)                                      |
-| Run a single Go test                | `go test ./internal/service/projects/ -run TestName`                             |
-| Integration tests (Postgres)        | `make test-integration`                                                          |
-| E2E tests (Cypress + TRE API)       | `make test-e2e-release`                                                          |
-| Cypress against running dev         | `make test-e2e-cypress-dev`                                                      |
-| Go lint                             | run `golangci-lint run` (also a pre-commit hook)                                 |
-| Web lint / format                   | `make web-lint` / `make web-format`                                              |
-| psql shell in dev                   | `make dev-psql`                                                                  |
-| Frontend dev/build/lint (in `web/`) | `npm run dev` / `npm run build` / `npm run lint`                                 |
+### Local dev stack
 
-Integration tests are gated by a build tag and only run via `make test-integration` (they need a
-real Postgres); files are named `*integration_test.go`.
+```bash
+cp deploy/dev/config.sample.yaml deploy/dev/config.yaml               # fill in
+cp deploy/dev/oauth2-proxy.sample.cfg deploy/dev/oauth2-proxy.cfg     # fill in (Entra app creds)
+make dev            # runs codegen, then docker compose up --build; open http://localhost:8000
+make dev-destroy    # make dev-destroy-all also removes volumes and images
+make dev-psql       # psql into the dev database
+```
 
-Pre-commit hooks run `codegen`, `gofmt`, `go mod tidy`, golangci-lint, detect-secrets, web-lint, and
-web-format. Install with `pre-commit install`. **`make codegen` runs on every commit**, so generated
-files must be checked in and in sync.
+### Code generation
 
-## Architecture
+```bash
+make codegen        # go generate ./... (oapi-codegen) && cd web && npm run openapi-ts
+```
 
-### Three APIs, one binary
+### Test
 
-`cmd/api/main.go` builds a single Gin server exposing three API surfaces, each defined by an OpenAPI
-spec in `api/` and each with its own auth scheme and middleware stack:
+```bash
+make test-unit                                                       # CI "unit" job: go test ./internal/... + web node tests
+go test ./internal/service/projects/ -run TestValidateRedcapLinkIDs -v   # one Go test
+cd web && node --import tsx --test src/lib/riskScoreCalculations.test.ts # one web test file
+make test-integration                                                # CI "integration" job: Postgres in Docker, -tags=integration
+make test-e2e-release                                                # CI "e2e" job: Cypress vs release build (needs Entra secrets)
+make test-e2e-cypress-dev                                            # Cypress against a running `make dev`
+```
 
-- **web** (`api/web.yaml`, the large one) — the browser-facing API. Auth comes from oauth2-proxy
-  headers (`X-Forwarded-Preferred-Username`, `X-Forwarded-Email`); middleware chain is Secure →
-  SetUser → Authz → RateLimit.
-- **tre** (`api/tre.yaml`) — machine API for the TRE, protected by HTTP Basic Auth
-  (`config.TREUserAccounts()`).
-- **dsh** (`api/dsh.yaml`) — Data Safe Haven API, protected by JWT (`middleware.NewJWT()`), plus
-  body-size limit and rate limiting.
+### Lint & format
 
-`cmd/web-frontend/main.go` is a separate, tiny Gin binary that serves the statically-exported
-Next.js build (mounts each `*.html` as a route).
+```bash
+pre-commit run --all-files      # exactly what CI runs
+golangci-lint run --timeout=5m --new-from-merge-base=origin/main ./cmd/... ./internal/...
+gofmt -s -l cmd internal        # list unformatted files (hook runs gofmt -s -w)
+go mod tidy
+make web-lint                   # eslint
+make web-format                 # prettier --write; check only: cd web && npx prettier --check .
+```
 
-### Code generation is the contract
+### Build
 
-The OpenAPI specs are the source of truth. `make codegen`:
+```bash
+go build ./cmd/api ./cmd/web-frontend
+cd web && npm run build                         # static export to web/out/
+docker build --target api-release .             # what CI's Images workflow builds
+docker build --target web-frontend-release .
+```
 
-- generates Go server stubs + types into `internal/openapi/{web,tre,dsh}/main.gen.go` via
-  `oapi-codegen`,
-- generates the TypeScript client into `web/src/openapi` via `@hey-api/openapi-ts`.
+<!-- unverified: the docker build commands were not run by the agent -->
 
-**To add or change an endpoint: edit the relevant `api/*.yaml`, run `make codegen`, then implement
-the generated handler interface.** Never hand-edit `*.gen.go` files.
+## Critical rules
 
-### Backend layering (`internal/`)
+1. **API changes start in the OpenAPI spec.** Edit `api/web.yaml`, `api/tre.yaml` or `api/dsh.yaml`,
+   run `make codegen`, then implement the new method on the generated `ServerInterface` in
+   `internal/handler/<api>/`. Commit the regenerated files: the `codegen` pre-commit hook runs on
+   every commit, so CI fails on drift.
+2. **Never hand-edit generated code:** `internal/openapi/{web,tre,dsh}/main.gen.go`,
+   `internal/controller/myservices/main.gen.go`, `web/src/openapi/`.
+3. **Web endpoints are denied by default.** `middleware.NewWebAuthz` enforces Casbin policies from
+   `internal/rbac/`. Every new route needs a policy, and in-handler checks such as `rbac.HasRole`
+   and `rbac.HasAnyListedRole` are added on top of it, not used instead of it.
+4. **Register new GORM models** in the `models` slice of `graceful.InitDB()`
+   (`internal/graceful/db.go`). AutoMigrate runs at startup. Column drops and data rewrites go in
+   `internal/graceful/migrate.go` and are called from `InitDB`. They must be guarded so they are
+   safe to run on every start (see `migrateContracts`).
+5. **Audit governance actions in the same transaction.** Use `internal/service/audit` helpers
+   (`audit.LogStudyCreation(tx, ...)`, `LogProjectTREApproval`, …) with the same `tx` as the change.
+6. **Everything in `web/.env.*` is public.** The frontend is a static export, so nothing secret goes
+   there.
+7. **Never deploy or release.** Merging to `main` builds and pushes images to GHCR, and staging
+   deploys from that automatically. Production releases are git tags created by the team. Not
+   verified by agent.
 
-Request flow: `router` → `middleware` → `handler/{web,tre,dsh}` → `service/*` → GORM/`graceful` (DB)
-and `controller/*` (external systems).
+## Project layout
 
-- **`handler/`** — thin: implements the generated OpenAPI interface, pulls the user via
-  `middleware.GetUser(ctx)`, does role checks via `rbac`, converts between `service` domain types
-  and `openapi` types, and delegates business logic to a service. `handler/web/main.go` wires all
-  services into the `Handler` struct.
-- **`service/`** — business logic, one package per domain (`agreements`, `audit`, `auth`,
-  `environments`, `notifications`, `projects`, `studies`, `tokens`, `users`). Each exposes a `New()`
-  returning a `*Service` that holds a `*gorm.DB` (from `graceful.NewDB()`) and dependencies. Some
-  define an `Interface` for mocking.
-- **`controller/`** — wrappers around external systems: `entra` (Microsoft Graph — user invites,
-  email notifications), `myservices` (UCL MyServices — submitting user feedback; client generated
-  from its own `api.yaml`, disabled unless configured) and `s3` (AWS SDK / SeaweedFS in dev).
-- **`types/`** — GORM models and shared domain types. All models must be registered in
-  `graceful.InitDB()` for `AutoMigrate`.
-- **`config/`** — koanf-based config loaded from `config.yaml`; access via package-level getters
-  (e.g. `config.EntraCredentials()`, `config.BaseWebURL`).
-- **`tasks/`** — daily scheduled jobs via gocron with a GORM-backed distributed lock, registered in
-  `tasks/main.go`: expiry checks (`expiry_checks.go` — assets, contracts, training, study sign-off,
-  project access review), user attribute refresh (`users.go`), and audit-log upload to S3
-  (`audit.go`). Some are gated by config flags.
-- **`graceful/`** — DB singleton + migration (`db.go`) and graceful HTTP serving (`serve.go`).
+```
+api/                     OpenAPI specs; source of truth for all three APIs
+cmd/api/                 one Gin binary serving web, tre and dsh APIs (middleware wiring lives here)
+cmd/web-frontend/        serves web/out/ in release images
+internal/handler/{web,tre,dsh}/   implement generated interfaces; thin
+internal/service/<domain>/        business logic (studies, projects, users, notifications, audit, ...)
+internal/controller/     clients for external systems: entra (MS Graph), myservices, s3
+internal/rbac/           Casbin model, static roles, per-study/project roles
+internal/middleware/     secure headers, user resolution, authz, rate limit, JWT, body size
+internal/types/          GORM models, domain types, typed errors
+internal/graceful/       DB singleton, InitDB, migrations, graceful serve
+internal/tasks/          scheduled gocron jobs (expiry checks, audit upload to S3)
+internal/testutils/      mocks + docker-compose for integration tests
+web/src/pages/           Next.js Pages Router routes
+web/src/components/<domain>/   UI per domain; ui/ and shared/ for reusable pieces
+web/cypress/e2e/         pages/ (mocked API), integration/ (real backend), accessibility/ (axe)
+deploy/dev/, e2e/        docker compose stacks for `make dev` and release e2e
+docs/                    design docs, C4 model, service onboarding
+```
 
-### Authorization (Casbin RBAC)
+The three APIs authenticate differently (`cmd/api/main.go`):
 
-Authorization lives in `internal/rbac/` and is enforced centrally by `middleware.NewWebAuthz` for
-the web API. It uses Casbin with a GORM adapter (policies persisted in Postgres). The model matches
-`(subject, object, action)` where action is `read` for GET/HEAD and `write` otherwise, with
-`keyMatch2` path matching.
+- **web:** oauth2-proxy headers (`X-Forwarded-Preferred-Username`, `X-Forwarded-Email`) →
+  `NewWebSetUser` → `NewWebAuthz` → `NewWebRateLimit`.
+- **tre:** HTTP Basic Auth (`config.TREUserAccounts()`).
+- **dsh:** JWT (`middleware.NewJWT()`).
 
-Key concepts:
+## Code style & conventions
 
-- **Static roles** (`rbac/main.go`): `Admin`, `Base`, `Staff`, `ApprovedResearcher`,
-  `ApprovedStaffResearcher`, `InformationAssetAdministrator`, `TreOpsStaff`, `IGOpsStaff`,
-  `IGAdmin`, `DSHOpsStaff`. The config-assigned ones (`ConfigRoleNames`: `Admin`, `TreOpsStaff`,
-  `IGOpsStaff`, `IGAdmin`, `DSHOpsStaff`) are granted to users listed in `config.yaml`. Every user
-  gets `Base` on first request.
-- **Dynamic roles** are recomputed per request in `middleware/user.go` (`setDynamicRoles`) — e.g.
-  `Staff` is derived from Entra group membership; external users get no dynamic roles.
-- **Per-resource roles**: study- and project-scoped roles are encoded as role strings (e.g.
-  study-owner for `studyId`) with policies granting `*` on `/studies/{id}` and `/studies/{id}/*`.
-  Study owners inherit project-owner roles via Casbin role-binding inheritance
-  (`AddProjectTreOwnerRole`, `AddChildRole`). See `rbac/study.go` and `rbac/project.go`.
-- Users are resolved and cached (1h LRU) in `middleware/user.go`; external vs. internal users are
-  distinguished by `entra.IsExternalUsername`.
+- **Handler shape:** `user := middleware.GetUser(ctx)`, then role checks, then a service call. On
+  failure, call `setError(ctx, err, "msg")` and `return`. Use `bindJSONOrSetError` and
+  `parseUUIDOrSetError` from `internal/handler/web/responses.go`. Keep business logic out of
+  handlers.
+- **Errors:** services return typed errors from `internal/types/errors.go`:
+  `NewErrClientInvalidObject[F]` (client error), `NewNotFoundError[F]`, `NewErrServerError[F]`,
+  `NewErrFromGorm(err, msg)`. `setError` maps them to HTTP status codes.
+- **Services:** one package per domain, each with a `New()` constructor. Put an `Interface` in
+  `interface.go` when another package needs to mock it (`service/users`, `service/notifications`,
+  `controller/entra`, `controller/s3/*`).
+- **DB:** get connections from `graceful.NewDB()`, the pooled singleton.
+- **Logging:** `github.com/rs/zerolog/log` with structured fields.
+- **Frontend:** call the API only through the generated `@/openapi` client. Handle failures with
+  `responseIsError` / `extractErrorMessage` (`web/src/lib/errorHandler.ts`). Get auth state from
+  `web/src/hooks/useAuth.tsx`. Use `uikit-react-public` for components and `react-hook-form` for
+  forms.
+- **PRs:** target `main`, squash-merged, and the subject gets `(#NNN)` appended. Fill in the PR
+  template: `Resolves #N`, docs updated, screenshots for UI changes.
 
-When adding endpoints, ensure a corresponding Casbin policy grants access, or the endpoint
-returns 403. Handlers also frequently do explicit `rbac.HasRole` checks to branch behavior (e.g.
-admins see all projects, others see only owned ones).
+## Testing
 
-### Domain model
+- **Go unit:** `*_test.go` beside the code, using `testify` (`assert`, `require`, `mock`) and
+  table-driven `t.Run` subtests. No database.
+- **Go integration:** files start with `//go:build integration` (`integration_test.go` in services,
+  plus `internal/tasks/audit_test.go`). Each test calls `mockdb.NewTestDBSchema(t, migrate)` to get
+  an isolated Postgres schema. Each package defines its own `migrate(db)` that AutoMigrates only the
+  models it needs. `make test-integration` only runs `./internal/service/...` and
+  `./internal/tasks/...`. Tagged tests elsewhere never run.
+- **Mocks:** shared ones live in
+  `internal/testutils/{mockdb,mockusers,mockcontrollers,mocknotifications}`.
+- **Web unit:** Node's built-in test runner with `tsx`. Files are `*.test.ts` next to the source.
+- **Cypress:** `pages/` specs stub the API with JSON in `web/cypress/fixtures/`. `integration/`
+  specs hit the real backend and must clean up the data they create. CI logs in as real Entra bot
+  accounts, one per role.
+- **Before calling a change done:** `make test-unit` and `pre-commit run --all-files` must pass. Run
+  `make test-integration` for service or DB changes. Add Cypress coverage for new UI flows.
 
-Core entities (see `web/public/entity_diagram.drawio.svg` and `graceful.InitDB()`): `User` → has
-`Agreement` confirmations, `TrainingRecord`, `Attributes`; `Study` (with owners/admins, agreements,
-`Asset`s, `Contract`s) → contains `Project` / `ProjectTRE` (bound to an `Environment`). Agreements
-are versioned Markdown documents in `service/agreements/*.md`.
+## What NOT to do
 
-### Frontend (`web/`)
+- Don't commit spec changes without regenerating, and don't edit `*.gen.go` or `web/src/openapi/`.
+- Don't lint Go with a bare `./...`. `web/node_modules` contains third-party Go code, so pre-commit
+  restricts linting to `./cmd/... ./internal/...`.
+- Don't swap the `golangci-lint-full` hook for the stock `golangci-lint` hook. It only checks
+  against HEAD and finds nothing in CI.
+- Don't add `docker/setup-buildx-action` to `test.yml`. It changes the builder and silently bypasses
+  the BuildKit cache-mount caching.
+- Don't commit `*.cfg`, `config*.yaml`, `web/cypress.env.json` or `tmp*` files. Only `*.sample.*`
+  variants are tracked.
+- Don't commit anything `detect-secrets` flags. Fake test credentials get an inline
+  `# pragma: allowlist secret`, and the baseline is `.github/.secrets.baseline`.
+- Don't push, tag, or publish images.
 
-Next.js **Pages Router** (not App Router), statically exported. Key dirs under `web/src/`:
+## Secrets & environment
 
-- `pages/` — routes (`index.tsx`, `studies/`, `projects/`, `assets/`, `contracts/`, `people/`,
-  `profile/`, `metrics/`, `glossary/`, plus `_app.tsx`/`_document.tsx`).
-- `components/` — grouped by domain (`studies`, `projects`, `contracts`, `people`, `profile`,
-  `assets`, `metrics`, `index`, `meta`, `nav`, `layout`, `ui`, `shared`).
-- `openapi/` — **generated** TS client; do not edit by hand.
-- `hooks/useAuth.tsx`, `lib/errorHandler.ts` — auth state and shared error handling.
-- UI primitives come from `uikit-react-public`; forms use `react-hook-form`.
+No secrets live in the repo. Create local files from the samples. They're gitignored.
 
-Env files (`.env.development`, `.env.production`, `.env.test`) are committed and **public** (static
-export) — never put secrets in them.
-
-## Conventions
-
-- **Errors**: services return typed errors via the `types` package helpers —
-  `types.NewErrClientInvalidObjectF` (→ 400), `types.NewErrServerError` / `types.NewErrFromGorm`,
-  etc. Handlers translate these to HTTP responses (`setError` in `handler/web/responses.go`). Prefer
-  these over raw `errors.New`.
-- **DB access**: always go through `graceful.NewDB()` (singleton, pooled). New models must be added
-  to the `models` slice in `graceful.InitDB()`. Schema changes use GORM `AutoMigrate`;
-  irreversible/manual migrations are done explicitly in `InitDB` (see `migrateProjectStatus`).
-- **Audit trail**: state changes with governance significance (e.g. study review feedback, training
-  updates) are recorded as `types.AuditEvent` via `service/audit` helpers, called inside the same DB
-  transaction as the change.
-- **Logging**: `zerolog` (`github.com/rs/zerolog/log`), structured
-  (`log.Err(err).Any(...).Msg(...)`).
-- **Validation**: shared regex/patterns in `internal/validation/`.
+- `deploy/dev/config.yaml` (from `config.sample.yaml`): role username lists, `db.dsn`, `s3.*` access
+  keys, `entra.{tenant_id,client_id,client_secret}`, `tre.users`, `myservices`.
+- `deploy/dev/oauth2-proxy.cfg` (from `oauth2-proxy.sample.cfg`): `cookie_secret`, `client_id`,
+  `client_secret`, OIDC issuer.
+- `e2e/config.yaml`, `e2e/oauth2-proxy.cfg`: same shape. CI generates them in `test.yml`.
+- `web/cypress.env.json` (from `cypress.sample.env.json`): bot usernames and passwords per role.
+- `DATABASE_URL`: used by integration tests and set by `internal/testutils/docker-compose.yaml`.
+- CI secrets live in GitHub environments:
+  `OAUTH2PROXY_{COOKIE_SECRET,CLIENT_ID,CLIENT_SECRET,TENANT_ID}` and `CYPRESS_BOT_*_PASSWORD`
+  (environment `e2e`), plus `CLAUDE_API_KEY` (environment `claude`).
+- Entra credentials for local login come from a senior team member (README).
