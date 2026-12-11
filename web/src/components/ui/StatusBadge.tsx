@@ -34,7 +34,7 @@ function getStudyBadgeText(status: StudyApprovalStatus | string | undefined): st
   return status === "Rejected" ? "Updates Requested" : status;
 }
 
-function getProjectTREDescription(
+function getProjectDescription(
   status: string | undefined,
   environment: EnvironmentName | undefined,
   isOpsStaff: boolean
@@ -68,10 +68,12 @@ function getProjectTREDescription(
       switch (status) {
         case "incomplete":
           return isOpsStaff
-            ? "The project owner has not yet completed the project setup."
-            : "Please complete the required project setup.";
+            ? "The project owner has not yet deployed this project in REDCap."
+            : "Review the project details, then deploy the project in REDCap.";
+        case "creating":
+          return "This project is being deployed in REDCap.";
         case "deployed":
-          return "This project has been deployed.";
+          return "This project has been deployed in REDCap.";
       }
   }
   return "Status information not available.";
@@ -87,19 +89,19 @@ function getDescription(
     case "study":
       return getStudyDescription(status as StudyApprovalStatus, isOpsStaff);
     case "project":
-      return getProjectTREDescription(status, environment, isOpsStaff);
+      return getProjectDescription(status, environment, isOpsStaff);
   }
 }
 
 function getStatusClassName(status: string | undefined): string {
   status = status?.toLowerCase() || "";
-  if (status.includes("pending")) {
+  if (status.includes("pending") || status === "creating") {
     return styles["status-pending"];
   } else if (status.includes("incomplete")) {
     return styles["status-incomplete"];
   } else if (status.includes("approve") || status.includes("deploy") || status === "active") {
     return styles["status-approved"];
-  } else if (status.includes("reject")) {
+  } else if (status.includes("reject") || status === "failed") {
     return styles["status-rejected"];
   } else if (status.includes("delete")) {
     return styles["status-deleted"];

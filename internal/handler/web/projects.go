@@ -277,7 +277,6 @@ func (h *Handler) PatchProjectsTreProjectIdStatus(
 }
 
 func (h *Handler) PostProjectsTreAdminProjectIdApprove(ctx *gin.Context, projectId uuid.UUID) {
-
 	// TODO: check that the project status is "Pending", otherwise return a 400??
 
 	user := middleware.GetUser(ctx)
@@ -350,7 +349,6 @@ func (h *Handler) PostProjectsDshProjectIdAccessReviewSignoff(ctx *gin.Context, 
 
 // Called by an IAO/IAA to confirm access rights for this project have been reviewed, resetting the review timestamp
 func (h *Handler) postProjectsProjectIdAccessReviewSignoff(ctx *gin.Context, projectId uuid.UUID) {
-
 	if err := h.projects.RecordProjectAccessReviewSignoff(projectId, middleware.GetUser(ctx)); err != nil {
 		setError(ctx, err, "Failed to record project access review signoff")
 		return
@@ -400,7 +398,7 @@ func (h *Handler) GetProjectsSensitiveredcap(ctx *gin.Context) {
 		setError(ctx, err, "Failed to get projects")
 		return
 	}
-	response := []openapi.ProjectSensitiveREDCap{}
+	response := []openapi.ProjectSensitiveRedcap{}
 	for _, project := range projects {
 		response = append(response, h.sensitiveRedcapToOpenApi(project))
 	}
@@ -408,7 +406,7 @@ func (h *Handler) GetProjectsSensitiveredcap(ctx *gin.Context) {
 }
 
 func (h *Handler) PostProjectsSensitiveredcap(ctx *gin.Context) {
-	data := openapi.ProjectSensitiveREDCapRequest{}
+	data := openapi.ProjectSensitiveRedcapRequest{}
 	if err := bindJSONOrSetError(ctx, &data); err != nil {
 		return
 	}
@@ -442,7 +440,7 @@ func (h *Handler) GetProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 }
 
 func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectId openapi.ProjectIdParam) {
-	data := openapi.ProjectSensitiveREDCapUpdate{}
+	data := openapi.ProjectSensitiveRedcapUpdate{}
 	if err := bindJSONOrSetError(ctx, &data); err != nil {
 		return
 	}
@@ -455,7 +453,17 @@ func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 	ctx.Status(http.StatusNoContent)
 }
 
-func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveREDCap {
+func (h *Handler) PostProjectsSensitiveredcapProjectIdCreate(ctx *gin.Context, projectId openapi.ProjectIdParam) {
+	user := middleware.GetUser(ctx)
+	project, err := h.projects.CreateProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
+	if err != nil {
+		setError(ctx, err, "Failed to create project in REDCap")
+		return
+	}
+	ctx.JSON(http.StatusOK, h.sensitiveRedcapToOpenApi(*project))
+}
+
+func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveRedcap {
 	assets := []openapi.Asset{}
 	assetIDs := []string{}
 	for _, asset := range project.Project.ProjectAssets {
@@ -469,19 +477,21 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 	for _, linked := range project.ProjectsDSH {
 		dshIDs = append(dshIDs, linked.ProjectID.String())
 	}
-	return openapi.ProjectSensitiveREDCap{
-		ProjectTreIds:   treIDs,
-		ProjectDshIds:   dshIDs,
-		Id:              project.ProjectID.String(),
-		Name:            project.Project.Name,
-		Description:     project.Description,
-		StudyId:         project.Project.StudyID.String(),
-		StudyTitle:      project.Project.Study.Title,
-		StudyOwner:      h.optionalStudyOwnerSummary(&project.Project.Study),
-		EnvironmentName: openapi.EnvironmentName(project.Project.Environment.Name),
-		Assets:          &assets,
-		AssetIds:        assetIDs,
-		Status:          openapi.ProjectSensitiveRedcapStatus(project.Status),
+	return openapi.ProjectSensitiveRedcap{
+		ProjectTreIds:      treIDs,
+		ProjectDshIds:      dshIDs,
+		Id:                 project.ProjectID.String(),
+		Name:               project.Project.Name,
+		Description:        project.Description,
+		StudyId:            project.Project.StudyID.String(),
+		StudyTitle:         project.Project.Study.Title,
+		StudyOwner:         h.optionalStudyOwnerSummary(&project.Project.Study),
+		EnvironmentName:    openapi.EnvironmentName(project.Project.Environment.Name),
+		Assets:             &assets,
+		AssetIds:           assetIDs,
+		Status:             openapi.ProjectSensitiveRedcapStatus(project.Status),
+		RedcapProjectId:    project.RedcapProjectID,
+		LastCreationFailed: project.CreationError != "",
 	}
 }
 

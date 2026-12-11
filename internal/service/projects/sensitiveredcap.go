@@ -1,10 +1,14 @@
 package projects
 
 import (
+	"context"
+	"fmt"
 	"maps"
 	"slices"
 
 	"github.com/google/uuid"
+	"github.com/rs/zerolog/log"
+	"github.com/ucl-arc-tre/portal/internal/controller/redcap"
 	"github.com/ucl-arc-tre/portal/internal/graceful"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/rbac"
@@ -42,7 +46,7 @@ func (s *Service) ProjectsSensitiveRedcapByIds(projectIds ...uuid.UUID) ([]types
 	return projects, types.NewErrFromGorm(err, "failed to retrieve REDCap tier 3 projects")
 }
 
-func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveREDCapRequest) error {
+func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveRedcapRequest) error {
 	if !validation.SensitiveRedcapProjectNamePattern.MatchString(data.Name) {
 		return types.NewErrClientInvalidObject("Project name must be 4-14 characters long and contain only lowercase letters and numbers")
 	}
@@ -107,7 +111,7 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
 }
 
-func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uuid.UUID, data openapi.ProjectSensitiveREDCapUpdate) error {
+func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uuid.UUID, data openapi.ProjectSensitiveRedcapUpdate) error {
 	environment, err := s.environments.SensitiveRedcap()
 	if err != nil {
 		return err
@@ -117,6 +121,9 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 		return types.NewErrFromGorm(result.Error, "failed to get existing sensitive redcap project")
 	} else if result.RowsAffected == 0 {
 		return types.NewNotFoundError("failed to find sensitive redcap project")
+	}
+	if !sensitiveRedcapIsEditable(existing.Status) {
+		return types.NewErrClientInvalidObjectF("project cannot be edited while its REDCap status is '%s'", existing.Status)
 	}
 	if err := s.validateAssets(data.AssetIds, existing.Project.StudyID, environment.Tier); err != nil {
 		return err
@@ -148,6 +155,86 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 		return types.NewErrFromGorm(err, "failed to update REDCap tier 3 project")
 	}
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
+}
+
+// Projects being created in REDCap, or needing manual reconciliation, must not change underneath it
+func sensitiveRedcapIsEditable(status types.ProjectSensitiveRedcapStatus) bool {
+	return status == types.ProjectSensitiveRedcapStatusIncomplete || status == types.ProjectSensitiveRedcapStatusDeployed
+}
+
+// CreateProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
+func (s *Service) CreateProjectSensitiveRedcapInRedcap(ctx context.Context, user types.User, projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
+	project, err := s.ProjectSensitiveRedcapById(projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	claim := s.db.Model(&types.ProjectSensitiveRedcap{}).
+		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusIncomplete).
+		Updates(map[string]any{"status": types.ProjectSensitiveRedcapStatusCreating, "creation_error": ""})
+	if claim.Error != nil {
+		return nil, types.NewErrFromGorm(claim.Error, "failed to claim project for REDCap creation")
+	} else if claim.RowsAffected == 0 {
+		return nil, types.NewErrInvalidObjectF("project must be incomplete to be created in REDCap")
+	}
+
+	// Don't let a client disconnect abort an in-flight create, which would make its outcome unknown
+	redcapProjectID, err := s.redcap.CreateProject(context.WithoutCancel(ctx), redcap.ProjectSpec{
+		Title:           project.Project.Name,
+		PortalProjectID: project.ProjectID,
+	})
+	if err != nil {
+		return nil, s.recordRedcapCreationFailure(project, err)
+	}
+
+	if err := s.recordRedcapCreationSuccess(user, project, redcapProjectID); err != nil {
+		// The project exists in REDCap but could not be recorded: needs manual reconciliation
+		return nil, s.recordRedcapCreationFailure(project, fmt.Errorf(
+			"%w: created REDCap project %d but failed to record it: %v", redcap.ErrOutcomeUnknown, redcapProjectID, err,
+		))
+	}
+	return s.ProjectSensitiveRedcapById(projectId)
+}
+
+func (s *Service) recordRedcapCreationSuccess(user types.User, project *types.ProjectSensitiveRedcap, redcapProjectID int) error {
+	tx := s.db.Begin()
+	defer graceful.RollbackTransactionOnPanic(tx)
+	if err := tx.Error; err != nil {
+		return types.NewErrFromGorm(err, "failed to begin transaction")
+	}
+	update := tx.Model(&types.ProjectSensitiveRedcap{}).
+		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusCreating).
+		Updates(map[string]any{"status": types.ProjectSensitiveRedcapStatusDeployed, "redcap_project_id": redcapProjectID})
+	if update.Error != nil {
+		tx.Rollback()
+		return types.NewErrFromGorm(update.Error, "failed to record REDCap project")
+	} else if update.RowsAffected == 0 {
+		tx.Rollback()
+		return types.NewErrServerErrorF("project %s was no longer in status creating", project.ProjectID)
+	}
+	if err := audit.LogProjectSensitiveRedcapCreatedInRedcap(tx, user, project.Project, redcapProjectID); err != nil {
+		tx.Rollback()
+		return err
+	}
+	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit REDCap project creation")
+}
+
+// recordRedcapCreationFailure stores the outcome of a failed creation and returns the error for the client
+func (s *Service) recordRedcapCreationFailure(project *types.ProjectSensitiveRedcap, creationErr error) error {
+	status := types.ProjectSensitiveRedcapStatusIncomplete
+	update := s.db.Model(&types.ProjectSensitiveRedcap{}).
+		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusCreating).
+		Updates(map[string]any{"status": status, "creation_error": creationErr.Error()})
+
+	log.Warn().Err(creationErr).
+		Str("projectId", project.ProjectID.String()).
+		Str("projectName", project.Project.Name).
+		Str("newStatus", string(status)).
+		Msg("Failed to create project in REDCap. Reverting project status.")
+	if update.Error != nil {
+		log.Err(update.Error).Str("projectId", project.ProjectID.String()).Msg("Failed to record REDCap creation failure")
+	}
+	return types.NewErrServerErrorF("failed to create REDCap project")
 }
 
 func (s *Service) redcapLinkableProjects(tx *gorm.DB, user types.User, studyId uuid.UUID, treProjectIds []string, dshProjectIds []string) (SensitiveRedcapLinkableProjects, error) {

@@ -554,7 +554,7 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
-export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deployed';
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'creating' | 'deployed';
 
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
@@ -684,7 +684,7 @@ export type EnvironmentName = 'ARC Trusted Research Environment' | 'Data Safe Ha
 /**
  * Base REDCap (Tier 3) project properties
  */
-export type ProjectSensitiveRedCapBase = {
+export type ProjectSensitiveRedcapBase = {
     /**
      * Description of the project
      */
@@ -706,7 +706,7 @@ export type ProjectSensitiveRedCapBase = {
 /**
  * Request payload for creating a new REDCap (Tier 3) project
  */
-export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcapRequest = ProjectSensitiveRedcapBase & {
     /**
      * Name of the project
      */
@@ -717,7 +717,7 @@ export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
     study_id: string;
 };
 
-export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcap = ProjectSensitiveRedcapBase & {
     id: string;
     study_id: string;
     study_title: string;
@@ -729,9 +729,17 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     environment_name: EnvironmentName;
     name: string;
     status: ProjectSensitiveRedcapStatus;
+    /**
+     * Project ID created by REDCap. May not exist yet.
+     */
+    redcap_project_id: number | null;
+    /**
+     * Whether the last creation in REDCap attempt failed.
+     */
+    last_creation_failed: boolean;
 };
 
-export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
+export type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase;
 
 /**
  * A project with base details (environment-agnostic)
@@ -2705,13 +2713,13 @@ export type GetProjectsSensitiveredcapErrors = {
 };
 
 export type GetProjectsSensitiveredcapResponses = {
-    200: Array<ProjectSensitiveRedCap>;
+    200: Array<ProjectSensitiveRedcap>;
 };
 
 export type GetProjectsSensitiveredcapResponse = GetProjectsSensitiveredcapResponses[keyof GetProjectsSensitiveredcapResponses];
 
 export type PostProjectsSensitiveredcapData = {
-    body: ProjectSensitiveRedCapRequest;
+    body: ProjectSensitiveRedcapRequest;
     path?: never;
     query?: never;
     url: '/projects/sensitiveredcap';
@@ -2779,13 +2787,13 @@ export type GetProjectsSensitiveredcapByProjectIdErrors = {
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponses = {
-    200: ProjectSensitiveRedCap;
+    200: ProjectSensitiveRedcap;
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponse = GetProjectsSensitiveredcapByProjectIdResponses[keyof GetProjectsSensitiveredcapByProjectIdResponses];
 
 export type PutProjectsSensitiveredcapByProjectIdData = {
-    body: ProjectSensitiveRedCapUpdate;
+    body: ProjectSensitiveRedcapUpdate;
     path: {
         /**
          * Project UUID
@@ -2829,6 +2837,51 @@ export type PutProjectsSensitiveredcapByProjectIdResponses = {
 };
 
 export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
+
+export type PostProjectsSensitiveredcapByProjectIdCreateData = {
+    body?: never;
+    path: {
+        /**
+         * Project UUID
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/sensitiveredcap/{projectId}/create';
+};
+
+export type PostProjectsSensitiveredcapByProjectIdCreateErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Project not found
+     */
+    404: unknown;
+    /**
+     * Project is not in a status that allows creation in REDCap
+     */
+    406: unknown;
+    /**
+     * REDCap creation failed. Re-fetch the project: status incomplete means it was not created and can be retried; status failed means it needs manual reconciliation.
+     *
+     */
+    500: unknown;
+    /**
+     * Unexpected error
+     */
+    default: unknown;
+};
+
+export type PostProjectsSensitiveredcapByProjectIdCreateResponses = {
+    /**
+     * Project created in REDCap
+     */
+    200: ProjectSensitiveRedcap;
+};
+
+export type PostProjectsSensitiveredcapByProjectIdCreateResponse = PostProjectsSensitiveredcapByProjectIdCreateResponses[keyof PostProjectsSensitiveredcapByProjectIdCreateResponses];
 
 export type GetAssetsData = {
     body?: never;

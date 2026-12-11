@@ -27,6 +27,20 @@ services:
     volumes:
       - ./s3/entrypoint.sh:/entrypoint.sh:ro
 
+  fake-redcap:
+    # In-memory fake of the REDCap API (internal/testutils/fakeredcap).
+    # Switch failure modes with e.g. `FAKE_REDCAP_MODE=timeout docker compose up -d fake-redcap`
+    image: golang:1.27.4-alpine
+    working_dir: /repo
+    command: go run ./deploy/dev/fake-redcap
+    environment:
+      FAKE_REDCAP_MODE: ${FAKE_REDCAP_MODE:-ok}
+    volumes:
+      - type: bind
+        source: ../..
+        target: /repo
+        read_only: true
+
   oauth2-proxy:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.2
     command: --config /oauth2-proxy.cfg

@@ -24,9 +24,12 @@ func (s *Service) PopulateLifecycleStatuses(studies []types.Study) error {
 		err := s.db.Model(&types.Project{}).
 			Joins("LEFT JOIN project_tres ON project_tres.project_id = projects.id AND project_tres.deleted_at IS NULL").
 			Joins("LEFT JOIN project_dshes ON project_dshes.project_id = projects.id AND project_dshes.deleted_at IS NULL").
+			Joins("LEFT JOIN project_sensitive_redcaps ON project_sensitive_redcaps.project_id = projects.id AND project_sensitive_redcaps.deleted_at IS NULL").
 			Where("projects.study_id IN ?", approvedStudyIds).
-			// DSH projects currently only have an active status
-			Where("(project_tres.status != ? OR project_dshes.status = ?)", types.ProjectTREStatusDeleted, types.ProjectDSHStatusActive).
+			// DSH projects currently only have an active status.
+			// Sensitive REDCap projects have no deleted status (they are soft deleted), so any one counts
+			Where("(project_tres.status != ? OR project_dshes.status = ? OR project_sensitive_redcaps.id IS NOT NULL)",
+				types.ProjectTREStatusDeleted, types.ProjectDSHStatusActive).
 			Distinct().
 			Pluck("projects.study_id", &studyIdsWithActiveProjects).Error
 		if err != nil {
