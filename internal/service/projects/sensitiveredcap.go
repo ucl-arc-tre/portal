@@ -46,7 +46,7 @@ func (s *Service) ProjectsSensitiveRedcapByIds(projectIds ...uuid.UUID) ([]types
 	return projects, types.NewErrFromGorm(err, "failed to retrieve REDCap tier 3 projects")
 }
 
-func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveREDCapRequest) error {
+func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.UUID, data openapi.ProjectSensitiveRedcapRequest) error {
 	if !validation.SensitiveRedcapProjectNamePattern.MatchString(data.Name) {
 		return types.NewErrClientInvalidObject("Project name must be 4-14 characters long and contain only lowercase letters and numbers")
 	}
@@ -111,7 +111,7 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
 }
 
-func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uuid.UUID, data openapi.ProjectSensitiveREDCapUpdate) error {
+func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uuid.UUID, data openapi.ProjectSensitiveRedcapUpdate) error {
 	environment, err := s.environments.SensitiveRedcap()
 	if err != nil {
 		return err

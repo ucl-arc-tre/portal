@@ -520,7 +520,7 @@ func (e ContractBaseStatus) Valid() bool {
 const (
 	ARCTrustedResearchEnvironment EnvironmentName = "ARC Trusted Research Environment"
 	DataSafeHaven                 EnvironmentName = "Data Safe Haven"
-	SensitiveREDCap               EnvironmentName = "Sensitive REDCap"
+	SensitiveRedcap               EnvironmentName = "Sensitive REDCap"
 )
 
 // Valid indicates whether the value is a known member of the EnvironmentName enum.
@@ -530,7 +530,7 @@ func (e EnvironmentName) Valid() bool {
 		return true
 	case DataSafeHaven:
 		return true
-	case SensitiveREDCap:
+	case SensitiveRedcap:
 		return true
 	default:
 		return false
@@ -1383,8 +1383,8 @@ type ProjectDSHRole string
 // ProjectDSHStatus defines model for ProjectDSHStatus.
 type ProjectDSHStatus string
 
-// ProjectSensitiveREDCap defines model for ProjectSensitiveREDCap.
-type ProjectSensitiveREDCap struct {
+// ProjectSensitiveRedcap defines model for ProjectSensitiveRedcap.
+type ProjectSensitiveRedcap struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1414,8 +1414,8 @@ type ProjectSensitiveREDCap struct {
 	StudyTitle      string                       `json:"study_title"`
 }
 
-// ProjectSensitiveREDCapBase Base REDCap (Tier 3) project properties
-type ProjectSensitiveREDCapBase struct {
+// ProjectSensitiveRedcapBase Base REDCap (Tier 3) project properties
+type ProjectSensitiveRedcapBase struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1429,8 +1429,8 @@ type ProjectSensitiveREDCapBase struct {
 	ProjectTreIds []string `json:"project_tre_ids"`
 }
 
-// ProjectSensitiveREDCapRequest Request payload for creating a new REDCap (Tier 3) project
-type ProjectSensitiveREDCapRequest struct {
+// ProjectSensitiveRedcapRequest Request payload for creating a new REDCap (Tier 3) project
+type ProjectSensitiveRedcapRequest struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1450,11 +1450,11 @@ type ProjectSensitiveREDCapRequest struct {
 	StudyId string `json:"study_id"`
 }
 
-// ProjectSensitiveREDCapUpdate Base REDCap (Tier 3) project properties
-type ProjectSensitiveREDCapUpdate = ProjectSensitiveREDCapBase
-
 // ProjectSensitiveRedcapStatus defines model for ProjectSensitiveRedcapStatus.
 type ProjectSensitiveRedcapStatus string
+
+// ProjectSensitiveRedcapUpdate Base REDCap (Tier 3) project properties
+type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase
 
 // ProjectTRE A TRE project with base project details and environment-specific data
 type ProjectTRE struct {
@@ -2127,10 +2127,10 @@ type PostProfileAgreementsJSONRequestBody = AgreementConfirmation
 type PostProfileTrainingJSONRequestBody = ProfileTrainingUpdate
 
 // PostProjectsSensitiveredcapJSONRequestBody defines body for PostProjectsSensitiveredcap for application/json ContentType.
-type PostProjectsSensitiveredcapJSONRequestBody = ProjectSensitiveREDCapRequest
+type PostProjectsSensitiveredcapJSONRequestBody = ProjectSensitiveRedcapRequest
 
 // PutProjectsSensitiveredcapProjectIdJSONRequestBody defines body for PutProjectsSensitiveredcapProjectId for application/json ContentType.
-type PutProjectsSensitiveredcapProjectIdJSONRequestBody = ProjectSensitiveREDCapUpdate
+type PutProjectsSensitiveredcapProjectIdJSONRequestBody = ProjectSensitiveRedcapUpdate
 
 // PostProjectsTreJSONRequestBody defines body for PostProjectsTre for application/json ContentType.
 type PostProjectsTreJSONRequestBody = ProjectTRERequest

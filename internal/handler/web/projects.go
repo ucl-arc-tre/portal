@@ -398,7 +398,7 @@ func (h *Handler) GetProjectsSensitiveredcap(ctx *gin.Context) {
 		setError(ctx, err, "Failed to get projects")
 		return
 	}
-	response := []openapi.ProjectSensitiveREDCap{}
+	response := []openapi.ProjectSensitiveRedcap{}
 	for _, project := range projects {
 		response = append(response, h.sensitiveRedcapToOpenApi(project))
 	}
@@ -406,7 +406,7 @@ func (h *Handler) GetProjectsSensitiveredcap(ctx *gin.Context) {
 }
 
 func (h *Handler) PostProjectsSensitiveredcap(ctx *gin.Context) {
-	data := openapi.ProjectSensitiveREDCapRequest{}
+	data := openapi.ProjectSensitiveRedcapRequest{}
 	if err := bindJSONOrSetError(ctx, &data); err != nil {
 		return
 	}
@@ -440,7 +440,7 @@ func (h *Handler) GetProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 }
 
 func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectId openapi.ProjectIdParam) {
-	data := openapi.ProjectSensitiveREDCapUpdate{}
+	data := openapi.ProjectSensitiveRedcapUpdate{}
 	if err := bindJSONOrSetError(ctx, &data); err != nil {
 		return
 	}
@@ -463,7 +463,7 @@ func (h *Handler) PostProjectsSensitiveredcapProjectIdCreate(ctx *gin.Context, p
 	ctx.JSON(http.StatusOK, h.sensitiveRedcapToOpenApi(*project))
 }
 
-func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveREDCap {
+func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap) openapi.ProjectSensitiveRedcap {
 	assets := []openapi.Asset{}
 	assetIDs := []string{}
 	for _, asset := range project.Project.ProjectAssets {
@@ -477,7 +477,7 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 	for _, linked := range project.ProjectsDSH {
 		dshIDs = append(dshIDs, linked.ProjectID.String())
 	}
-	return openapi.ProjectSensitiveREDCap{
+	return openapi.ProjectSensitiveRedcap{
 		ProjectTreIds:      treIDs,
 		ProjectDshIds:      dshIDs,
 		Id:                 project.ProjectID.String(),

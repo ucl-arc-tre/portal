@@ -679,7 +679,7 @@ export type EnvironmentName = 'ARC Trusted Research Environment' | 'Data Safe Ha
 /**
  * Base REDCap (Tier 3) project properties
  */
-export type ProjectSensitiveRedCapBase = {
+export type ProjectSensitiveRedcapBase = {
     /**
      * Description of the project
      */
@@ -701,7 +701,7 @@ export type ProjectSensitiveRedCapBase = {
 /**
  * Request payload for creating a new REDCap (Tier 3) project
  */
-export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcapRequest = ProjectSensitiveRedcapBase & {
     /**
      * Name of the project
      */
@@ -712,7 +712,7 @@ export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
     study_id: string;
 };
 
-export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcap = ProjectSensitiveRedcapBase & {
     id: string;
     study_id: string;
     study_title: string;
@@ -734,7 +734,7 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     last_creation_failed: boolean;
 };
 
-export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
+export type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase;
 
 /**
  * A project with base details (environment-agnostic)
@@ -2708,13 +2708,13 @@ export type GetProjectsSensitiveredcapErrors = {
 };
 
 export type GetProjectsSensitiveredcapResponses = {
-    200: Array<ProjectSensitiveRedCap>;
+    200: Array<ProjectSensitiveRedcap>;
 };
 
 export type GetProjectsSensitiveredcapResponse = GetProjectsSensitiveredcapResponses[keyof GetProjectsSensitiveredcapResponses];
 
 export type PostProjectsSensitiveredcapData = {
-    body: ProjectSensitiveRedCapRequest;
+    body: ProjectSensitiveRedcapRequest;
     path?: never;
     query?: never;
     url: '/projects/sensitiveredcap';
@@ -2782,13 +2782,13 @@ export type GetProjectsSensitiveredcapByProjectIdErrors = {
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponses = {
-    200: ProjectSensitiveRedCap;
+    200: ProjectSensitiveRedcap;
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponse = GetProjectsSensitiveredcapByProjectIdResponses[keyof GetProjectsSensitiveredcapByProjectIdResponses];
 
 export type PutProjectsSensitiveredcapByProjectIdData = {
-    body: ProjectSensitiveRedCapUpdate;
+    body: ProjectSensitiveRedcapUpdate;
     path: {
         /**
          * Project UUID
@@ -2873,7 +2873,7 @@ export type PostProjectsSensitiveredcapByProjectIdCreateResponses = {
     /**
      * Project created in REDCap
      */
-    200: ProjectSensitiveRedCap;
+    200: ProjectSensitiveRedcap;
 };
 
 export type PostProjectsSensitiveredcapByProjectIdCreateResponse = PostProjectsSensitiveredcapByProjectIdCreateResponses[keyof PostProjectsSensitiveredcapByProjectIdCreateResponses];

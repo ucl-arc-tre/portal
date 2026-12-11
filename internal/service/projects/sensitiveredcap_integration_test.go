@@ -199,7 +199,7 @@ func TestIntegration_UpdateProjectSensitiveRedcap_BlockedWhileCreatingOrFailed(t
 			f := newRedcapFixture(t, status)
 			f.svc.environments = environments.New()
 
-			err := f.svc.UpdateProjectSensitiveRedcap(f.user, f.project.ID, openapi.ProjectSensitiveREDCapUpdate{Description: "new description", AssetIds: []string{}})
+			err := f.svc.UpdateProjectSensitiveRedcap(f.user, f.project.ID, openapi.ProjectSensitiveRedcapUpdate{Description: "new description", AssetIds: []string{}})
 
 			var clientErr *types.ErrClientInvalidObject
 			require.ErrorAs(t, err, &clientErr)

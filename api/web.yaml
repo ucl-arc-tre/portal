@@ -1087,7 +1087,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ProjectSensitiveREDCap"
+                  $ref: "#/components/schemas/ProjectSensitiveRedcap"
         "403":
           description: Forbidden
         "500":
@@ -1101,7 +1101,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectSensitiveREDCapRequest"
+              $ref: "#/components/schemas/ProjectSensitiveRedcapRequest"
       responses:
         "204":
           description: Sensitive REDCap project created successfully
@@ -1128,7 +1128,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProjectSensitiveREDCap"
+                $ref: "#/components/schemas/ProjectSensitiveRedcap"
         "403":
           description: Forbidden
         "404":
@@ -1146,7 +1146,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectSensitiveREDCapUpdate"
+              $ref: "#/components/schemas/ProjectSensitiveRedcapUpdate"
       responses:
         "204":
           description: Project updated successfully
@@ -1179,7 +1179,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProjectSensitiveREDCap"
+                $ref: "#/components/schemas/ProjectSensitiveRedcap"
         "403":
           description: Forbidden
         "404":
@@ -2830,7 +2830,7 @@ components:
         - "Data Safe Haven"
         - "Sensitive REDCap"
 
-    ProjectSensitiveREDCapBase:
+    ProjectSensitiveRedcapBase:
       type: object
       description: Base REDCap (Tier 3) project properties
       required:
@@ -2858,11 +2858,11 @@ components:
           items:
             type: string
 
-    ProjectSensitiveREDCapRequest:
+    ProjectSensitiveRedcapRequest:
       type: object
       description: Request payload for creating a new REDCap (Tier 3) project
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
         - required:
             - name
             - study_id
@@ -2874,10 +2874,10 @@ components:
               type: string
               description: Unique identifier of the study to which the project belongs
 
-    ProjectSensitiveREDCap:
+    ProjectSensitiveRedcap:
       type: object
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
         - required:
             - id
             - study_id
@@ -2915,10 +2915,10 @@ components:
               type: boolean
               description: Whether the last creation in REDCap attempt failed.
 
-    ProjectSensitiveREDCapUpdate:
+    ProjectSensitiveRedcapUpdate:
       type: object
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
 
     Project:
       type: object
