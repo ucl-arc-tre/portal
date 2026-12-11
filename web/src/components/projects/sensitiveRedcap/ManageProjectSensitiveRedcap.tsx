@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { responseIsError } from "@/lib/errorHandler";
+import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/router";
 import {
@@ -11,9 +11,11 @@ import {
   getProjectsDshByProjectId,
   postProjectsSensitiveredcapByProjectIdCreate,
 } from "@/openapi";
+import Title from "@/components/ui/Title";
 import LoginFallback from "@/components/ui/LoginFallback";
 import Loading from "@/components/ui/Loading";
 import Box from "@/components/ui/Box";
+import Error from "@/components/ui/Error";
 import DetailsField from "@/components/ui/DetailsField";
 import TabCollection from "@/components/ui/TabCollection";
 import AssetCard from "@/components/assets/AssetCard";
@@ -83,12 +85,13 @@ function LinkedProjects({
 export default function ManageProjectSensitiveRedcap({ project, fetchData }: Props) {
   const { authInProgress, isAuthed, isProjectOwner } = useAuth();
   const [showEditForm, setShowEditForm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [showCreateConfirm, setShowCreateConfirm] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const canEdit = isProjectOwner(project.id);
   const editingEnabled = project.status === "incomplete" || project.status === "deployed";
   const canCreateInRedcap = canEdit && project.status === "incomplete";
-  const previousAttemptFailed = canCreateInRedcap && project.last_creation_failed
+  const previousAttemptFailed = canCreateInRedcap && project.last_creation_failed;
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
@@ -98,6 +101,9 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
     try {
       const response = await postProjectsSensitiveredcapByProjectIdCreate({ path: { projectId: project.id } });
       if (responseIsError(response)) {
+        const errorMsg = extractErrorMessage(response);
+        setError(`Failed to deploy REDCap project: ${errorMsg}`);
+        return;
       }
     } catch (err) {
       console.error("Failed to deploy project in REDCap:", err);
@@ -110,6 +116,18 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
 
   if (authInProgress) return <Loading />;
   if (!isAuthed) return <LoginFallback />;
+
+  if (error) {
+    return (
+      <div>
+        <Title text="Error" />
+        <Error message={error} />
+        <Button onClick={() => router.push("/projects")} variant="secondary">
+          Back to Projects
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -166,7 +184,8 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
             <Alert type="warning" className={styles.alert}>
               <AlertMessage>
                 <span data-cy="redcap-create-warning">
-                  A previous attempt to deploy this project in REDCap failed. Please review the details below and try again.
+                  A previous attempt to deploy this project in REDCap failed. Please review the details below and try
+                  again.
                 </span>
               </AlertMessage>
             </Alert>
@@ -213,8 +232,8 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
           <div className={styles.dialog}>
             <h2>Create REDCap Project</h2>
             <p>
-              This deploys <strong>{project.name}</strong> in REDCap. The linked TRE Projects and DSH projects within the same Study will be given
-              access to it.
+              This deploys <strong>{project.name}</strong> in REDCap. The linked TRE Projects and DSH projects within
+              the same Study will be given access to it.
             </p>
             <p>This cannot be undone from the Portal.</p>
             <div className={styles.dialogActions}>
