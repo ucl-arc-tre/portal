@@ -5,8 +5,7 @@ import { getAllProjects } from "@/lib/projects";
 import Button from "@/components/ui/Button";
 import Loading from "@/components/ui/Loading";
 import ProjectForm from "./ProjectForm";
-import ProjectCardsList from "./ProjectCardsList";
-import AllProjects from "./AllProjects";
+import ProjectsSearch from "./ProjectsSearch";
 import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
 
 import styles from "./Projects.module.css";
@@ -30,7 +29,7 @@ export default function Projects() {
   const [refreshToken, refreshAllProjects] = useReducer((x) => x + 1, 0);
   const router = useRouter();
 
-  const { userData, isAdmin, isTreOpsStaff, isDshOpsStaff, isIGStaff, isApprovedStaffResearcher, refreshAuth } = useAuth();
+  const { userData, canSeeAllProjects, isApprovedStaffResearcher, refreshAuth } = useAuth();
 
   // Studies the current user owns or is an administrator on, and can create Projects under (not just any study that might be visible to e.g. ops staff)
   const myApprovedStudies = studies?.filter(
@@ -39,7 +38,6 @@ export default function Projects() {
       (study.owner_username === userData?.username ||
         (!!userData && study.additional_study_admin_usernames.includes(userData.username)))
   );
-  const canSeeAllProjects = isTreOpsStaff || isDshOpsStaff || isAdmin || isIGStaff;
   const creationEnabled = process.env.NEXT_PUBLIC_ENABLE_PROJECT_CREATION === "true";
 
   const isFormOpen = router.isReady && router.query.create === "true";
@@ -193,14 +191,14 @@ export default function Projects() {
           handleCancelCreate={handleCancelCreate}
         />
       )}
-      {canSeeAllProjects ? (
-        <AllProjects refreshToken={refreshToken} />
-      ) : !isApprovedStaffResearcher && projects.length === 0 ? (
+      {canSeeAllProjects || projects.length > 0 ? (
+        <ProjectsSearch refreshToken={refreshToken} />
+      ) : !isApprovedStaffResearcher ? (
         <div className={styles["no-projects-message"]}>
           <h2>You haven&apos;t been added to any Projects yet</h2>
           <p>Any Projects you are added to will appear here once they have been created by a member of staff.</p>
         </div>
-      ) : projects.length === 0 ? (
+      ) : (
         <div className={styles["no-projects-message"]}>
           <h2>You haven&apos;t created any Projects yet</h2>
           <ProjectDefinition />
@@ -210,8 +208,6 @@ export default function Projects() {
             </Button>
           )}
         </div>
-      ) : (
-        <ProjectCardsList projects={projects} />
       )}
     </div>
   );
