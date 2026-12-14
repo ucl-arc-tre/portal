@@ -110,7 +110,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       fetchData();
     } catch (err) {
       console.error("Failed to deploy project in REDCap:", err);
-      setError("Failed to deploy project in REDCap. Please try again.")
+      setError("Failed to deploy project in REDCap. Please try again.");
     } finally {
       setIsCreating(false);
       setShowCreateConfirm(false);
