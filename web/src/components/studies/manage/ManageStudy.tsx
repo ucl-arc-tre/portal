@@ -51,7 +51,7 @@ const tellMeMore = (
 export default function ManageStudy({ study, fetchStudy }: ManageStudyProps) {
   const { userData, isIGStaff, isIAO } = useAuth();
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);

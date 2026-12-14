@@ -64,6 +64,15 @@ function getProjectTREDescription(
         case "active":
           return "This project has been approved and deployed.";
       }
+    case "Sensitive REDCap":
+      switch (status) {
+        case "incomplete":
+          return isOpsStaff
+            ? "The project owner has not yet completed the project setup."
+            : "Please complete the required project setup.";
+        case "deployed":
+          return "This project has been deployed.";
+      }
   }
   return "Status information not available.";
 }

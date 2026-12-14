@@ -15,7 +15,7 @@ export default function SummaryStudyPage() {
   const { studyId } = router.query;
   const { authInProgress, isAuthed } = useAuth();
   const [study, setStudy] = useState<Study | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchStudy = useCallback(async (id: string, showLoading: boolean) => {

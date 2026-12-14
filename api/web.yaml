@@ -1177,6 +1177,32 @@ paths:
           schema:
             type: string
         - in: query
+          name: expiry
+          required: false
+          description: Only return assets that have expired or are expiring soon
+          schema:
+            $ref: "#/components/schemas/ExpiryFilter"
+        - in: query
+          name: sort
+          required: false
+          description: Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+          schema:
+            $ref: "#/components/schemas/SortOrder"
+        - in: query
+          name: date_from
+          required: false
+          description: Only return assets created on or after this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          required: false
+          description: Only return assets created on or before this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
           name: limit
           required: false
           description: Maximum number of items to return
@@ -1437,9 +1463,35 @@ paths:
         - in: query
           name: query
           required: false
-          description: Fuzzy contract title to search by
+          description: Fuzzy contract title or third party name to search by
           schema:
             type: string
+        - in: query
+          name: expiry
+          required: false
+          description: Only return contracts that have expired or are expiring soon
+          schema:
+            $ref: "#/components/schemas/ExpiryFilter"
+        - in: query
+          name: sort
+          required: false
+          description: Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+          schema:
+            $ref: "#/components/schemas/SortOrder"
+        - in: query
+          name: date_from
+          required: false
+          description: Only return contracts starting on or after this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          required: false
+          description: Only return contracts starting on or before this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
         - in: query
           name: limit
           required: false
@@ -2522,6 +2574,20 @@ components:
         - Rejected
       description: Current approval status
 
+    ExpiryFilter:
+      type: string
+      enum:
+        - expired
+        - expiring
+      description: Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+
+    SortOrder:
+      type: string
+      enum:
+        - newest
+        - oldest
+      description: Order by created date. newest = most recent first, oldest = earliest first
+
     StudyLifecycleStatus:
       type: string
       enum:
@@ -2549,6 +2615,12 @@ components:
           $ref: "#/components/schemas/StudyApprovalStatus"
         feedback:
           type: string
+
+    ProjectSensitiveRedcapStatus:
+      type: string
+      enum:
+        - incomplete
+        - deployed
 
     ProjectTREStatus:
       type: string
@@ -2730,7 +2802,7 @@ components:
           items:
             $ref: "#/components/schemas/Asset"
         environment_name:
-          type: string
+          $ref: "#/components/schemas/EnvironmentName"
         name:
           type: string
         last_access_review:
@@ -2829,6 +2901,7 @@ components:
             - study_title
             - environment_name
             - name
+            - status
           properties:
             id:
               type: string
@@ -2844,9 +2917,11 @@ components:
               items:
                 $ref: "#/components/schemas/Asset"
             environment_name:
-              type: string
+              $ref: "#/components/schemas/EnvironmentName"
             name:
               type: string
+            status:
+              $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
 
     ProjectSensitiveREDCapUpdate:
       type: object

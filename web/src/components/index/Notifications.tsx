@@ -19,7 +19,7 @@ import router from "next/router";
 export default function Notifications() {
   const { authInProgress, isAuthed, userData, isApprovedResearcher } = useAuth();
   const [notifications, setNotifications] = useState<Notification[] | undefined>(undefined);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const completeProfileNotification = notifications?.find((notification) => notification.kind === "complete-profile");

@@ -291,6 +291,42 @@ describe("Study creation end-to-end", () => {
     cy.contains(deleteContractTitle).should("not.exist");
   });
 
+  it("owner should be able to filter assets by expiry", () => {
+    cy.loginAsStaff();
+    cy.intercept("GET", "/web/api/v0/assets*").as("getAssets");
+
+    cy.visit("/assets");
+    cy.wait("@getAssets");
+
+    // The asset expired on 2022-01-01
+    cy.get('[data-testid="search-filter-expiry"] > button').click();
+    cy.contains("button", "Expired").click();
+    cy.wait("@getAssets").its("request.url").should("include", "expiry=expired");
+    cy.location("search").should("include", "expiry=expired");
+    cy.contains(`${assetTitle} edited`).should("be.visible");
+
+    cy.contains("button", "Expiring within 90 days").click();
+    cy.wait("@getAssets").its("request.url").should("include", "expiry=expiring");
+    cy.contains(`${assetTitle} edited`).should("not.exist");
+  });
+
+  it("owner should be able to search and filter contracts by start date", () => {
+    cy.loginAsStaff();
+    cy.intercept("GET", "/web/api/v0/contracts*").as("getContracts");
+
+    // Search is restored from the URL
+    cy.visit(`/contracts?q=${contractTitle}`);
+    cy.wait("@getContracts").its("request.url").should("include", `query=${contractTitle}`);
+    cy.contains(contractTitle).should("be.visible");
+
+    // The contract started on 2024-01-01, the date range is only applied on Apply
+    cy.get('[data-testid="search-filter-date"] > button').click();
+    cy.get("#search-filter-date-from").type("2025-01-01");
+    cy.contains("button", "Apply").click();
+    cy.wait("@getContracts").its("request.url").should("include", "date_from=2025-01-01");
+    cy.contains(contractTitle).should("not.exist");
+  });
+
   it("ig ops should be able to search for a study", () => {
     cy.loginAsIGOps();
     cy.visit("/studies");
@@ -326,13 +362,14 @@ describe("Study creation end-to-end", () => {
     cy.get('[data-testid="ucl-uikit-search-search-btn"]').click();
     cy.contains(studyTitle).click();
     cy.get('[data-cy="study-approve-button"]').click();
+    cy.contains("Updated successfully").should("be.visible");
   });
 
   it("staff should see an approved study", () => {
     cy.loginAsStaff();
 
     cy.visit("/studies");
-    cy.contains(studyTitle).get('[data-cy="status-badge"]').contains("Approved").should("exist");
+    cy.contains("article", studyTitle).find('[data-cy="status-badge"]').should("contain.text", "Approved");
 
     cy.contains(studyTitle).click();
     cy.contains("Last signed off").should("exist");
@@ -356,6 +393,8 @@ describe("Study creation end-to-end", () => {
     cy.visit("/studies");
     cy.contains(studyTitle).click();
 
+    cy.url().should("include", "/studies/manage");
+    cy.get('[data-cy="study-title"]').should("be.visible").and("contain.text", studyTitle);
     cy.contains("This study has new feedback:").should("not.exist");
     cy.get('[data-cy="view-feedback-history-button"]').click();
     cy.get('[data-cy="study-feedback-history"]').within(() => {

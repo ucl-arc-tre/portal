@@ -412,26 +412,57 @@ func commitTransaction(tx *gorm.DB) error {
 }
 
 func applyContractQueryFilters(db *gorm.DB, query ContractQueryParams) *gorm.DB {
-	if query.FuzzyTitle != nil && *query.FuzzyTitle != "" {
-		db = db.Where("title % ? OR title ILIKE ?", *query.FuzzyTitle, "%"+*query.FuzzyTitle+"%")
+	if query.FuzzyTitleOrThirdParty != nil && *query.FuzzyTitleOrThirdParty != "" {
+		fuzzy := *query.FuzzyTitleOrThirdParty
+		like := "%" + fuzzy + "%"
+		db = db.Where("(title % ? OR title ILIKE ? OR third_party_name % ? OR third_party_name ILIKE ?)", fuzzy, like, fuzzy, like)
+	}
+	if query.Expiry != nil {
+		now := time.Now()
+		db = db.Where("expiry_date IS NOT NULL")
+		switch *query.Expiry {
+		case openapi.Expired:
+			db = db.Where("expiry_date <= ?", now)
+		case openapi.Expiring:
+			db = db.Where("expiry_date > ? AND expiry_date <= ?", now, now.Add(config.ExpiringSoonDuration))
+		}
+	}
+	if query.StartDateFrom != nil {
+		db = db.Where("start_date >= ?", query.StartDateFrom.Time)
+	}
+	if query.StartDateTo != nil {
+		db = db.Where("start_date < ?", query.StartDateTo.Add(config.Day)) // inclusive of the whole day
 	}
 	return db
+}
+
+// An explicit sort orders by created date. Otherwise soonest expiry first when filtering by expiry, then newest first
+func applyContractOrder(db *gorm.DB, query ContractQueryParams) *gorm.DB {
+	if query.Sort != nil && *query.Sort == openapi.Oldest {
+		return db.Order("created_at ASC")
+	}
+	if query.Expiry != nil && query.Sort == nil {
+		db = db.Order("expiry_date ASC")
+	}
+	return db.Order("created_at DESC")
 }
 
 // retrieves all contracts across all studies (for admin/IG-ops-type users) filtered by query
 func (s *Service) AllContracts(query ContractQueryParams) ([]types.Contract, error) {
 	db := applyContractQueryFilters(s.db.Model(&types.Contract{}), query)
+	db = applyContractOrder(db, query)
 	contracts := []types.Contract{}
 	err := db.Preload("Assets").Preload("Objects").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
 	return contracts, types.NewErrFromGorm(err, "failed to get contracts")
 }
 
 // retrieves contracts belonging to a study id (filtered by query)
 func (s *Service) ContractsByStudyIdsFiltered(query ContractQueryParams, studyIDs ...uuid.UUID) ([]types.Contract, error) {
 	db := applyContractQueryFilters(s.db.Model(&types.Contract{}).Where("study_id IN (?)", studyIDs), query)
+	db = applyContractOrder(db, query)
 	contracts := []types.Contract{}
 	err := db.Preload("Assets").Preload("Objects").
-		Order("created_at DESC").Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
+		Limit(query.Limit).Offset(query.Offset).Find(&contracts).Error
 	return contracts, types.NewErrFromGorm(err, "failed to get contracts")
 }

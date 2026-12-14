@@ -33,6 +33,9 @@ const (
 	MaxTokenValidForDays = 365
 	MaxTokenValidity     = MaxTokenValidForDays * Day
 
+	// Matches the frontend "expiring soon" warning (calculateExpiryUrgency)
+	ExpiringSoonDuration = 90 * Day
+
 	ServerShutdownGraceDuration = 10 * time.Second
 
 	StudySignoffValidity = 365 * Day

@@ -529,6 +529,16 @@ export type ContractImport = {
 export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejected';
 
 /**
+ * Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+ */
+export type ExpiryFilter = 'expired' | 'expiring';
+
+/**
+ * Order by created date. newest = most recent first, oldest = earliest first
+ */
+export type SortOrder = 'newest' | 'oldest';
+
+/**
  * Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
  */
 export type StudyLifecycleStatus = 'active' | 'inactive' | 'closed';
@@ -543,6 +553,8 @@ export type StudyFeedbackEntry = {
     status: StudyApprovalStatus;
     feedback?: string;
 };
+
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deployed';
 
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
@@ -646,7 +658,7 @@ export type ProjectDsh = {
      * List of assets associated with this project
      */
     assets?: Array<Asset>;
-    environment_name: string;
+    environment_name: EnvironmentName;
     name: string;
     /**
      * Time in RFC3339 format representing when an IAO/IAA last reviewed people access and role assignments for this project
@@ -714,8 +726,9 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
      * List of assets associated with this project
      */
     assets?: Array<Asset>;
-    environment_name: string;
+    environment_name: EnvironmentName;
     name: string;
+    status: ProjectSensitiveRedcapStatus;
 };
 
 export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
@@ -2826,6 +2839,22 @@ export type GetAssetsData = {
          */
         query?: string;
         /**
+         * Only return assets that have expired or are expiring soon
+         */
+        expiry?: ExpiryFilter;
+        /**
+         * Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+         */
+        sort?: SortOrder;
+        /**
+         * Only return assets created on or after this date (YYYY-MM-DD)
+         */
+        date_from?: string;
+        /**
+         * Only return assets created on or before this date (YYYY-MM-DD)
+         */
+        date_to?: string;
+        /**
          * Maximum number of items to return
          */
         limit?: number;
@@ -3264,9 +3293,25 @@ export type GetContractsData = {
     path?: never;
     query?: {
         /**
-         * Fuzzy contract title to search by
+         * Fuzzy contract title or third party name to search by
          */
         query?: string;
+        /**
+         * Only return contracts that have expired or are expiring soon
+         */
+        expiry?: ExpiryFilter;
+        /**
+         * Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+         */
+        sort?: SortOrder;
+        /**
+         * Only return contracts starting on or after this date (YYYY-MM-DD)
+         */
+        date_from?: string;
+        /**
+         * Only return contracts starting on or before this date (YYYY-MM-DD)
+         */
+        date_to?: string;
         /**
          * Maximum number of items to return
          */

@@ -13,7 +13,7 @@ type StudyAdminsAgreementsProps = {
 
 export default function StudyAdminsAgreements(props: StudyAdminsAgreementsProps) {
   const { studyId, studyAdminUsernames, completed, setCompleted } = props;
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [unagreedUsernames, setUnagreedUsernames] = useState<Array<string>>([]);
 
