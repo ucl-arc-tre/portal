@@ -2,7 +2,7 @@
 FROM golang:1.27.4-alpine AS builder
 
 RUN adduser --uid 1000 --disabled-password user && \
-    apk add -U --no-cache ca-certificates
+  apk add -U --no-cache ca-certificates
 
 WORKDIR /app
 
@@ -27,7 +27,7 @@ CMD ["air", "--build.cmd", "go build -o bin/api cmd/api/main.go", "--build.entry
 
 # -------------------------------------------
 # Whole repo should be mounted in under /repo
-FROM node:22-alpine3.21 AS web-frontend-dev
+FROM node:26-alpine3.24 AS web-frontend-dev
 
 WORKDIR /repo/web
 COPY web/package.json web/package-lock.json web/eslint.config.mjs web/.env.development ./
@@ -36,7 +36,7 @@ RUN npm ci
 CMD ["npm", "run", "dev", "--", "--port", "3000", "--hostname", "0.0.0.0"]
 
 # -------------- RELEASE SECTION ------------------
-FROM node:22-alpine3.20 AS web-frontend-builder
+FROM node:26-alpine3.24 AS web-frontend-builder
 
 WORKDIR /app
 
