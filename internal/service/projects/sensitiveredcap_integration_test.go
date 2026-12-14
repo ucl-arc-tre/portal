@@ -4,9 +4,11 @@ package projects
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -70,6 +72,13 @@ func (f *redcapFixture) reload(t *testing.T) types.ProjectSensitiveRedcap {
 	return row
 }
 
+// endCooldown backdates the last failure so the creation cooldown has elapsed
+func (f *redcapFixture) endCooldown(t *testing.T) {
+	t.Helper()
+	require.NoError(t, f.db.Model(&types.ProjectSensitiveRedcap{}).Where("id = ?", f.row.ID).
+		Update("creation_failed_at", time.Now().Add(-redcapCreationCooldown-time.Second)).Error)
+}
+
 func (f *redcapFixture) expectCreate(pid int, err error) {
 	f.mock.On("CreateProject", mock.Anything, redcap.ProjectSpec{
 		Title:           f.project.Name,
@@ -112,8 +121,10 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
 	assert.Contains(t, row.CreationError, "HTTP 403")
 	assert.Nil(t, row.RedcapProjectID)
+	require.NotNil(t, row.CreationFailedAt)
 
-	// The user can retry, and a successful retry clears the error
+	// The user can retry once the cooldown has passed, and a successful retry clears the error
+	f.endCooldown(t)
 	f.expectCreate(7, nil)
 	project, err := f.create()
 	require.NoError(t, err)
@@ -134,7 +145,26 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t 
 	assert.Contains(t, row.CreationError, "timeout")
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_CooldownAfterFailure(t *testing.T) {
+	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
+	f.mock.On("CreateProject", mock.Anything, mock.Anything).
+		Return(0, fmt.Errorf("%w: HTTP 403: no permission", redcap.ErrNotCreated)).Once()
+
+	_, err := f.create()
+	require.ErrorIs(t, err, types.ErrServerError)
+
+	// An immediate retry is refused without calling REDCap
+	_, err = f.create()
+	clientErr, ok := errors.AsType[*types.ErrClientInvalidObject](err)
+	require.True(t, ok, "expected client error, got %v", err)
+	assert.Contains(t, clientErr.ClientReadableReason, "please wait")
+	row := f.reload(t)
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
+	assert.Contains(t, row.CreationError, "HTTP 403")
+	f.mock.AssertNumberOfCalls(t, "CreateProject", 1)
+}
+
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *testing.T) {
 	for _, status := range []types.ProjectSensitiveRedcapStatus{
 		types.ProjectSensitiveRedcapStatusCreating,
 		types.ProjectSensitiveRedcapStatusDeployed,

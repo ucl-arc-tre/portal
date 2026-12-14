@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
@@ -162,6 +164,9 @@ func sensitiveRedcapIsEditable(status types.ProjectSensitiveRedcapStatus) bool {
 	return status == types.ProjectSensitiveRedcapStatusIncomplete || status == types.ProjectSensitiveRedcapStatusDeployed
 }
 
+// Minimum wait after a failed REDCap creation before another attempt
+const redcapCreationCooldown = 30 * time.Second
+
 // DeployProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
 func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user types.User, projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
 	project, err := s.ProjectSensitiveRedcapById(projectId)
@@ -169,13 +174,23 @@ func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user
 		return nil, err
 	}
 
+	now := time.Now()
+	if project.CreationFailedAt != nil {
+		if wait := redcapCreationCooldown - now.Sub(*project.CreationFailedAt); wait > 0 {
+			return nil, types.NewErrClientInvalidObjectF(
+				"REDCap deployment failed recently, please wait %d seconds before trying again", int(math.Ceil(wait.Seconds())),
+			)
+		}
+	}
+
 	claim := s.db.Model(&types.ProjectSensitiveRedcap{}).
 		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusIncomplete).
+		Where("creation_failed_at IS NULL OR creation_failed_at <= ?", now.Add(-redcapCreationCooldown)).
 		Updates(map[string]any{"status": types.ProjectSensitiveRedcapStatusCreating, "creation_error": ""})
 	if claim.Error != nil {
 		return nil, types.NewErrFromGorm(claim.Error, "failed to claim project for REDCap creation")
 	} else if claim.RowsAffected == 0 {
-		return nil, types.NewErrInvalidObjectF("project must be incomplete to be created in REDCap")
+		return nil, types.NewErrInvalidObjectF("project must be incomplete and not cooling down to be created in REDCap")
 	}
 
 	// Don't let a client disconnect abort an in-flight create, which would make its outcome unknown
@@ -188,7 +203,7 @@ func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user
 	}
 
 	if err := s.recordRedcapCreationSuccess(user, project, redcapProjectID); err != nil {
-		// The project exists in REDCap but could not be recorded: needs manual reconciliation
+		// The project exists in REDCap but could not be recorded
 		return nil, s.recordRedcapCreationFailure(project, fmt.Errorf(
 			"%w: created REDCap project %d but failed to record it: %v", redcap.ErrOutcomeUnknown, redcapProjectID, err,
 		))
@@ -224,7 +239,7 @@ func (s *Service) recordRedcapCreationFailure(project *types.ProjectSensitiveRed
 	status := types.ProjectSensitiveRedcapStatusIncomplete
 	update := s.db.Model(&types.ProjectSensitiveRedcap{}).
 		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusCreating).
-		Updates(map[string]any{"status": status, "creation_error": creationErr.Error()})
+		Updates(map[string]any{"status": status, "creation_error": creationErr.Error(), "creation_failed_at": time.Now()})
 
 	log.Warn().Err(creationErr).
 		Str("projectId", project.ProjectID.String()).
