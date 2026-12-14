@@ -7,7 +7,7 @@ import {
   getProjectsTreByProjectId,
   ProjectDsh,
   ProjectTre,
-  ProjectSensitiveRedCap,
+  ProjectSensitiveRedcap,
   getProjectsSensitiveredcapByProjectId,
 } from "@/openapi";
 import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
@@ -198,7 +198,7 @@ function ManageProjectContent() {
         )}
         {environment == "Sensitive REDCap" && (
           <ManageProjectSensitiveRedcap
-            project={project as ProjectSensitiveRedCap}
+            project={project as ProjectSensitiveRedcap}
             fetchData={() => fetchData(projectId, environment)}
           />
         )}
