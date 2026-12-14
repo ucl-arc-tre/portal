@@ -6,7 +6,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsConfig "github.com/aws/aws-sdk-go-v2/config"
 	awsCredentials "github.com/aws/aws-sdk-go-v2/credentials"
-	awsS3Manager "github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	awsTransferManager "github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
 	awsS3 "github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/rs/zerolog/log"
 
@@ -30,7 +30,7 @@ type ClientInterface interface {
 
 type Controller struct {
 	client   ClientInterface
-	uploader *awsS3Manager.Uploader
+	uploader *awsTransferManager.Client
 }
 
 func New() *Controller {
@@ -59,14 +59,14 @@ func New() *Controller {
 	)
 	controller := Controller{
 		client:   client,
-		uploader: awsS3Manager.NewUploader(client),
+		uploader: awsTransferManager.New(client),
 	}
 	return &controller
 }
 
 func (c *Controller) StoreObject(ctx context.Context, metadata ObjectMetadata, obj types.S3Object) error {
 	log.Debug().Any("metadata", metadata).Msg("Uploading S3 object")
-	_, err := c.uploader.Upload(ctx, &awsS3.PutObjectInput{
+	_, err := c.uploader.UploadObject(ctx, &awsTransferManager.UploadObjectInput{
 		Bucket: aws.String(config.S3ObjectBucketName()),
 		Key:    aws.String(metadata.Key()),
 		Body:   obj.Content,
