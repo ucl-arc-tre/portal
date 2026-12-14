@@ -23,7 +23,7 @@ import (
 )
 
 // SuperToken is the only super API token the fake accepts
-const SuperToken = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+const SuperToken = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF" // pragma: allowlist secret
 
 type Mode string
 

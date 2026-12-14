@@ -105,7 +105,7 @@ func TestInvalidCreateData(t *testing.T) {
 
 func TestInvalidTokens(t *testing.T) {
 	fake, server := NewServer(t)
-	for _, token := range []string{"", "WRONG", "0123456789ABCDEF0123456789ABCDEF"} {
+	for _, token := range []string{"", "WRONG", "0123456789ABCDEF0123456789ABCDEF"} { // pragma: allowlist secret
 		status, body := post(t, context.Background(), server.URL, createForm(token, validData))
 		assert.Equal(t, http.StatusForbidden, status)
 		errorMessage(t, body)
