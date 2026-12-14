@@ -78,10 +78,10 @@ func (f *redcapFixture) expectCreate(pid int, err error) {
 }
 
 func (f *redcapFixture) create() (*types.ProjectSensitiveRedcap, error) {
-	return f.svc.CreateProjectSensitiveRedcapInRedcap(context.Background(), f.user, f.project.ID)
+	return f.svc.DeployProjectSensitiveRedcapInRedcap(context.Background(), f.user, f.project.ID)
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_Success(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_Success(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 	assert.Nil(t, f.reload(t).RedcapProjectID)
 	f.expectCreate(42, nil)
@@ -100,7 +100,7 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_Success(t *testing.T) 
 	assert.Contains(t, event.Body, "REDCap project ID 42")
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 	f.mock.On("CreateProject", mock.Anything, mock.Anything).
 		Return(0, fmt.Errorf("%w: HTTP 403: no permission", redcap.ErrNotCreated)).Once()
@@ -122,7 +122,7 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *
 	f.mock.AssertNumberOfCalls(t, "CreateProject", 2)
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 	f.expectCreate(0, fmt.Errorf("%w: timeout", redcap.ErrOutcomeUnknown))
 
@@ -151,7 +151,7 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *
 	}
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_ConcurrentRequestsCreateOnce(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_ConcurrentRequestsCreateOnce(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 	f.expectCreate(42, nil)
 
@@ -178,10 +178,10 @@ func TestIntegration_CreateProjectSensitiveRedcapInRedcap_ConcurrentRequestsCrea
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, f.reload(t).Status)
 }
 
-func TestIntegration_CreateProjectSensitiveRedcapInRedcap_NotFound(t *testing.T) {
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotFound(t *testing.T) {
 	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
 
-	_, err := f.svc.CreateProjectSensitiveRedcapInRedcap(context.Background(), f.user, uuid.New())
+	_, err := f.svc.DeployProjectSensitiveRedcapInRedcap(context.Background(), f.user, uuid.New())
 	require.ErrorIs(t, err, types.ErrNotFound)
 
 	// A soft-deleted Portal project is not found either

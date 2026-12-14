@@ -455,7 +455,7 @@ func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 
 func (h *Handler) PostProjectsSensitiveredcapProjectIdCreate(ctx *gin.Context, projectId openapi.ProjectIdParam) {
 	user := middleware.GetUser(ctx)
-	project, err := h.projects.CreateProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
+	project, err := h.projects.DeployProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
 	if err != nil {
 		setError(ctx, err, "Failed to create project in REDCap")
 		return

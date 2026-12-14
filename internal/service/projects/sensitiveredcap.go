@@ -162,8 +162,8 @@ func sensitiveRedcapIsEditable(status types.ProjectSensitiveRedcapStatus) bool {
 	return status == types.ProjectSensitiveRedcapStatusIncomplete || status == types.ProjectSensitiveRedcapStatusDeployed
 }
 
-// CreateProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
-func (s *Service) CreateProjectSensitiveRedcapInRedcap(ctx context.Context, user types.User, projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
+// DeployProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
+func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user types.User, projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
 	project, err := s.ProjectSensitiveRedcapById(projectId)
 	if err != nil {
 		return nil, err
