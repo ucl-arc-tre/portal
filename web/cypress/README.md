@@ -83,7 +83,7 @@ These tests simulate the full production build of the application.
 
 Authenticated end-to-end tests require EntraID usernames and passwords to be set in a `cypress.env.json` file. Create it based on [cypress.sample.env.json](./cypress.sample.env.json).
 
-Two sets of credentials will be needed to simulate both an admin user and a user with a base role during tests. To generate these credentials, speak to a senior team member.
+You will need all roles to run the full e2e test suite. To generate these credentials, speak to a senior team member.
 
 ### Test Data
 
