@@ -534,6 +534,11 @@ export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejec
 export type ExpiryFilter = 'expired' | 'expiring';
 
 /**
+ * Order by created date. newest = most recent first, oldest = earliest first
+ */
+export type SortOrder = 'newest' | 'oldest';
+
+/**
  * Derived lifecycle status for a study, intended for display to IG staff only, except closed which is also shown to the study's owner and admins.
  */
 export type StudyLifecycleStatus = 'active' | 'inactive' | 'closed';
@@ -2838,6 +2843,18 @@ export type GetAssetsData = {
          */
         expiry?: ExpiryFilter;
         /**
+         * Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+         */
+        sort?: SortOrder;
+        /**
+         * Only return assets created on or after this date (YYYY-MM-DD)
+         */
+        date_from?: string;
+        /**
+         * Only return assets created on or before this date (YYYY-MM-DD)
+         */
+        date_to?: string;
+        /**
          * Maximum number of items to return
          */
         limit?: number;
@@ -3283,6 +3300,18 @@ export type GetContractsData = {
          * Only return contracts that have expired or are expiring soon
          */
         expiry?: ExpiryFilter;
+        /**
+         * Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+         */
+        sort?: SortOrder;
+        /**
+         * Only return contracts starting on or after this date (YYYY-MM-DD)
+         */
+        date_from?: string;
+        /**
+         * Only return contracts starting on or before this date (YYYY-MM-DD)
+         */
+        date_to?: string;
         /**
          * Maximum number of items to return
          */

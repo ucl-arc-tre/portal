@@ -9,6 +9,6 @@
 
 .status-destroyed,
 .status-closed {
-  background: var(--gray-badge-bg);
-  color: var(--gray-badge-text);
+  background: var(--grey-badge-bg);
+  color: var(--grey-badge-text);
 }

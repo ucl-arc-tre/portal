@@ -8,7 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsConfig "github.com/aws/aws-sdk-go-v2/config"
 	awsCredentials "github.com/aws/aws-sdk-go-v2/credentials"
-	awsS3Manager "github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	awsTransferManager "github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
 	awsS3 "github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
@@ -28,7 +28,7 @@ type ClientInterface interface {
 
 type Controller struct {
 	client   ClientInterface
-	uploader *awsS3Manager.Uploader
+	uploader *awsTransferManager.Client
 }
 
 func New() *Controller {
@@ -57,7 +57,7 @@ func New() *Controller {
 	)
 	controller := Controller{
 		client:   client,
-		uploader: awsS3Manager.NewUploader(client),
+		uploader: awsTransferManager.New(client),
 	}
 	return &controller
 }
@@ -67,7 +67,7 @@ func (c *Controller) Upload(batch AuditBatch) error {
 	key := fmt.Sprintf("audit/%s/%s.jsonl", date, uuid.NewString())
 	log.Debug().Any("key", key).Msg("Uploading S3 audit batch")
 
-	_, err := c.uploader.Upload(context.Background(), &awsS3.PutObjectInput{
+	_, err := c.uploader.UploadObject(context.Background(), &awsTransferManager.UploadObjectInput{
 		Bucket: aws.String(config.S3AuditBucketName()),
 		Key:    aws.String(key),
 		Body:   batch.Body,

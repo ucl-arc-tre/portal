@@ -720,6 +720,24 @@ func (e ProjectTREStatus) Valid() bool {
 	}
 }
 
+// Defines values for SortOrder.
+const (
+	Newest SortOrder = "newest"
+	Oldest SortOrder = "oldest"
+)
+
+// Valid indicates whether the value is a known member of the SortOrder enum.
+func (e SortOrder) Valid() bool {
+	switch e {
+	case Newest:
+		return true
+	case Oldest:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StudyApprovalStatus.
 const (
 	StudyApprovalStatusApproved   StudyApprovalStatus = "Approved"
@@ -1600,6 +1618,9 @@ type ProjectTREUserDesktopConfig struct {
 	RootVolumeGb    *int    `json:"root_volume_gb,omitempty"`
 }
 
+// SortOrder Order by created date. newest = most recent first, oldest = earliest first
+type SortOrder string
+
 // Study A research study
 type Study struct {
 	// AdditionalStudyAdminUsernames List of additional study administrator usernames (empty array if none)
@@ -1994,6 +2015,15 @@ type GetAssetsParams struct {
 	// Expiry Only return assets that have expired or are expiring soon
 	Expiry *ExpiryFilter `form:"expiry,omitempty" json:"expiry,omitempty"`
 
+	// Sort Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+	Sort *SortOrder `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// DateFrom Only return assets created on or after this date (YYYY-MM-DD)
+	DateFrom *openapi_types.Date `form:"date_from,omitempty" json:"date_from,omitempty"`
+
+	// DateTo Only return assets created on or before this date (YYYY-MM-DD)
+	DateTo *openapi_types.Date `form:"date_to,omitempty" json:"date_to,omitempty"`
+
 	// Limit Maximum number of items to return
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -2008,6 +2038,15 @@ type GetContractsParams struct {
 
 	// Expiry Only return contracts that have expired or are expiring soon
 	Expiry *ExpiryFilter `form:"expiry,omitempty" json:"expiry,omitempty"`
+
+	// Sort Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+	Sort *SortOrder `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// DateFrom Only return contracts starting on or after this date (YYYY-MM-DD)
+	DateFrom *openapi_types.Date `form:"date_from,omitempty" json:"date_from,omitempty"`
+
+	// DateTo Only return contracts starting on or before this date (YYYY-MM-DD)
+	DateTo *openapi_types.Date `form:"date_to,omitempty" json:"date_to,omitempty"`
 
 	// Limit Maximum number of items to return
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -2477,6 +2516,30 @@ func (siw *ServerInterfaceWrapper) GetAssets(c *gin.Context) {
 		return
 	}
 
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "sort", c.Request.URL.Query(), &params.Sort, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter sort: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "date_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "date_from", c.Request.URL.Query(), &params.DateFrom, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter date_from: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "date_to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "date_to", c.Request.URL.Query(), &params.DateTo, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter date_to: %w", err), http.StatusBadRequest)
+		return
+	}
+
 	// ------------- Optional query parameter "limit" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", c.Request.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
@@ -2538,6 +2601,30 @@ func (siw *ServerInterfaceWrapper) GetContracts(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "expiry", c.Request.URL.Query(), &params.Expiry, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter expiry: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "sort" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "sort", c.Request.URL.Query(), &params.Sort, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter sort: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "date_from" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "date_from", c.Request.URL.Query(), &params.DateFrom, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter date_from: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "date_to" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "date_to", c.Request.URL.Query(), &params.DateTo, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter date_to: %w", err), http.StatusBadRequest)
 		return
 	}
 

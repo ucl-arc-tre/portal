@@ -1183,6 +1183,26 @@ paths:
           schema:
             $ref: "#/components/schemas/ExpiryFilter"
         - in: query
+          name: sort
+          required: false
+          description: Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+          schema:
+            $ref: "#/components/schemas/SortOrder"
+        - in: query
+          name: date_from
+          required: false
+          description: Only return assets created on or after this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          required: false
+          description: Only return assets created on or before this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
           name: limit
           required: false
           description: Maximum number of items to return
@@ -1452,6 +1472,26 @@ paths:
           description: Only return contracts that have expired or are expiring soon
           schema:
             $ref: "#/components/schemas/ExpiryFilter"
+        - in: query
+          name: sort
+          required: false
+          description: Order by created date. Defaults to soonest expiry first when filtering by expiry, otherwise newest first
+          schema:
+            $ref: "#/components/schemas/SortOrder"
+        - in: query
+          name: date_from
+          required: false
+          description: Only return contracts starting on or after this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: date_to
+          required: false
+          description: Only return contracts starting on or before this date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
         - in: query
           name: limit
           required: false
@@ -2540,6 +2580,13 @@ components:
         - expired
         - expiring
       description: Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+
+    SortOrder:
+      type: string
+      enum:
+        - newest
+        - oldest
+      description: Order by created date. newest = most recent first, oldest = earliest first
 
     StudyLifecycleStatus:
       type: string
