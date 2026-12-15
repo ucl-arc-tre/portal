@@ -140,7 +140,7 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
 
     cy.wait("@createInRedcap");
-    cy.get('[data-cy="redcap-create-error"]').should("be.visible");
+    cy.get('[data-cy="redcap-create-warning"]').should("be.visible");
     cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
     cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
   });
