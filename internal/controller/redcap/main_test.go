@@ -71,7 +71,7 @@ func TestCreateProject_WrongSuperToken(t *testing.T) {
 	_, err := client.CreateProject(context.Background(), newSpec())
 
 	require.ErrorIs(t, err, ErrNotCreated)
-	assert.Contains(t, err.Error(), "403")
+	assert.Contains(t, err.Error(), "HTTP 403:")
 	assert.Empty(t, fake.Projects())
 }
 
