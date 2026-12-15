@@ -129,7 +129,7 @@ describe("Sensitive REDCap project creation end-to-end", () => {
   });
 
   // Stubbed, because the failure modes of the fake REDCap are set per container, not per test.
-  it("failed REDCap creation should show a warning and allow retrying", () => {
+  it("failed REDCap creation should show an error, then a warning and allow retrying", () => {
     cy.loginAsStaff();
 
     cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create", { statusCode: 500 }).as("createInRedcap");
@@ -140,6 +140,19 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
 
     cy.wait("@createInRedcap");
+    cy.contains("Failed to deploy").should("be.visible");
+
+    // The stubbed failure never reaches the backend, so flag the failed attempt on the project as the backend would.
+    cy.intercept("GET", "/web/api/v0/projects/sensitiveredcap/*", (req) => {
+      req.continue((res) => {
+        res.body.last_creation_failed = true;
+      });
+    }).as("getRedcapProject");
+    cy.contains("button", "Back to Projects").click();
+    cy.location("pathname").should("eq", "/projects");
+    cy.contains(projectTitle).should("be.visible").click();
+
+    cy.wait("@getRedcapProject");
     cy.get('[data-cy="redcap-create-warning"]').should("be.visible");
     cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
     cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
