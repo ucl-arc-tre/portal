@@ -11,3 +11,5 @@ config*.yaml
 !config*.sample.yaml
 .structurizr/
 workspace.json
+
+AGENTS.md
