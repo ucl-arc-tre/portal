@@ -344,9 +344,9 @@ func shouldNotifyExpiry(daysUntilExpiry Days) bool {
 const defaultRedcapTimeout = 30 * time.Second
 
 func Redcap() RedcapCredentialBundle {
-	timeout := k.Duration("redcap.timeout")
-	if timeout <= 0 {
-		timeout = defaultRedcapTimeout
+	timeout := defaultRedcapTimeout
+	if k.Exists("redcap.timeout") {
+		timeout = k.MustDuration("redcap.timeout")
 	}
 	return RedcapCredentialBundle{
 		Enabled:    k.Bool("redcap.enabled"),
