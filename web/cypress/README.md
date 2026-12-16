@@ -85,6 +85,21 @@ Authenticated end-to-end tests require EntraID usernames and passwords to be set
 
 You will need all roles to run the full e2e test suite. To generate these credentials, speak to a senior team member.
 
+Make sure your local `deploy/dev/config.yaml` also has the correct roles configured:
+
+```yaml
+admin_usernames: # Global portal admins
+  - portal-admin@example.com
+tre_ops_staff_usernames: # Trusted research environment staff
+  - portal-tre@example.com
+ig_ops_staff_usernames: # Information governance operations staff
+  - portal-ig@example.com
+ig_admin_usernames: # Information governance administrators
+  - portal-ig-admin@example.com
+dsh_ops_staff_usernames: # Data safe haven operations staff
+  - portal-dsh@example.com
+```
+
 ### Test Data
 
 You can test edge cases by adding custom fixture data along with api intercepts. This will allow the tests to run even in the absence of the backend api.
