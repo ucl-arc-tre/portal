@@ -732,7 +732,7 @@ export type ProjectSensitiveRedcap = ProjectSensitiveRedcapBase & {
     /**
      * Project ID created by REDCap. May not exist yet.
      */
-    redcap_project_id: number | null;
+    redcap_project_id?: number;
     /**
      * Whether the last creation in REDCap attempt failed.
      */
@@ -2838,7 +2838,7 @@ export type PutProjectsSensitiveredcapByProjectIdResponses = {
 
 export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
 
-export type PostProjectsSensitiveredcapByProjectIdCreateData = {
+export type PostProjectsSensitiveredcapByProjectIdDeployData = {
     body?: never;
     path: {
         /**
@@ -2847,10 +2847,10 @@ export type PostProjectsSensitiveredcapByProjectIdCreateData = {
         projectId: string;
     };
     query?: never;
-    url: '/projects/sensitiveredcap/{projectId}/create';
+    url: '/projects/sensitiveredcap/{projectId}/deploy';
 };
 
-export type PostProjectsSensitiveredcapByProjectIdCreateErrors = {
+export type PostProjectsSensitiveredcapByProjectIdDeployErrors = {
     /**
      * Forbidden
      */
@@ -2874,14 +2874,14 @@ export type PostProjectsSensitiveredcapByProjectIdCreateErrors = {
     default: unknown;
 };
 
-export type PostProjectsSensitiveredcapByProjectIdCreateResponses = {
+export type PostProjectsSensitiveredcapByProjectIdDeployResponses = {
     /**
      * Project created in REDCap
      */
     200: ProjectSensitiveRedcap;
 };
 
-export type PostProjectsSensitiveredcapByProjectIdCreateResponse = PostProjectsSensitiveredcapByProjectIdCreateResponses[keyof PostProjectsSensitiveredcapByProjectIdCreateResponses];
+export type PostProjectsSensitiveredcapByProjectIdDeployResponse = PostProjectsSensitiveredcapByProjectIdDeployResponses[keyof PostProjectsSensitiveredcapByProjectIdDeployResponses];
 
 export type GetAssetsData = {
     body?: never;

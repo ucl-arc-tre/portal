@@ -1165,7 +1165,7 @@ paths:
         default:
           description: Unexpected error
 
-  /projects/sensitiveredcap/{projectId}/create:
+  /projects/sensitiveredcap/{projectId}/deploy:
     post:
       description: >
         Deploy the project in REDCap through the REDCap API. Only allowed while the
@@ -2932,7 +2932,6 @@ components:
             - environment_name
             - name
             - status
-            - redcap_project_id
             - last_creation_failed
           properties:
             id:
@@ -2957,7 +2956,6 @@ components:
             redcap_project_id:
               type: integer
               description: Project ID created by REDCap. May not exist yet.
-              nullable: true
             last_creation_failed:
               type: boolean
               description: Whether the last creation in REDCap attempt failed.

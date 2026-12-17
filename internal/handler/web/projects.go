@@ -453,7 +453,7 @@ func (h *Handler) PutProjectsSensitiveredcapProjectId(ctx *gin.Context, projectI
 	ctx.Status(http.StatusNoContent)
 }
 
-func (h *Handler) PostProjectsSensitiveredcapProjectIdCreate(ctx *gin.Context, projectId openapi.ProjectIdParam) {
+func (h *Handler) PostProjectsSensitiveredcapProjectIdDeploy(ctx *gin.Context, projectId openapi.ProjectIdParam) {
 	user := middleware.GetUser(ctx)
 	project, err := h.projects.DeployProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
 	if err != nil {

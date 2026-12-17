@@ -1425,7 +1425,7 @@ type ProjectSensitiveRedcap struct {
 	ProjectTreIds []string `json:"project_tre_ids"`
 
 	// RedcapProjectId Project ID created by REDCap. May not exist yet.
-	RedcapProjectId *int                         `json:"redcap_project_id"`
+	RedcapProjectId *int                         `json:"redcap_project_id,omitempty"`
 	Status          ProjectSensitiveRedcapStatus `json:"status"`
 	StudyId         string                       `json:"study_id"`
 	StudyOwner      *UserDataSummary             `json:"study_owner,omitempty"`
@@ -2315,8 +2315,8 @@ type ServerInterface interface {
 	// (PUT /projects/sensitiveredcap/{projectId})
 	PutProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
 
-	// (POST /projects/sensitiveredcap/{projectId}/create)
-	PostProjectsSensitiveredcapProjectIdCreate(c *gin.Context, projectId ProjectIdParam)
+	// (POST /projects/sensitiveredcap/{projectId}/deploy)
+	PostProjectsSensitiveredcapProjectIdDeploy(c *gin.Context, projectId ProjectIdParam)
 
 	// (GET /projects/tre)
 	GetProjectsTre(c *gin.Context)
@@ -3061,8 +3061,8 @@ func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Co
 	siw.Handler.PutProjectsSensitiveredcapProjectId(c, projectId)
 }
 
-// PostProjectsSensitiveredcapProjectIdCreate operation middleware
-func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdCreate(c *gin.Context) {
+// PostProjectsSensitiveredcapProjectIdDeploy operation middleware
+func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdDeploy(c *gin.Context) {
 
 	var err error
 	_ = err
@@ -3083,7 +3083,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdCreate(c 
 		}
 	}
 
-	siw.Handler.PostProjectsSensitiveredcapProjectIdCreate(c, projectId)
+	siw.Handler.PostProjectsSensitiveredcapProjectIdDeploy(c, projectId)
 }
 
 // GetProjectsTre operation middleware
@@ -4510,7 +4510,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/projects/sensitiveredcap", wrapper.PostProjectsSensitiveredcap)
 	router.GET(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.GetProjectsSensitiveredcapProjectId)
 	router.PUT(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.PutProjectsSensitiveredcapProjectId)
-	router.POST(options.BaseURL+"/projects/sensitiveredcap/:projectId/create", wrapper.PostProjectsSensitiveredcapProjectIdCreate)
+	router.POST(options.BaseURL+"/projects/sensitiveredcap/:projectId/deploy", wrapper.PostProjectsSensitiveredcapProjectIdDeploy)
 	router.GET(options.BaseURL+"/assets", wrapper.GetAssets)
 	router.GET(options.BaseURL+"/studies/:studyId/assets", wrapper.GetStudiesStudyIdAssets)
 	router.POST(options.BaseURL+"/studies/:studyId/assets", wrapper.PostStudiesStudyIdAssets)
