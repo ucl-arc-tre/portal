@@ -421,9 +421,9 @@ func applyContractQueryFilters(db *gorm.DB, query ContractQueryParams) *gorm.DB 
 		now := time.Now()
 		db = db.Where("expiry_date IS NOT NULL")
 		switch *query.Expiry {
-		case openapi.Expired:
+		case openapi.ExpiryFilterExpired:
 			db = db.Where("expiry_date <= ?", now)
-		case openapi.Expiring:
+		case openapi.ExpiryFilterExpiring:
 			db = db.Where("expiry_date > ? AND expiry_date <= ?", now, now.Add(config.ExpiringSoonDuration))
 		}
 	}

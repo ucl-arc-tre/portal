@@ -17,12 +17,46 @@ import (
 )
 
 func (h *Handler) GetUsers(ctx *gin.Context, params openapi.GetUsersParams) {
-	users, err := h.users.Find(ctx, params.Find)
+	queryParams, err := userQueryParams(params)
 	if err != nil {
 		setError(ctx, err, "Failed to find users")
 		return
 	}
-	ctx.JSON(http.StatusOK, users)
+	usersData, err := h.users.AllUsers(ctx, queryParams)
+	if err != nil {
+		setError(ctx, err, "Failed to find users")
+		return
+	}
+	ctx.JSON(http.StatusOK, usersData)
+}
+
+func userQueryParams(params openapi.GetUsersParams) (users.UserQueryParams, error) {
+	if !params.Valid() {
+		return users.UserQueryParams{}, types.NewErrClientInvalidObject("invalid query param")
+	}
+	if params.Limit != nil && *params.Limit > config.MaxPageSize {
+		return users.UserQueryParams{}, types.NewErrClientInvalidObjectF("maxItems cannot be greater than %d", config.MaxPageSize)
+	}
+	if params.Limit != nil && *params.Limit <= 0 {
+		return users.UserQueryParams{}, types.NewErrClientInvalidObject("maxItems must be greater than 0")
+	}
+	if params.Offset != nil && *params.Offset < 0 {
+		return users.UserQueryParams{}, types.NewErrClientInvalidObject("startIndex cannot be negative")
+	}
+	queryParams := users.UserQueryParams{
+		FuzzyUsernameEmailOrName: params.Find,
+		Training:                 params.Training,
+		Staff:                    params.Staff,
+		Limit:                    config.DefaultPageSize,
+		Offset:                   0,
+	}
+	if params.Limit != nil {
+		queryParams.Limit = *params.Limit
+	}
+	if params.Offset != nil {
+		queryParams.Offset = *params.Offset
+	}
+	return queryParams, nil
 }
 
 func (h *Handler) GetUsersUserId(ctx *gin.Context, userId uuid.UUID) {

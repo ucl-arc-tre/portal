@@ -146,9 +146,9 @@ export const deleteTokensByEnvironmentByTokenId = <ThrowOnError extends boolean 
 export const getAgreementsByAgreementType = <ThrowOnError extends boolean = false>(options: Options<GetAgreementsByAgreementTypeData, ThrowOnError>): RequestResult<GetAgreementsByAgreementTypeResponses, GetAgreementsByAgreementTypeErrors, ThrowOnError> => (options.client ?? client).get<GetAgreementsByAgreementTypeResponses, GetAgreementsByAgreementTypeErrors, ThrowOnError>({ url: '/agreements/{agreementType}', ...options });
 
 /**
- * Get all the users a user has access to view
+ * Get all the users a user has access to view, optionally filtered by the query params below
  */
-export const getUsers = <ThrowOnError extends boolean = false>(options: Options<GetUsersData, ThrowOnError>): RequestResult<GetUsersResponses, GetUsersErrors, ThrowOnError> => (options.client ?? client).get<GetUsersResponses, GetUsersErrors, ThrowOnError>({ url: '/users', ...options });
+export const getUsers = <ThrowOnError extends boolean = false>(options?: Options<GetUsersData, ThrowOnError>): RequestResult<GetUsersResponses, GetUsersErrors, ThrowOnError> => (options?.client ?? client).get<GetUsersResponses, GetUsersErrors, ThrowOnError>({ url: '/users', ...options });
 
 /**
  * Lookup users a user has access to view

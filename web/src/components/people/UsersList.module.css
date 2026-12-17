@@ -5,6 +5,37 @@
   padding-top: 0.2rem;
 }
 
+.badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.staff-badge {
+  background-color: var(--grey-badge-bg);
+  color: var(--grey-badge-text);
+}
+
+.training {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}
+
+.training-valid {
+  color: var(--green-100);
+}
+
+.training-invalid {
+  color: var(--red-100);
+}
+
 .approved-researcher-badge {
   background-color: #d1fae5;
   color: #047857;

@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import type { ParsedUrlQuery } from "querystring";
-import { ExpiryFilter, SortOrder } from "@/openapi";
+import { ExpiryFilter, SortOrder, TrainingStatusFilter } from "@/openapi";
 import { usePagination } from "./usePagination";
 
 export type SearchState = {
@@ -10,14 +10,17 @@ export type SearchState = {
   sort?: SortOrder;
   dateFrom?: string; // YYYY-MM-DD
   dateTo?: string; // YYYY-MM-DD
+  training?: TrainingStatusFilter;
+  staff?: boolean;
 };
 
 // Thrown by a page's fetcher to show a specific error message
 export class SearchError extends Error {}
 
-const URL_KEYS = ["q", "expiry", "sort", "from", "to"];
+const URL_KEYS = ["q", "expiry", "sort", "from", "to", "training", "staff"];
 const EXPIRY_VALUES: ExpiryFilter[] = ["expired", "expiring"];
 const SORT_VALUES: SortOrder[] = ["newest", "oldest"];
+const TRAINING_VALUES: TrainingStatusFilter[] = ["valid", "expiring", "expired", "none"];
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function firstValue(value: string | string[] | undefined): string | undefined {
@@ -33,6 +36,12 @@ function dateValue(value: string | undefined): string | undefined {
   return value && DATE_PATTERN.test(value) ? value : undefined;
 }
 
+function booleanValue(value: string | undefined): boolean | undefined {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
+}
+
 function parseSearchState(urlQuery: ParsedUrlQuery): SearchState {
   return {
     query: firstValue(urlQuery.q) ?? "",
@@ -40,6 +49,8 @@ function parseSearchState(urlQuery: ParsedUrlQuery): SearchState {
     sort: oneOf(firstValue(urlQuery.sort), SORT_VALUES),
     dateFrom: dateValue(firstValue(urlQuery.from)),
     dateTo: dateValue(firstValue(urlQuery.to)),
+    training: oneOf(firstValue(urlQuery.training), TRAINING_VALUES),
+    staff: booleanValue(firstValue(urlQuery.staff)),
   };
 }
 
@@ -50,6 +61,8 @@ function toUrlQuery(state: SearchState): Record<string, string> {
   if (state.sort) urlQuery.sort = state.sort;
   if (state.dateFrom) urlQuery.from = state.dateFrom;
   if (state.dateTo) urlQuery.to = state.dateTo;
+  if (state.training) urlQuery.training = state.training;
+  if (state.staff !== undefined) urlQuery.staff = String(state.staff);
   return urlQuery;
 }
 

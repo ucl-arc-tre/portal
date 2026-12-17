@@ -9,6 +9,8 @@ export type SearchFiltersProps = {
   expiryFilter?: boolean;
   sort?: boolean;
   dateRange?: { label: string }; // e.g. "Created", "Start date"
+  trainingFilter?: boolean;
+  staffFilter?: boolean;
 };
 
 type SearchToolbarProps = SearchFiltersProps & {
@@ -22,8 +24,9 @@ const SearchFiltersClient = dynamic(() => import("./SearchFiltersClient"), {
 
 // Search box with optional filters. Each filter is opted into with its prop
 export default function SearchToolbar(props: SearchToolbarProps) {
-  const { id, placeholder, state, onChange, expiryFilter, sort, dateRange } = props;
-  const hasFilters = !!(expiryFilter || sort || dateRange);
+  const { id, placeholder, ...filterProps } = props;
+  const { state, onChange, expiryFilter, sort, dateRange, trainingFilter, staffFilter } = filterProps;
+  const hasFilters = !!(expiryFilter || sort || dateRange || trainingFilter || staffFilter);
 
   return (
     <div className={styles.toolbar}>
@@ -34,15 +37,7 @@ export default function SearchToolbar(props: SearchToolbarProps) {
         onSearch={(query) => onChange({ query })}
         onClear={() => onChange({ query: "" })}
       />
-      {hasFilters && (
-        <SearchFiltersClient
-          state={state}
-          onChange={onChange}
-          expiryFilter={expiryFilter}
-          sort={sort}
-          dateRange={dateRange}
-        />
-      )}
+      {hasFilters && <SearchFiltersClient {...filterProps} />}
     </div>
   );
 }
