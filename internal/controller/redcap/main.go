@@ -179,7 +179,12 @@ func (c *Controller) post(ctx context.Context, form url.Values) (int, []byte, er
 	if err != nil {
 		return 0, nil, err
 	}
-	defer resp.Body.Close() //nolint:errcheck
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			log.Err(err).Msg("Failed to close response body")
+		}
+	}()
+
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBody))
 	if err != nil {
 		return 0, nil, err
