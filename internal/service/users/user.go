@@ -36,6 +36,7 @@ func (s *Service) userData(user types.User) (*openapi.UserData, error) {
 	if attributes.RequestedChosenName != nil {
 		userData.RequestedChosenName = new(string(*attributes.RequestedChosenName))
 	}
+	userData.IsStaff = attributes.IsStaff
 
 	agreements, err := s.ConfirmedAgreements(user)
 	if err != nil {
@@ -322,32 +323,12 @@ func (s *Service) applyUserQueryFilters(ctx context.Context, db *gorm.DB, query 
 		}
 	}
 
-	var err error
-	if query.ApprovedResearcher != nil {
-		if db, err = whereHasRole(db, rbac.ApprovedResearcher, *query.ApprovedResearcher); err != nil {
-			return nil, err
-		}
-	}
 	if query.Staff != nil {
-		if db, err = whereHasRole(db, rbac.Staff, *query.Staff); err != nil {
-			return nil, err
-		}
+		// Users whose staff status hasn't been checked yet (is_staff is null) are excluded either way
+		staffMatches := s.db.Model(&types.UserAttributes{}).Select("user_id").Where("is_staff = ?", *query.Staff)
+		db = db.Where("id IN (?)", staffMatches)
 	}
 	return db, nil
-}
-
-// Filter users by whether they have (or don't have) an RBAC role
-func whereHasRole(db *gorm.DB, role rbac.RoleName, hasRole bool) (*gorm.DB, error) {
-	userIds, err := rbac.UserIdsWithRole(role)
-	if err != nil {
-		return nil, err
-	}
-	if hasRole {
-		return db.Where("id IN ?", userIds), nil
-	} else if len(userIds) == 0 {
-		return db, nil
-	}
-	return db.Where("id NOT IN ?", userIds), nil
 }
 
 func (s *Service) UserDataById(userId uuid.UUID) (*openapi.UserData, error) {

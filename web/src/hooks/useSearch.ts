@@ -11,14 +11,13 @@ export type SearchState = {
   dateFrom?: string; // YYYY-MM-DD
   dateTo?: string; // YYYY-MM-DD
   training?: TrainingStatusFilter;
-  approvedResearcher?: boolean;
   staff?: boolean;
 };
 
 // Thrown by a page's fetcher to show a specific error message
 export class SearchError extends Error {}
 
-const URL_KEYS = ["q", "expiry", "sort", "from", "to", "training", "approved_researcher", "staff"];
+const URL_KEYS = ["q", "expiry", "sort", "from", "to", "training", "staff"];
 const EXPIRY_VALUES: ExpiryFilter[] = ["expired", "expiring"];
 const SORT_VALUES: SortOrder[] = ["newest", "oldest"];
 const TRAINING_VALUES: TrainingStatusFilter[] = ["valid", "expiring", "expired", "none"];
@@ -51,7 +50,6 @@ function parseSearchState(urlQuery: ParsedUrlQuery): SearchState {
     dateFrom: dateValue(firstValue(urlQuery.from)),
     dateTo: dateValue(firstValue(urlQuery.to)),
     training: oneOf(firstValue(urlQuery.training), TRAINING_VALUES),
-    approvedResearcher: booleanValue(firstValue(urlQuery.approved_researcher)),
     staff: booleanValue(firstValue(urlQuery.staff)),
   };
 }
@@ -64,7 +62,6 @@ function toUrlQuery(state: SearchState): Record<string, string> {
   if (state.dateFrom) urlQuery.from = state.dateFrom;
   if (state.dateTo) urlQuery.to = state.dateTo;
   if (state.training) urlQuery.training = state.training;
-  if (state.approvedResearcher !== undefined) urlQuery.approved_researcher = String(state.approvedResearcher);
   if (state.staff !== undefined) urlQuery.staff = String(state.staff);
   return urlQuery;
 }

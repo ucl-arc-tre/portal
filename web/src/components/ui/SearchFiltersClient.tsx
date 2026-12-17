@@ -23,11 +23,6 @@ const TRAINING_LABELS: Record<TrainingStatusFilter, string> = {
 
 const BOOLEAN_VALUES = [true, false];
 
-const APPROVED_RESEARCHER_LABELS = {
-  true: "Approved researcher",
-  false: "Not approved researcher",
-};
-
 const STAFF_LABELS = {
   true: "Staff",
   false: "Not staff",
@@ -55,18 +50,12 @@ export default function SearchFiltersClient({
   sort,
   dateRange,
   trainingFilter,
-  approvedResearcherFilter,
   staffFilter,
 }: SearchFiltersProps) {
   const dateApplied = !!(state.dateFrom || state.dateTo);
-  const appliedCount = [
-    state.expiry,
-    state.sort,
-    dateApplied,
-    state.training,
-    state.approvedResearcher !== undefined,
-    state.staff !== undefined,
-  ].filter(Boolean).length;
+  const appliedCount = [state.expiry, state.sort, dateApplied, state.training, state.staff !== undefined].filter(
+    Boolean
+  ).length;
 
   const [draftFrom, setDraftFrom] = useState(state.dateFrom);
   const [draftTo, setDraftTo] = useState(state.dateTo);
@@ -98,7 +87,6 @@ export default function SearchFiltersClient({
       dateFrom: undefined,
       dateTo: undefined,
       training: undefined,
-      approvedResearcher: undefined,
       staff: undefined,
     });
   };
@@ -145,29 +133,6 @@ export default function SearchFiltersClient({
         >
           <Field.HelperText>Based on the most recently completed training</Field.HelperText>
         </Filters.Filter>
-      )}
-
-      {approvedResearcherFilter && (
-        <Filters.Filter
-          label={
-            state.approvedResearcher !== undefined
-              ? APPROVED_RESEARCHER_LABELS[`${state.approvedResearcher}`]
-              : "Approved researcher"
-          }
-          onClear={
-            state.approvedResearcher !== undefined ? () => onChange({ approvedResearcher: undefined }) : undefined
-          }
-          testId="search-filter-approved-researcher"
-          quickFilters={BOOLEAN_VALUES.map((value) => (
-            <Filters.QuickFilter
-              key={`${value}`}
-              selected={state.approvedResearcher === value}
-              onClick={() => onChange({ approvedResearcher: state.approvedResearcher === value ? undefined : value })}
-            >
-              {APPROVED_RESEARCHER_LABELS[`${value}`]}
-            </Filters.QuickFilter>
-          ))}
-        />
       )}
 
       {staffFilter && (

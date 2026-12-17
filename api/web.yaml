@@ -313,15 +313,9 @@ paths:
           schema:
             $ref: "#/components/schemas/TrainingStatusFilter"
         - in: query
-          name: approved_researcher
-          required: false
-          description: Only return users who are (true) or are not (false) approved researchers
-          schema:
-            type: boolean
-        - in: query
           name: staff
           required: false
-          description: Only return users who are (true) or are not (false) staff
+          description: Only return users who are (true) or are not (false) staff. Users whose staff status has not yet been checked are excluded
           schema:
             type: boolean
         - in: query
@@ -2070,6 +2064,9 @@ components:
           type: string
         is_valid_approved_researcher:
           type: boolean
+        is_staff:
+          type: boolean
+          description: Whether the user is a staff member
 
     UserDataLookup:
       type: object

@@ -51,7 +51,7 @@ export default function PeoplePage() {
       <HelperText>
         {isAdmin
           ? "View and manage portal users, including adding via invitation or upload"
-          : canSearch && "Search and filter portal users by training, approved researcher and staff status"}
+          : canSearch && "Search and filter portal users by training and staff status"}
       </HelperText>
 
       {!canSearch && (

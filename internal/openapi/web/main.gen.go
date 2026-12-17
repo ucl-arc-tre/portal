@@ -1964,8 +1964,11 @@ type UserAgreements struct {
 
 // UserData defines model for UserData.
 type UserData struct {
-	Agreements                UserAgreements  `json:"agreements"`
-	ChosenName                *string         `json:"chosen_name,omitempty"`
+	Agreements UserAgreements `json:"agreements"`
+	ChosenName *string        `json:"chosen_name,omitempty"`
+
+	// IsStaff Whether the user is a staff member
+	IsStaff                   *bool           `json:"is_staff,omitempty"`
 	IsValidApprovedResearcher bool            `json:"is_valid_approved_researcher"`
 	RequestedChosenName       *string         `json:"requested_chosen_name,omitempty"`
 	Roles                     []string        `json:"roles"`
@@ -2147,10 +2150,7 @@ type GetUsersParams struct {
 	// Training Only return users with this training status, based on their most recently completed training
 	Training *TrainingStatusFilter `form:"training,omitempty" json:"training,omitempty"`
 
-	// ApprovedResearcher Only return users who are (true) or are not (false) approved researchers
-	ApprovedResearcher *bool `form:"approved_researcher,omitempty" json:"approved_researcher,omitempty"`
-
-	// Staff Only return users who are (true) or are not (false) staff
+	// Staff Only return users who are (true) or are not (false) staff. Users whose staff status has not yet been checked are excluded
 	Staff *bool `form:"staff,omitempty" json:"staff,omitempty"`
 
 	// Limit Maximum number of items to return
@@ -4287,14 +4287,6 @@ func (siw *ServerInterfaceWrapper) GetUsers(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "training", c.Request.URL.Query(), &params.Training, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter training: %w", err), http.StatusBadRequest)
-		return
-	}
-
-	// ------------- Optional query parameter "approved_researcher" -------------
-
-	err = runtime.BindQueryParameterWithOptions("form", true, false, "approved_researcher", c.Request.URL.Query(), &params.ApprovedResearcher, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
-	if err != nil {
-		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter approved_researcher: %w", err), http.StatusBadRequest)
 		return
 	}
 

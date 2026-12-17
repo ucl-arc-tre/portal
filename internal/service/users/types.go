@@ -12,7 +12,6 @@ type Email = string
 type UserQueryParams struct {
 	FuzzyUsernameEmailOrName *string
 	Training                 *openapi.TrainingStatusFilter
-	ApprovedResearcher       *bool
 	Staff                    *bool
 	Limit                    int
 	Offset                   int

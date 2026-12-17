@@ -46,7 +46,6 @@ func userQueryParams(params openapi.GetUsersParams) (users.UserQueryParams, erro
 	queryParams := users.UserQueryParams{
 		FuzzyUsernameEmailOrName: params.Find,
 		Training:                 params.Training,
-		ApprovedResearcher:       params.ApprovedResearcher,
 		Staff:                    params.Staff,
 		Limit:                    config.DefaultPageSize,
 		Offset:                   0,

@@ -26,7 +26,7 @@ export default function UsersList(props: Props) {
             manageUrl={`/people/manage?userId=${user.user.id}`}
             headerContent={
               <div className={styles.badges}>
-                {user.roles.includes("staff") && (
+                {user.is_staff && (
                   <Badge className={styles["staff-badge"]} cy="staff">
                     <span>Staff</span>
                   </Badge>

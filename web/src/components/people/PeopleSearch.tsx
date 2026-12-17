@@ -30,7 +30,6 @@ const fetchUsers = async (offset: number, state: SearchState): Promise<UserData[
       limit: DEFAULT_PAGE_SIZE,
       find: state.query || undefined,
       training: state.training,
-      approved_researcher: state.approvedResearcher,
       staff: state.staff,
     },
   });
@@ -57,7 +56,6 @@ export default function PeopleSearch() {
           state={state}
           onChange={setState}
           trainingFilter
-          approvedResearcherFilter
           staffFilter
         />
         <HelperText>

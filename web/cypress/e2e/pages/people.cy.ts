@@ -38,9 +38,7 @@ describe(`People page content`, () => {
 
     cy.contains("You do not have permission to view this page").should("not.exist");
     cy.get("[data-testid='ucl-uikit-search']").should("be.visible");
-    cy.contains("Search and filter portal users by training, approved researcher and staff status").should(
-      "be.visible"
-    );
+    cy.contains("Search and filter portal users by training and staff status").should("be.visible");
   });
 });
 

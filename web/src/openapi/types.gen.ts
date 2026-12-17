@@ -151,6 +151,10 @@ export type UserData = {
     chosen_name?: string;
     requested_chosen_name?: string;
     is_valid_approved_researcher: boolean;
+    /**
+     * Whether the user is a staff member
+     */
+    is_staff?: boolean;
 };
 
 export type UserDataLookup = {
@@ -1493,11 +1497,7 @@ export type GetUsersData = {
          */
         training?: TrainingStatusFilter;
         /**
-         * Only return users who are (true) or are not (false) approved researchers
-         */
-        approved_researcher?: boolean;
-        /**
-         * Only return users who are (true) or are not (false) staff
+         * Only return users who are (true) or are not (false) staff. Users whose staff status has not yet been checked are excluded
          */
         staff?: boolean;
         /**
