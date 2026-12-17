@@ -100,7 +100,7 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_Success(t *testing.T) 
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, project.Status)
 	require.NotNil(t, project.RedcapProjectID)
 	assert.Equal(t, 42, *project.RedcapProjectID)
-	assert.Empty(t, project.DeployError)
+	assert.Nil(t, project.DeployFailedAt)
 	f.mock.AssertNumberOfCalls(t, "CreateProject", 1)
 
 	var event types.AuditEvent
@@ -118,7 +118,6 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *
 	require.ErrorIs(t, err, types.ErrServerError)
 	row := f.reload(t)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
-	assert.Contains(t, row.DeployError, "HTTP 403")
 	assert.Nil(t, row.RedcapProjectID)
 	require.NotNil(t, row.DeployFailedAt)
 
@@ -128,7 +127,7 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotCreatedCanRetry(t *
 	project, err := f.deploy()
 	require.NoError(t, err)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, project.Status)
-	assert.Empty(t, project.DeployError)
+	assert.Nil(t, project.DeployFailedAt)
 	f.mock.AssertNumberOfCalls(t, "CreateProject", 2)
 }
 
@@ -141,7 +140,7 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_OutcomeUnknownFails(t 
 	require.ErrorIs(t, err, types.ErrServerError)
 	row := f.reload(t)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
-	assert.Contains(t, row.DeployError, "timeout")
+	assert.NotNil(t, row.DeployFailedAt)
 }
 
 func TestIntegration_DeployProjectSensitiveRedcapInRedcap_CooldownAfterFailure(t *testing.T) {
@@ -159,7 +158,7 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_CooldownAfterFailure(t
 	assert.Contains(t, clientErr.ClientReadableReason, "please wait")
 	row := f.reload(t)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
-	assert.Contains(t, row.DeployError, "HTTP 403")
+	assert.NotNil(t, row.DeployFailedAt)
 	f.mock.AssertNumberOfCalls(t, "CreateProject", 1)
 }
 
@@ -234,7 +233,11 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_RefusedWhileInFlight(t
 		_, err := f.deploy()
 		first <- err
 	}()
-	<-started
+	select {
+	case <-started:
+	case err := <-first:
+		t.Fatalf("first request returned without calling REDCap: %v", err)
+	}
 
 	second := make(chan error, 1)
 	go func() {
@@ -286,7 +289,6 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_RecordingFailureIsStor
 	row := f.reload(t)
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
 	assert.Nil(t, row.RedcapProjectID)
-	assert.Contains(t, row.DeployError, "created REDCap project 42")
 	assert.NotNil(t, row.DeployFailedAt)
 }
 

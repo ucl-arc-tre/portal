@@ -491,7 +491,7 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		AssetIds:         assetIDs,
 		Status:           openapi.ProjectSensitiveRedcapStatus(project.Status),
 		RedcapProjectId:  project.RedcapProjectID,
-		LastDeployFailed: project.DeployError != "",
+		LastDeployFailed: project.DeployFailedAt != nil,
 	}
 }
 

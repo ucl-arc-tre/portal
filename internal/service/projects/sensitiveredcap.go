@@ -160,7 +160,7 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 // Minimum wait after a failed REDCap deployment before another attempt
 const redcapDeployCooldown = 30 * time.Second
 
-// DeployProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
+// DeployProjectSensitiveRedcapInRedcap deploys the project in REDCap within the request.
 //
 // The project row stays locked in a transaction during the REDCap call, so concurrent requests can't create it
 // twice and an interrupted deployment rolls back to incomplete. A rollback can't undo the REDCap side: if the
@@ -229,7 +229,7 @@ func recordRedcapDeploySuccess(tx *gorm.DB, user types.User, project *types.Proj
 		Updates(map[string]any{
 			"status":            types.ProjectSensitiveRedcapStatusDeployed,
 			"redcap_project_id": redcapProjectID,
-			"deploy_error":      "",
+			"deploy_failed_at":  nil,
 		})
 	if update.Error != nil {
 		return types.NewErrFromGorm(update.Error, "failed to record REDCap project")
@@ -250,7 +250,7 @@ func recordRedcapDeployFailure(db *gorm.DB, project *types.ProjectSensitiveRedca
 
 	update := db.Model(&types.ProjectSensitiveRedcap{}).
 		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusIncomplete).
-		Updates(map[string]any{"deploy_error": deployErr.Error(), "deploy_failed_at": time.Now()})
+		Updates(map[string]any{"deploy_failed_at": time.Now()})
 	if update.Error != nil {
 		log.Err(update.Error).Str("projectId", project.ProjectID.String()).Msg("Failed to record REDCap deployment failure")
 	}
