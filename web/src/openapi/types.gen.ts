@@ -151,6 +151,10 @@ export type UserData = {
     chosen_name?: string;
     requested_chosen_name?: string;
     is_valid_approved_researcher: boolean;
+    /**
+     * Whether the user is a staff member
+     */
+    is_staff?: boolean;
 };
 
 export type UserDataLookup = {
@@ -532,6 +536,11 @@ export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejec
  * Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
  */
 export type ExpiryFilter = 'expired' | 'expiring';
+
+/**
+ * Filter by training status. valid = training has not expired, expiring = expires within the next 90 days, expired = training has expired, none = no training completed
+ */
+export type TrainingStatusFilter = 'valid' | 'expiring' | 'expired' | 'none';
 
 /**
  * Order by created date. newest = most recent first, oldest = earliest first
@@ -1478,11 +1487,27 @@ export type GetAgreementsByAgreementTypeResponse = GetAgreementsByAgreementTypeR
 export type GetUsersData = {
     body?: never;
     path?: never;
-    query: {
+    query?: {
         /**
-         * user details to lookup by in entra. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+         * Search term matched against portal usernames, emails and chosen names, plus users whose user principal name or email starts with it in entra eg. "tom", "ccaeaea", "laura@example"
          */
-        find: string;
+        find?: string;
+        /**
+         * Only return users with this training status, based on their most recently completed training
+         */
+        training?: TrainingStatusFilter;
+        /**
+         * Only return users who are (true) or are not (false) staff. Users whose staff status has not yet been checked are excluded
+         */
+        staff?: boolean;
+        /**
+         * Maximum number of items to return
+         */
+        limit?: number;
+        /**
+         * Index of the first item to return
+         */
+        offset?: number;
     };
     url: '/users';
 };

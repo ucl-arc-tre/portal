@@ -3,10 +3,19 @@ package users
 import (
 	"time"
 
+	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/types"
 )
 
 type Email = string
+
+type UserQueryParams struct {
+	FuzzyUsernameEmailOrName *string
+	Training                 *openapi.TrainingStatusFilter
+	Staff                    *bool
+	Limit                    int
+	Offset                   int
+}
 
 type ApprovedResearcherImportRecord struct {
 	Username                types.Username

@@ -110,6 +110,10 @@ func (m *MockUsers) Find(ctx context.Context, query string) ([]openapi.UserData,
 	panic("not implemented")
 }
 
+func (m *MockUsers) AllUsers(ctx context.Context, query users.UserQueryParams) ([]openapi.UserData, error) {
+	panic("not implemented")
+}
+
 func (m *MockUsers) AllApprovedResearchers() ([]users.ApprovedResearcherExportRecord, error) {
 	panic("not implemented")
 }

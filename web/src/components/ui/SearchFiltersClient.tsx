@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Field, Filters, Input, Label } from "uikit-react-public";
 import styles from "./SearchToolbar.module.css";
-import { ExpiryFilter, SortOrder } from "@/openapi";
+import { ExpiryFilter, SortOrder, TrainingStatusFilter } from "@/openapi";
 import type { SearchFiltersProps } from "./SearchToolbar";
 
 const EXPIRY_LABELS: Record<ExpiryFilter, string> = {
@@ -12,6 +12,20 @@ const EXPIRY_LABELS: Record<ExpiryFilter, string> = {
 const SORT_LABELS: Record<SortOrder, string> = {
   newest: "Newest first",
   oldest: "Oldest first",
+};
+
+const TRAINING_LABELS: Record<TrainingStatusFilter, string> = {
+  valid: "Valid",
+  expiring: "Expiring within 90 days",
+  expired: "Expired",
+  none: "No training",
+};
+
+const BOOLEAN_VALUES = [true, false];
+
+const STAFF_LABELS = {
+  true: "Staff",
+  false: "Not staff",
 };
 
 // Dates are YYYY-MM-DD strings, parsed as local midnight for display
@@ -29,9 +43,19 @@ function dateRangeLabel(label: string, dateFrom?: string, dateTo?: string): stri
 // Client only: loaded via dynamic() in SearchToolbar.tsx so the uikit Filters and its
 // subcomponents come from a single import. Quick filters apply immediately, the date range
 // is edited as a draft and applied with the Apply button so typing a date doesn't refetch
-export default function SearchFiltersClient({ state, onChange, expiryFilter, sort, dateRange }: SearchFiltersProps) {
+export default function SearchFiltersClient({
+  state,
+  onChange,
+  expiryFilter,
+  sort,
+  dateRange,
+  trainingFilter,
+  staffFilter,
+}: SearchFiltersProps) {
   const dateApplied = !!(state.dateFrom || state.dateTo);
-  const appliedCount = [state.expiry, state.sort, dateApplied].filter(Boolean).length;
+  const appliedCount = [state.expiry, state.sort, dateApplied, state.training, state.staff !== undefined].filter(
+    Boolean
+  ).length;
 
   const [draftFrom, setDraftFrom] = useState(state.dateFrom);
   const [draftTo, setDraftTo] = useState(state.dateTo);
@@ -57,7 +81,14 @@ export default function SearchFiltersClient({ state, onChange, expiryFilter, sor
 
   const resetAll = () => {
     clearDraft();
-    onChange({ expiry: undefined, sort: undefined, dateFrom: undefined, dateTo: undefined });
+    onChange({
+      expiry: undefined,
+      sort: undefined,
+      dateFrom: undefined,
+      dateTo: undefined,
+      training: undefined,
+      staff: undefined,
+    });
   };
 
   return (
@@ -80,6 +111,42 @@ export default function SearchFiltersClient({ state, onChange, expiryFilter, sor
               onClick={() => onChange({ expiry: state.expiry === value ? undefined : value })}
             >
               {EXPIRY_LABELS[value]}
+            </Filters.QuickFilter>
+          ))}
+        />
+      )}
+
+      {trainingFilter && (
+        <Filters.Filter
+          label={state.training ? `Training: ${TRAINING_LABELS[state.training]}` : "Training"}
+          onClear={state.training ? () => onChange({ training: undefined }) : undefined}
+          testId="search-filter-training"
+          quickFilters={(Object.keys(TRAINING_LABELS) as TrainingStatusFilter[]).map((value) => (
+            <Filters.QuickFilter
+              key={value}
+              selected={state.training === value}
+              onClick={() => onChange({ training: state.training === value ? undefined : value })}
+            >
+              {TRAINING_LABELS[value]}
+            </Filters.QuickFilter>
+          ))}
+        >
+          <Field.HelperText>Based on the most recently completed training</Field.HelperText>
+        </Filters.Filter>
+      )}
+
+      {staffFilter && (
+        <Filters.Filter
+          label={state.staff !== undefined ? STAFF_LABELS[`${state.staff}`] : "Staff"}
+          onClear={state.staff !== undefined ? () => onChange({ staff: undefined }) : undefined}
+          testId="search-filter-staff"
+          quickFilters={BOOLEAN_VALUES.map((value) => (
+            <Filters.QuickFilter
+              key={`${value}`}
+              selected={state.staff === value}
+              onClick={() => onChange({ staff: state.staff === value ? undefined : value })}
+            >
+              {STAFF_LABELS[`${value}`]}
             </Filters.QuickFilter>
           ))}
         />

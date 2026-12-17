@@ -37,6 +37,7 @@ type Interface interface {
 	UserByUsername(username types.Username) (*types.User, error)
 	UserIds(usernames ...types.Username) (map[types.Username]uuid.UUID, error)
 	Find(ctx context.Context, query string) ([]openapi.UserData, error)
+	AllUsers(ctx context.Context, query UserQueryParams) ([]openapi.UserData, error)
 	AllApprovedResearchers() ([]ApprovedResearcherExportRecord, error)
 	IgStaff() ([]types.User, error)
 	TreOpsStaff() ([]types.User, error)
