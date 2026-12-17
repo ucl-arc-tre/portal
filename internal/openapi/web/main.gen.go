@@ -2144,7 +2144,7 @@ type DeleteTokensEnvironmentTokenIdParamsEnvironment string
 
 // GetUsersParams defines parameters for GetUsers.
 type GetUsersParams struct {
-	// Find user details to search by. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+	// Find Search term matched against portal usernames, emails and chosen names, plus users whose user principal name or email starts with it in entra eg. "tom", "ccaeaea", "laura@example"
 	Find *string `form:"find,omitempty" json:"find,omitempty"`
 
 	// Training Only return users with this training status, based on their most recently completed training

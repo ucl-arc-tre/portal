@@ -1489,7 +1489,7 @@ export type GetUsersData = {
     path?: never;
     query?: {
         /**
-         * user details to search by. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+         * Search term matched against portal usernames, emails and chosen names, plus users whose user principal name or email starts with it in entra eg. "tom", "ccaeaea", "laura@example"
          */
         find?: string;
         /**
