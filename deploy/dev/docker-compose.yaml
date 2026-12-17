@@ -37,6 +37,8 @@ services:
         source: ../..
         target: /repo
         read_only: true
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
 
   oauth2-proxy:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.2
