@@ -554,7 +554,7 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
-export type ProjectSensitiveRedcapStatus = 'incomplete' | 'creating' | 'deployed';
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deploying' | 'deployed';
 
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
@@ -734,9 +734,9 @@ export type ProjectSensitiveRedcap = ProjectSensitiveRedcapBase & {
      */
     redcap_project_id?: number;
     /**
-     * Whether the last creation in REDCap attempt failed.
+     * Whether the last REDCap deployment attempt failed.
      */
-    last_creation_failed: boolean;
+    last_deploy_failed: boolean;
 };
 
 export type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase;
@@ -2860,11 +2860,11 @@ export type PostProjectsSensitiveredcapByProjectIdDeployErrors = {
      */
     404: unknown;
     /**
-     * Project is not in a status that allows creation in REDCap
+     * Project is not in a status that allows deployment in REDCap
      */
     406: unknown;
     /**
-     * REDCap creation failed. Re-fetch the project: status incomplete means it was not created and can be retried; status failed means it needs manual reconciliation.
+     * REDCap deployment failed. The project returns to status incomplete with last_deploy_failed set, and can be retried after a short cooldown.
      *
      */
     500: unknown;
@@ -2876,7 +2876,7 @@ export type PostProjectsSensitiveredcapByProjectIdDeployErrors = {
 
 export type PostProjectsSensitiveredcapByProjectIdDeployResponses = {
     /**
-     * Project created in REDCap
+     * Project deployed in REDCap
      */
     200: ProjectSensitiveRedcap;
 };

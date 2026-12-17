@@ -638,17 +638,17 @@ func (e ProjectDSHStatus) Valid() bool {
 
 // Defines values for ProjectSensitiveRedcapStatus.
 const (
-	ProjectSensitiveRedcapStatusCreating   ProjectSensitiveRedcapStatus = "creating"
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"
+	ProjectSensitiveRedcapStatusDeploying  ProjectSensitiveRedcapStatus = "deploying"
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete"
 )
 
 // Valid indicates whether the value is a known member of the ProjectSensitiveRedcapStatus enum.
 func (e ProjectSensitiveRedcapStatus) Valid() bool {
 	switch e {
-	case ProjectSensitiveRedcapStatusCreating:
-		return true
 	case ProjectSensitiveRedcapStatusDeployed:
+		return true
+	case ProjectSensitiveRedcapStatusDeploying:
 		return true
 	case ProjectSensitiveRedcapStatusIncomplete:
 		return true
@@ -1414,9 +1414,9 @@ type ProjectSensitiveRedcap struct {
 	EnvironmentName EnvironmentName `json:"environment_name"`
 	Id              string          `json:"id"`
 
-	// LastCreationFailed Whether the last creation in REDCap attempt failed.
-	LastCreationFailed bool   `json:"last_creation_failed"`
-	Name               string `json:"name"`
+	// LastDeployFailed Whether the last REDCap deployment attempt failed.
+	LastDeployFailed bool   `json:"last_deploy_failed"`
+	Name             string `json:"name"`
 
 	// ProjectDshIds List of DSH project identifiers to link to this redcap project
 	ProjectDshIds []string `json:"project_dsh_ids"`

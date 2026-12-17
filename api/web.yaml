@@ -1175,7 +1175,7 @@ paths:
         - $ref: "#/components/parameters/ProjectIdParam"
       responses:
         "200":
-          description: Project created in REDCap
+          description: Project deployed in REDCap
           content:
             application/json:
               schema:
@@ -1185,12 +1185,11 @@ paths:
         "404":
           description: Project not found
         "406":
-          description: Project is not in a status that allows creation in REDCap
+          description: Project is not in a status that allows deployment in REDCap
         "500":
           description: >
-            REDCap creation failed. Re-fetch the project: status incomplete means it
-            was not created and can be retried; status failed means it needs manual
-            reconciliation.
+            REDCap deployment failed. The project returns to status incomplete with
+            last_deploy_failed set, and can be retried after a short cooldown.
         default:
           description: Unexpected error
 
@@ -2649,7 +2648,7 @@ components:
       type: string
       enum:
         - incomplete
-        - creating
+        - deploying
         - deployed
 
     ProjectTREStatus:
@@ -2932,7 +2931,7 @@ components:
             - environment_name
             - name
             - status
-            - last_creation_failed
+            - last_deploy_failed
           properties:
             id:
               type: string
@@ -2956,9 +2955,9 @@ components:
             redcap_project_id:
               type: integer
               description: Project ID created by REDCap. May not exist yet.
-            last_creation_failed:
+            last_deploy_failed:
               type: boolean
-              description: Whether the last creation in REDCap attempt failed.
+              description: Whether the last REDCap deployment attempt failed.
 
     ProjectSensitiveRedcapUpdate:
       type: object

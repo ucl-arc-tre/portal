@@ -232,8 +232,8 @@ type ProjectSensitiveRedcap struct {
 	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete';index"`
 	RedcapProjectID *int                         `gorm:"uniqueIndex"`
 
-	CreationError    string `gorm:"not null;default:''"`
-	CreationFailedAt *time.Time
+	DeployError    string `gorm:"not null;default:''"`
+	DeployFailedAt *time.Time
 
 	// Relationships
 	Project     Project      `gorm:"foreignKey:ProjectID"`
@@ -245,6 +245,6 @@ type ProjectSensitiveRedcapStatus string
 
 const (
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete" // Not yet created in REDCap
-	ProjectSensitiveRedcapStatusCreating   ProjectSensitiveRedcapStatus = "creating"   // Claimed; REDCap creation in progress (or interrupted)
+	ProjectSensitiveRedcapStatusDeploying  ProjectSensitiveRedcapStatus = "deploying"  // Claimed; REDCap deployment in progress (or interrupted)
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"   // Created in REDCap; RedcapProjectID is set
 )

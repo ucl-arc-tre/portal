@@ -118,34 +118,34 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     cy.contains("a", treProjectTitle).should("be.visible");
   });
 
-  it("staff member should see the REDCap project as incomplete with a create button", () => {
+  it("staff member should see the REDCap project as incomplete with a deploy button", () => {
     cy.loginAsStaff();
 
     cy.visit("/projects");
     cy.contains(projectTitle).should("be.visible").click();
     cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
-    cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
+    cy.get('[data-cy="deploy-redcap-project-button"]').should("be.visible");
     cy.contains("REDCap Project ID").should("not.exist");
   });
 
   // Stubbed, because the failure modes of the fake REDCap are set per container, not per test.
-  it("failed REDCap creation should show an error, then a warning and allow retrying", () => {
+  it("failed REDCap deployment should show an error, then a warning and allow retrying", () => {
     cy.loginAsStaff();
 
-    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create", { statusCode: 500 }).as("createInRedcap");
+    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/deploy", { statusCode: 500 }).as("deployInRedcap");
     cy.visit("/projects");
     cy.contains(projectTitle).should("be.visible").click();
-    cy.get('[data-cy="create-redcap-project-button"]').click();
-    cy.get('[data-cy="create-redcap-project-dialog"]').should("be.visible");
-    cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
+    cy.get('[data-cy="deploy-redcap-project-button"]').click();
+    cy.get('[data-cy="deploy-redcap-project-dialog"]').should("be.visible");
+    cy.get('[data-cy="confirm-deploy-redcap-project-button"]').click();
 
-    cy.wait("@createInRedcap");
+    cy.wait("@deployInRedcap");
     cy.contains("Failed to deploy").should("be.visible");
 
     // The stubbed failure never reaches the backend, so flag the failed attempt on the project as the backend would.
     cy.intercept("GET", "/web/api/v0/projects/sensitiveredcap/*", (req) => {
       req.continue((res) => {
-        res.body.last_creation_failed = true;
+        res.body.last_deploy_failed = true;
       });
     }).as("getRedcapProject");
     cy.contains("button", "Back to Projects").click();
@@ -153,22 +153,22 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     cy.contains(projectTitle).should("be.visible").click();
 
     cy.wait("@getRedcapProject");
-    cy.get('[data-cy="redcap-create-warning"]').should("be.visible");
+    cy.get('[data-cy="redcap-deploy-warning"]').should("be.visible");
     cy.get('[data-cy="status-badge"]').should("contain.text", "incomplete");
-    cy.get('[data-cy="create-redcap-project-button"]').should("be.visible");
+    cy.get('[data-cy="deploy-redcap-project-button"]').should("be.visible");
   });
 
   // Not stubbed: the backend calls the REDCap configured for the environment (the fake REDCap in dev and CI)
-  it("staff member should create the project in REDCap", () => {
+  it("staff member should deploy the project in REDCap", () => {
     cy.loginAsStaff();
 
-    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/create").as("createInRedcap");
+    cy.intercept("POST", "/web/api/v0/projects/sensitiveredcap/*/deploy").as("deployInRedcap");
     cy.visit("/projects");
     cy.contains(projectTitle).should("be.visible").click();
-    cy.get('[data-cy="create-redcap-project-button"]').click();
-    cy.get('[data-cy="confirm-create-redcap-project-button"]').click();
+    cy.get('[data-cy="deploy-redcap-project-button"]').click();
+    cy.get('[data-cy="confirm-deploy-redcap-project-button"]').click();
 
-    cy.wait("@createInRedcap").then(({ response }) => {
+    cy.wait("@deployInRedcap").then(({ response }) => {
       expect(response?.statusCode).to.equal(200);
       expect(response?.body.status).to.equal("deployed");
       expect(response?.body.redcap_project_id).to.be.a("number");
@@ -176,7 +176,7 @@ describe("Sensitive REDCap project creation end-to-end", () => {
     });
     cy.get('[data-cy="status-badge"]').should("contain.text", "deployed");
     cy.contains("REDCap Project ID").should("be.visible");
-    cy.get('[data-cy="create-redcap-project-button"]').should("not.exist");
+    cy.get('[data-cy="deploy-redcap-project-button"]').should("not.exist");
     cy.contains("button", "Edit Project").should("be.visible");
   });
 });

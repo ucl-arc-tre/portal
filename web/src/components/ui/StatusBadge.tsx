@@ -70,7 +70,7 @@ function getProjectDescription(
           return isOpsStaff
             ? "The project owner has not yet deployed this project in REDCap."
             : "Review the project details, then deploy the project in REDCap.";
-        case "creating":
+        case "deploying":
           return "This project is being deployed in REDCap.";
         case "deployed":
           return "This project has been deployed in REDCap.";
@@ -95,7 +95,7 @@ function getDescription(
 
 function getStatusClassName(status: string | undefined): string {
   status = status?.toLowerCase() || "";
-  if (status.includes("pending") || status === "creating") {
+  if (status.includes("pending") || status === "deploying") {
     return styles["status-pending"];
   } else if (status.includes("incomplete")) {
     return styles["status-incomplete"];

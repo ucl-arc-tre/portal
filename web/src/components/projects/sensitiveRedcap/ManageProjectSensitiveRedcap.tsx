@@ -9,7 +9,7 @@ import {
   Study,
   getProjectsTreByProjectId,
   getProjectsDshByProjectId,
-  postProjectsSensitiveredcapByProjectIdCreate,
+  postProjectsSensitiveredcapByProjectIdDeploy,
 } from "@/openapi";
 import Title from "@/components/ui/Title";
 import LoginFallback from "@/components/ui/LoginFallback";
@@ -86,22 +86,22 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
   const { authInProgress, isAuthed, isProjectOwner } = useAuth();
   const [showEditForm, setShowEditForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showCreateConfirm, setShowCreateConfirm] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
+  const [showDeployConfirm, setShowDeployConfirm] = useState(false);
+  const [isDeploying, setIsDeploying] = useState(false);
   const canEdit = isProjectOwner(project.id);
   const editingEnabled = project.status === "incomplete" || project.status === "deployed";
-  const canCreateInRedcap = canEdit && project.status === "incomplete";
-  const previousAttemptFailed = canCreateInRedcap && project.last_creation_failed;
+  const canDeployInRedcap = canEdit && project.status === "incomplete";
+  const previousAttemptFailed = canDeployInRedcap && project.last_deploy_failed;
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
   const router = useRouter();
   const tab = router.query.tab === "assets" ? "assets" : "project";
 
-  const handleCreateInRedcap = async () => {
-    setIsCreating(true);
+  const handleDeployInRedcap = async () => {
+    setIsDeploying(true);
     setError(null);
 
     try {
-      const response = await postProjectsSensitiveredcapByProjectIdCreate({ path: { projectId: project.id } });
+      const response = await postProjectsSensitiveredcapByProjectIdDeploy({ path: { projectId: project.id } });
       if (responseIsError(response)) {
         const errorMsg = extractErrorMessage(response);
         setError(`Failed to deploy REDCap project: ${errorMsg}`);
@@ -112,8 +112,8 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       console.error("Failed to deploy project in REDCap:", err);
       setError("Failed to deploy project in REDCap. Please try again.");
     } finally {
-      setIsCreating(false);
-      setShowCreateConfirm(false);
+      setIsDeploying(false);
+      setShowDeployConfirm(false);
     }
   };
 
@@ -138,18 +138,18 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
         {canEdit && (
           <div className={styles.buttons}>
             {editingEnabled && (
-              <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={isCreating}>
+              <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={isDeploying}>
                 Edit Project
               </Button>
             )}
-            {canCreateInRedcap && (
+            {canDeployInRedcap && (
               <Button
-                onClick={() => setShowCreateConfirm(true)}
+                onClick={() => setShowDeployConfirm(true)}
                 size="small"
-                disabled={isCreating}
-                cy="create-redcap-project-button"
+                disabled={isDeploying}
+                cy="deploy-redcap-project-button"
               >
-                {isCreating ? "Deploying in REDCap..." : "Deploy REDCap Project"}
+                {isDeploying ? "Deploying in REDCap..." : "Deploy REDCap Project"}
               </Button>
             )}
           </div>
@@ -175,7 +175,7 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       />
       {tab === "project" && (
         <Box>
-          {canCreateInRedcap && !previousAttemptFailed && (
+          {canDeployInRedcap && !previousAttemptFailed && (
             <Alert type="info" className={styles.alert}>
               <AlertMessage>
                 Please review your project details below. Once you are satisfied, deploy the project in REDCap. The
@@ -183,17 +183,17 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
               </AlertMessage>
             </Alert>
           )}
-          {canCreateInRedcap && previousAttemptFailed && (
+          {canDeployInRedcap && previousAttemptFailed && (
             <Alert type="warning" className={styles.alert}>
               <AlertMessage>
-                <span data-cy="redcap-create-warning">
+                <span data-cy="redcap-deploy-warning">
                   A previous attempt to deploy this project in REDCap failed. Please review the details below and try
                   again.
                 </span>
               </AlertMessage>
             </Alert>
           )}
-          {project.status === "creating" && (
+          {project.status === "deploying" && (
             <Alert type="info" className={styles.alert}>
               <AlertMessage>This project is being deployed in REDCap.</AlertMessage>
             </Alert>
@@ -230,21 +230,21 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
           )}
         </Box>
       )}
-      {showCreateConfirm && (
-        <Dialog setDialogOpen={(open) => !isCreating && setShowCreateConfirm(open)} cy="create-redcap-project-dialog">
+      {showDeployConfirm && (
+        <Dialog setDialogOpen={(open) => !isDeploying && setShowDeployConfirm(open)} cy="deploy-redcap-project-dialog">
           <div className={styles.dialog}>
-            <h2>Create REDCap Project</h2>
+            <h2>Deploy REDCap Project</h2>
             <p>
               This deploys <strong>{project.name}</strong> in REDCap. The linked TRE Projects and DSH projects within
               the same Study will be given access to it.
             </p>
             <p>This cannot be undone from the Portal.</p>
             <div className={styles.dialogActions}>
-              <Button onClick={() => setShowCreateConfirm(false)} variant="secondary" disabled={isCreating}>
+              <Button onClick={() => setShowDeployConfirm(false)} variant="secondary" disabled={isDeploying}>
                 Cancel
               </Button>
-              <Button onClick={handleCreateInRedcap} disabled={isCreating} cy="confirm-create-redcap-project-button">
-                {isCreating ? "Deploying..." : "Deploy in REDCap"}
+              <Button onClick={handleDeployInRedcap} disabled={isDeploying} cy="confirm-deploy-redcap-project-button">
+                {isDeploying ? "Deploying..." : "Deploy in REDCap"}
               </Button>
             </div>
           </div>

@@ -457,7 +457,7 @@ func (h *Handler) PostProjectsSensitiveredcapProjectIdDeploy(ctx *gin.Context, p
 	user := middleware.GetUser(ctx)
 	project, err := h.projects.DeployProjectSensitiveRedcapInRedcap(ctx.Request.Context(), user, projectId)
 	if err != nil {
-		setError(ctx, err, "Failed to create project in REDCap")
+		setError(ctx, err, "Failed to deploy project in REDCap")
 		return
 	}
 	ctx.JSON(http.StatusOK, h.sensitiveRedcapToOpenApi(*project))
@@ -478,20 +478,20 @@ func (h *Handler) sensitiveRedcapToOpenApi(project types.ProjectSensitiveRedcap)
 		dshIDs = append(dshIDs, linked.ProjectID.String())
 	}
 	return openapi.ProjectSensitiveRedcap{
-		ProjectTreIds:      treIDs,
-		ProjectDshIds:      dshIDs,
-		Id:                 project.ProjectID.String(),
-		Name:               project.Project.Name,
-		Description:        project.Description,
-		StudyId:            project.Project.StudyID.String(),
-		StudyTitle:         project.Project.Study.Title,
-		StudyOwner:         h.optionalStudyOwnerSummary(&project.Project.Study),
-		EnvironmentName:    openapi.EnvironmentName(project.Project.Environment.Name),
-		Assets:             &assets,
-		AssetIds:           assetIDs,
-		Status:             openapi.ProjectSensitiveRedcapStatus(project.Status),
-		RedcapProjectId:    project.RedcapProjectID,
-		LastCreationFailed: project.CreationError != "",
+		ProjectTreIds:    treIDs,
+		ProjectDshIds:    dshIDs,
+		Id:               project.ProjectID.String(),
+		Name:             project.Project.Name,
+		Description:      project.Description,
+		StudyId:          project.Project.StudyID.String(),
+		StudyTitle:       project.Project.Study.Title,
+		StudyOwner:       h.optionalStudyOwnerSummary(&project.Project.Study),
+		EnvironmentName:  openapi.EnvironmentName(project.Project.Environment.Name),
+		Assets:           &assets,
+		AssetIds:         assetIDs,
+		Status:           openapi.ProjectSensitiveRedcapStatus(project.Status),
+		RedcapProjectId:  project.RedcapProjectID,
+		LastDeployFailed: project.DeployError != "",
 	}
 }
 
