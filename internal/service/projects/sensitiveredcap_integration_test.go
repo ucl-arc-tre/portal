@@ -16,7 +16,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/ucl-arc-tre/portal/internal/controller/redcap"
 	"github.com/ucl-arc-tre/portal/internal/graceful"
-	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/service/environments"
 	"github.com/ucl-arc-tre/portal/internal/testutils/mockcontrollers"
 	"github.com/ucl-arc-tre/portal/internal/testutils/mockdb"
@@ -166,7 +165,6 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_CooldownAfterFailure(t
 
 func TestIntegration_DeployProjectSensitiveRedcapInRedcap_OnlyFromIncomplete(t *testing.T) {
 	for _, status := range []types.ProjectSensitiveRedcapStatus{
-		types.ProjectSensitiveRedcapStatusDeploying,
 		types.ProjectSensitiveRedcapStatusDeployed,
 	} {
 		t.Run(string(status), func(t *testing.T) {
@@ -221,20 +219,75 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_NotFound(t *testing.T)
 	f.mock.AssertNotCalled(t, "CreateProject", mock.Anything, mock.Anything)
 }
 
-func TestIntegration_UpdateProjectSensitiveRedcap_BlockedWhileDeploying(t *testing.T) {
-	for _, status := range []types.ProjectSensitiveRedcapStatus{
-		types.ProjectSensitiveRedcapStatusDeploying,
-	} {
-		t.Run(string(status), func(t *testing.T) {
-			f := newRedcapFixture(t, status)
-			f.svc.environments = environments.New()
+// A second request must be refused straight away, not wait for the REDCap call of the first
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_RefusedWhileInFlight(t *testing.T) {
+	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
+	started, release := make(chan struct{}), make(chan struct{})
+	f.mock.On("CreateProject", mock.Anything, mock.Anything).
+		Run(func(mock.Arguments) {
+			close(started)
+			<-release
+		}).Return(42, nil).Once()
 
-			err := f.svc.UpdateProjectSensitiveRedcap(f.user, f.project.ID, openapi.ProjectSensitiveRedcapUpdate{Description: "new description", AssetIds: []string{}})
+	first := make(chan error, 1)
+	go func() {
+		_, err := f.deploy()
+		first <- err
+	}()
+	<-started
 
-			var clientErr *types.ErrClientInvalidObject
-			require.ErrorAs(t, err, &clientErr)
-		})
+	second := make(chan error, 1)
+	go func() {
+		_, err := f.deploy()
+		second <- err
+	}()
+	select {
+	case err := <-second:
+		assert.ErrorIs(t, err, types.ErrInvalidObject)
+	case <-time.After(5 * time.Second):
+		t.Error("second request blocked on the in-flight deployment")
 	}
+
+	close(release)
+	require.NoError(t, <-first)
+	f.mock.AssertNumberOfCalls(t, "CreateProject", 1)
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, f.reload(t).Status)
+}
+
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_PanicLeavesProjectDeployable(t *testing.T) {
+	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
+	f.mock.On("CreateProject", mock.Anything, mock.Anything).
+		Run(func(mock.Arguments) { panic("interrupted") }).Return(0, nil).Once()
+
+	_, _ = f.deploy()
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, f.reload(t).Status)
+
+	// The lock was released, so the project can be deployed
+	f.expectCreate(42, nil)
+	project, err := f.deploy()
+	require.NoError(t, err)
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusDeployed, project.Status)
+}
+
+func TestIntegration_DeployProjectSensitiveRedcapInRedcap_RecordingFailureIsStored(t *testing.T) {
+	f := newRedcapFixture(t, types.ProjectSensitiveRedcapStatusIncomplete)
+	// Another Portal project already holds REDCap project ID 42, so recording it violates the unique index
+	other := types.Project{Name: "otherproj", CreatorUserID: f.user.ID, StudyID: f.project.StudyID, EnvironmentID: f.project.EnvironmentID}
+	require.NoError(t, f.db.Create(&other).Error)
+	taken := 42
+	require.NoError(t, f.db.Create(&types.ProjectSensitiveRedcap{
+		ProjectID: other.ID, Status: types.ProjectSensitiveRedcapStatusDeployed, RedcapProjectID: &taken,
+	}).Error)
+	f.expectCreate(42, nil)
+
+	_, err := f.deploy()
+
+	require.ErrorIs(t, err, types.ErrServerError)
+	row := f.reload(t)
+	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, row.Status)
+	assert.Nil(t, row.RedcapProjectID)
+	assert.Contains(t, row.DeployError, "created REDCap project 42")
+	assert.NotNil(t, row.DeployFailedAt)
 }
 
 func TestIntegration_Projects_IncludesSensitiveRedcapStatus(t *testing.T) {

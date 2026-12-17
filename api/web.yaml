@@ -1185,10 +1185,10 @@ paths:
         "404":
           description: Project not found
         "406":
-          description: Project is not in a status that allows deployment in REDCap
+          description: Project is not incomplete, is already being deployed, or is cooling down after a failure
         "500":
           description: >
-            REDCap deployment failed. The project returns to status incomplete with
+            REDCap deployment failed. The project stays incomplete with
             last_deploy_failed set, and can be retried after a short cooldown.
         default:
           description: Unexpected error
@@ -2648,7 +2648,6 @@ components:
       type: string
       enum:
         - incomplete
-        - deploying
         - deployed
 
     ProjectTREStatus:

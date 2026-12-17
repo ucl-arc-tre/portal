@@ -554,7 +554,7 @@ export type StudyFeedbackEntry = {
     feedback?: string;
 };
 
-export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deploying' | 'deployed';
+export type ProjectSensitiveRedcapStatus = 'incomplete' | 'deployed';
 
 export type ProjectTreStatus = 'incomplete' | 'pending-approval' | 'pending-creation' | 'deployed' | 'pending-update' | 'pending-deletion' | 'deleted';
 
@@ -2860,11 +2860,11 @@ export type PostProjectsSensitiveredcapByProjectIdDeployErrors = {
      */
     404: unknown;
     /**
-     * Project is not in a status that allows deployment in REDCap
+     * Project is not incomplete, is already being deployed, or is cooling down after a failure
      */
     406: unknown;
     /**
-     * REDCap deployment failed. The project returns to status incomplete with last_deploy_failed set, and can be retried after a short cooldown.
+     * REDCap deployment failed. The project stays incomplete with last_deploy_failed set, and can be retried after a short cooldown.
      *
      */
     500: unknown;

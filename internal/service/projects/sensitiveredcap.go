@@ -19,6 +19,7 @@ import (
 	"github.com/ucl-arc-tre/portal/internal/types"
 	"github.com/ucl-arc-tre/portal/internal/validation"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func (s *Service) sensitiveRedcapQuery() *gorm.DB {
@@ -124,9 +125,6 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 	} else if result.RowsAffected == 0 {
 		return types.NewNotFoundError("failed to find sensitive redcap project")
 	}
-	if !sensitiveRedcapIsEditable(existing.Status) {
-		return types.NewErrClientInvalidObjectF("project cannot be edited while its REDCap status is '%s'", existing.Status)
-	}
 	if err := s.validateAssets(data.AssetIds, existing.Project.StudyID, environment.Tier); err != nil {
 		return err
 	}
@@ -159,15 +157,14 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit create project transaction")
 }
 
-// Projects being deployed in REDCap must not change underneath it
-func sensitiveRedcapIsEditable(status types.ProjectSensitiveRedcapStatus) bool {
-	return status == types.ProjectSensitiveRedcapStatusIncomplete || status == types.ProjectSensitiveRedcapStatusDeployed
-}
-
 // Minimum wait after a failed REDCap deployment before another attempt
 const redcapDeployCooldown = 30 * time.Second
 
 // DeployProjectSensitiveRedcapInRedcap creates the project in REDCap within the request.
+//
+// The project row stays locked in a transaction during the REDCap call, so concurrent requests can't create it
+// twice and an interrupted deployment rolls back to incomplete. A rollback can't undo the REDCap side: if the
+// process dies after REDCap created the project, a retry creates a duplicate there.
 func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user types.User, projectId uuid.UUID) (*types.ProjectSensitiveRedcap, error) {
 	project, err := s.ProjectSensitiveRedcapById(projectId)
 	if err != nil {
@@ -183,14 +180,22 @@ func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user
 		}
 	}
 
-	claim := s.db.Model(&types.ProjectSensitiveRedcap{}).
+	tx := s.db.Begin()
+	defer graceful.RollbackTransactionOnPanic(tx)
+	if err := tx.Error; err != nil {
+		return nil, types.NewErrFromGorm(err, "failed to begin REDCap deployment transaction")
+	}
+	// Skip a locked row rather than queueing behind another deployment
+	lock := tx.Clauses(clause.Locking{Strength: clause.LockingStrengthUpdate, Options: clause.LockingOptionsSkipLocked}).
 		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusIncomplete).
 		Where("deploy_failed_at IS NULL OR deploy_failed_at <= ?", now.Add(-redcapDeployCooldown)).
-		Updates(map[string]any{"status": types.ProjectSensitiveRedcapStatusDeploying, "deploy_error": ""})
-	if claim.Error != nil {
-		return nil, types.NewErrFromGorm(claim.Error, "failed to claim project for REDCap deployment")
-	} else if claim.RowsAffected == 0 {
-		return nil, types.NewErrInvalidObjectF("project must be incomplete and not cooling down to be deployed in REDCap")
+		Find(&types.ProjectSensitiveRedcap{})
+	if lock.Error != nil {
+		tx.Rollback()
+		return nil, types.NewErrFromGorm(lock.Error, "failed to lock project for REDCap deployment")
+	} else if lock.RowsAffected == 0 {
+		tx.Rollback()
+		return nil, types.NewErrInvalidObjectF("project must be incomplete, not already being deployed and not cooling down to be deployed in REDCap")
 	}
 
 	// Don't let a client disconnect abort an in-flight deployment, which would make its outcome unknown
@@ -199,53 +204,53 @@ func (s *Service) DeployProjectSensitiveRedcapInRedcap(ctx context.Context, user
 		PortalProjectID: project.ProjectID,
 	})
 	if err != nil {
-		return nil, s.recordRedcapDeployFailure(project, err)
+		// Record the failure before releasing the lock, so that the cooldown applies to any waiting request
+		deployErr := recordRedcapDeployFailure(tx, project, err)
+		if err := tx.Commit().Error; err != nil {
+			log.Err(err).Str("projectId", project.ProjectID.String()).Msg("Failed to commit REDCap deployment failure")
+		}
+		return nil, deployErr
 	}
 
-	if err := s.recordRedcapDeploySuccess(user, project, redcapProjectID); err != nil {
+	if err := recordRedcapDeploySuccess(tx, user, project, redcapProjectID); err != nil {
 		// The project exists in REDCap but could not be recorded
-		return nil, s.recordRedcapDeployFailure(project, fmt.Errorf(
+		tx.Rollback()
+		return nil, recordRedcapDeployFailure(s.db, project, fmt.Errorf(
 			"%w: created REDCap project %d but failed to record it: %v", redcap.ErrOutcomeUnknown, redcapProjectID, err,
 		))
 	}
 	return s.ProjectSensitiveRedcapById(projectId)
 }
 
-func (s *Service) recordRedcapDeploySuccess(user types.User, project *types.ProjectSensitiveRedcap, redcapProjectID int) error {
-	tx := s.db.Begin()
-	defer graceful.RollbackTransactionOnPanic(tx)
-	if err := tx.Error; err != nil {
-		return types.NewErrFromGorm(err, "failed to begin transaction")
-	}
+// recordRedcapDeploySuccess marks the project as deployed and commits the transaction
+func recordRedcapDeploySuccess(tx *gorm.DB, user types.User, project *types.ProjectSensitiveRedcap, redcapProjectID int) error {
 	update := tx.Model(&types.ProjectSensitiveRedcap{}).
-		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusDeploying).
-		Updates(map[string]any{"status": types.ProjectSensitiveRedcapStatusDeployed, "redcap_project_id": redcapProjectID})
+		Where("id = ?", project.ID).
+		Updates(map[string]any{
+			"status":            types.ProjectSensitiveRedcapStatusDeployed,
+			"redcap_project_id": redcapProjectID,
+			"deploy_error":      "",
+		})
 	if update.Error != nil {
-		tx.Rollback()
 		return types.NewErrFromGorm(update.Error, "failed to record REDCap project")
-	} else if update.RowsAffected == 0 {
-		tx.Rollback()
-		return types.NewErrServerErrorF("project %s was no longer in status deploying", project.ProjectID)
 	}
 	if err := audit.LogProjectSensitiveRedcapDeployedInRedcap(tx, user, project.Project, redcapProjectID); err != nil {
-		tx.Rollback()
 		return err
 	}
 	return types.NewErrFromGorm(tx.Commit().Error, "failed to commit REDCap project deployment")
 }
 
-// recordRedcapDeployFailure stores the outcome of a failed deployment and returns the error for the client
-func (s *Service) recordRedcapDeployFailure(project *types.ProjectSensitiveRedcap, deployErr error) error {
-	status := types.ProjectSensitiveRedcapStatusIncomplete
-	update := s.db.Model(&types.ProjectSensitiveRedcap{}).
-		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusDeploying).
-		Updates(map[string]any{"status": status, "deploy_error": deployErr.Error(), "deploy_failed_at": time.Now()})
-
+// recordRedcapDeployFailure stores why a deployment failed and returns the error for the client.
+// The project is still incomplete, so it can be retried after the cooldown
+func recordRedcapDeployFailure(db *gorm.DB, project *types.ProjectSensitiveRedcap, deployErr error) error {
 	log.Warn().Err(deployErr).
 		Str("projectId", project.ProjectID.String()).
 		Str("projectName", project.Project.Name).
-		Str("newStatus", string(status)).
-		Msg("Failed to deploy project in REDCap. Reverting project status.")
+		Msg("Failed to deploy project in REDCap")
+
+	update := db.Model(&types.ProjectSensitiveRedcap{}).
+		Where("id = ? AND status = ?", project.ID, types.ProjectSensitiveRedcapStatusIncomplete).
+		Updates(map[string]any{"deploy_error": deployErr.Error(), "deploy_failed_at": time.Now()})
 	if update.Error != nil {
 		log.Err(update.Error).Str("projectId", project.ProjectID.String()).Msg("Failed to record REDCap deployment failure")
 	}

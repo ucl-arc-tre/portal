@@ -89,7 +89,6 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
   const [showDeployConfirm, setShowDeployConfirm] = useState(false);
   const [isDeploying, setIsDeploying] = useState(false);
   const canEdit = isProjectOwner(project.id);
-  const editingEnabled = project.status === "incomplete" || project.status === "deployed";
   const canDeployInRedcap = canEdit && project.status === "incomplete";
   const previousAttemptFailed = canDeployInRedcap && project.last_deploy_failed;
   const approvedStudies = [{ id: project.study_id, title: project.study_title } as Study];
@@ -137,11 +136,9 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
       <PageHeader title={project.name}>
         {canEdit && (
           <div className={styles.buttons}>
-            {editingEnabled && (
-              <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={isDeploying}>
-                Edit Project
-              </Button>
-            )}
+            <Button onClick={() => setShowEditForm(true)} size="small" variant="secondary" disabled={isDeploying}>
+              Edit Project
+            </Button>
             {canDeployInRedcap && (
               <Button
                 onClick={() => setShowDeployConfirm(true)}
@@ -191,11 +188,6 @@ export default function ManageProjectSensitiveRedcap({ project, fetchData }: Pro
                   again.
                 </span>
               </AlertMessage>
-            </Alert>
-          )}
-          {project.status === "deploying" && (
-            <Alert type="info" className={styles.alert}>
-              <AlertMessage>This project is being deployed in REDCap.</AlertMessage>
             </Alert>
           )}
           <DetailsField label="Description" value={project.description} />

@@ -639,7 +639,6 @@ func (e ProjectDSHStatus) Valid() bool {
 // Defines values for ProjectSensitiveRedcapStatus.
 const (
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"
-	ProjectSensitiveRedcapStatusDeploying  ProjectSensitiveRedcapStatus = "deploying"
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete"
 )
 
@@ -647,8 +646,6 @@ const (
 func (e ProjectSensitiveRedcapStatus) Valid() bool {
 	switch e {
 	case ProjectSensitiveRedcapStatusDeployed:
-		return true
-	case ProjectSensitiveRedcapStatusDeploying:
 		return true
 	case ProjectSensitiveRedcapStatusIncomplete:
 		return true

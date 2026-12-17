@@ -245,6 +245,5 @@ type ProjectSensitiveRedcapStatus string
 
 const (
 	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete" // Not yet created in REDCap
-	ProjectSensitiveRedcapStatusDeploying  ProjectSensitiveRedcapStatus = "deploying"  // Claimed; REDCap deployment in progress (or interrupted)
 	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"   // Created in REDCap; RedcapProjectID is set
 )
