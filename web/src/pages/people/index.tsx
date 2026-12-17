@@ -6,7 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { useAuth } from "@/hooks/useAuth";
 import styles from "./PeoplePage.module.css";
 import { Alert, AlertMessage, HelperText } from "@/components/ui/uikitExports";
-import PeopleSearch from "@/components/people/Search";
+import PeopleSearch from "@/components/people/PeopleSearch";
 import Callout from "@/components/ui/Callout";
 
 export default function PeoplePage() {
@@ -42,12 +42,16 @@ export default function PeoplePage() {
       />
 
       <PageHeader title="People" />
-      {(isAdmin || isIAO || isIGStaff) && <ExternalInvite />}
+      {(isAdmin || isIAO || isIGStaff) && (
+        <div className={styles.actions}>
+          <ExternalInvite />
+        </div>
+      )}
 
       <HelperText>
         {isAdmin
           ? "View and manage portal users, including adding via invitation or upload"
-          : canSearch && "View approved researchers"}
+          : canSearch && "Search and filter portal users by training, approved researcher and staff status"}
       </HelperText>
 
       {!canSearch && (
@@ -60,7 +64,7 @@ export default function PeoplePage() {
       )}
 
       {isAdmin && (
-        <div className={styles["import-actions"]}>
+        <div className={styles.actions}>
           <ApprovedResearcherImport />
         </div>
       )}

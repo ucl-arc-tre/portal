@@ -539,16 +539,16 @@ func (e EnvironmentName) Valid() bool {
 
 // Defines values for ExpiryFilter.
 const (
-	Expired  ExpiryFilter = "expired"
-	Expiring ExpiryFilter = "expiring"
+	ExpiryFilterExpired  ExpiryFilter = "expired"
+	ExpiryFilterExpiring ExpiryFilter = "expiring"
 )
 
 // Valid indicates whether the value is a known member of the ExpiryFilter enum.
 func (e ExpiryFilter) Valid() bool {
 	switch e {
-	case Expired:
+	case ExpiryFilterExpired:
 		return true
-	case Expiring:
+	case ExpiryFilterExpiring:
 		return true
 	default:
 		return false
@@ -795,6 +795,30 @@ func (e TrainingKind) Valid() bool {
 	case TrainingKindNhsd:
 		return true
 	case TrainingKindUclhIg:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TrainingStatusFilter.
+const (
+	TrainingStatusFilterExpired  TrainingStatusFilter = "expired"
+	TrainingStatusFilterExpiring TrainingStatusFilter = "expiring"
+	TrainingStatusFilterNone     TrainingStatusFilter = "none"
+	TrainingStatusFilterValid    TrainingStatusFilter = "valid"
+)
+
+// Valid indicates whether the value is a known member of the TrainingStatusFilter enum.
+func (e TrainingStatusFilter) Valid() bool {
+	switch e {
+	case TrainingStatusFilterExpired:
+		return true
+	case TrainingStatusFilterExpiring:
+		return true
+	case TrainingStatusFilterNone:
+		return true
+	case TrainingStatusFilterValid:
 		return true
 	default:
 		return false
@@ -1924,6 +1948,9 @@ type TrainingRecord struct {
 	Kind    TrainingKind `json:"kind"`
 }
 
+// TrainingStatusFilter Filter by training status. valid = training has not expired, expiring = expires within the next 90 days, expired = training has expired, none = no training completed
+type TrainingStatusFilter string
+
 // User defines model for User.
 type User struct {
 	Id       string `json:"id"`
@@ -2114,8 +2141,23 @@ type DeleteTokensEnvironmentTokenIdParamsEnvironment string
 
 // GetUsersParams defines parameters for GetUsers.
 type GetUsersParams struct {
-	// Find user details to lookup by in entra. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
-	Find UserFindParam `form:"find" json:"find"`
+	// Find user details to search by. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+	Find *string `form:"find,omitempty" json:"find,omitempty"`
+
+	// Training Only return users with this training status, based on their most recently completed training
+	Training *TrainingStatusFilter `form:"training,omitempty" json:"training,omitempty"`
+
+	// ApprovedResearcher Only return users who are (true) or are not (false) approved researchers
+	ApprovedResearcher *bool `form:"approved_researcher,omitempty" json:"approved_researcher,omitempty"`
+
+	// Staff Only return users who are (true) or are not (false) staff
+	Staff *bool `form:"staff,omitempty" json:"staff,omitempty"`
+
+	// Limit Maximum number of items to return
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Index of the first item to return
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
 // PostUsersInviteJSONBody defines parameters for PostUsersInvite.
@@ -4232,11 +4274,51 @@ func (siw *ServerInterfaceWrapper) GetUsers(c *gin.Context) {
 	// Parameter object where we will unmarshal all parameters from the context
 	var params GetUsersParams
 
-	// ------------- Required query parameter "find" -------------
+	// ------------- Optional query parameter "find" -------------
 
-	err = runtime.BindQueryParameterWithOptions("form", true, true, "find", c.Request.URL.Query(), &params.Find, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "find", c.Request.URL.Query(), &params.Find, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter find: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "training" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "training", c.Request.URL.Query(), &params.Training, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter training: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "approved_researcher" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "approved_researcher", c.Request.URL.Query(), &params.ApprovedResearcher, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter approved_researcher: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "staff" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "staff", c.Request.URL.Query(), &params.Staff, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter staff: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", c.Request.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter limit: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", c.Request.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter offset: %w", err), http.StatusBadRequest)
 		return
 	}
 

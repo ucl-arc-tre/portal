@@ -11,3 +11,7 @@ func (u UserTrainingUpdate) TypesTrainingKind() types.TrainingKind {
 	}
 	return ""
 }
+
+func (u GetUsersParams) Valid() bool {
+	return u.Training == nil || u.Training.Valid()
+}

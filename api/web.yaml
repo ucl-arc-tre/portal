@@ -298,9 +298,44 @@ paths:
 
   /users:
     get:
-      description: Get all the users a user has access to view
+      description: Get all the users a user has access to view, optionally filtered by the query params below
       parameters:
-        - $ref: "#/components/parameters/UserFindParam"
+        - in: query
+          name: find
+          required: false
+          description: user details to search by. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+          schema:
+            type: string
+        - in: query
+          name: training
+          required: false
+          description: Only return users with this training status, based on their most recently completed training
+          schema:
+            $ref: "#/components/schemas/TrainingStatusFilter"
+        - in: query
+          name: approved_researcher
+          required: false
+          description: Only return users who are (true) or are not (false) approved researchers
+          schema:
+            type: boolean
+        - in: query
+          name: staff
+          required: false
+          description: Only return users who are (true) or are not (false) staff
+          schema:
+            type: boolean
+        - in: query
+          name: limit
+          required: false
+          description: Maximum number of items to return
+          schema:
+            type: integer
+        - in: query
+          name: offset
+          required: false
+          description: Index of the first item to return
+          schema:
+            type: integer
       responses:
         "200":
           content:
@@ -2580,6 +2615,15 @@ components:
         - expired
         - expiring
       description: Filter by expiry. expired = expiry date has passed, expiring = expires within the next 90 days
+
+    TrainingStatusFilter:
+      type: string
+      enum:
+        - valid
+        - expiring
+        - expired
+        - none
+      description: Filter by training status. valid = training has not expired, expiring = expires within the next 90 days, expired = training has expired, none = no training completed
 
     SortOrder:
       type: string

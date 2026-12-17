@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/ucl-arc-tre/portal/internal/config"
 	"github.com/ucl-arc-tre/portal/internal/controller/entra"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/rbac"
@@ -263,6 +264,90 @@ func (s *Service) Find(ctx context.Context, query string) ([]openapi.UserData, e
 	}
 
 	return s.usersData(append(portalUsers, entraUsers...))
+}
+
+func (s *Service) AllUsers(ctx context.Context, query UserQueryParams) ([]openapi.UserData, error) {
+	db, err := s.applyUserQueryFilters(ctx, s.db.Model(&types.User{}), query)
+	if err != nil {
+		return []openapi.UserData{}, err
+	}
+
+	users := []types.User{}
+	err = db.Order("username ASC").
+		Limit(query.Limit).
+		Offset(query.Offset).
+		Find(&users).Error
+	if err != nil {
+		return []openapi.UserData{}, types.NewErrFromGorm(err, "failed to query users")
+	}
+	return s.usersData(users)
+}
+
+func (s *Service) applyUserQueryFilters(ctx context.Context, db *gorm.DB, query UserQueryParams) (*gorm.DB, error) {
+	if query.FuzzyUsernameEmailOrName != nil {
+		if !validation.UsersSearchQueryPattern.MatchString(*query.FuzzyUsernameEmailOrName) {
+			return nil, types.NewErrInvalidObject("invalid users query")
+		}
+		dbLikeQuery := "%" + *query.FuzzyUsernameEmailOrName + "%"
+		attributeMatches := s.db.Model(&types.UserAttributes{}).
+			Select("user_id").
+			Where("email ILIKE ? OR chosen_name ILIKE ?", dbLikeQuery, dbLikeQuery)
+
+		entraUsernames, err := s.entra.FindUsernames(ctx, *query.FuzzyUsernameEmailOrName)
+		if err != nil {
+			log.Err(err).Msg("Failed to query entra for additional users")
+		}
+		if len(entraUsernames) > 0 {
+			db = db.Where("username ILIKE ? OR id IN (?) OR username IN ?", dbLikeQuery, attributeMatches, entraUsernames)
+		} else {
+			db = db.Where("username ILIKE ? OR id IN (?)", dbLikeQuery, attributeMatches)
+		}
+	}
+
+	if query.Training != nil {
+		trainingExpiredBefore := time.Now().Add(-config.TrainingValidity)
+		latestTraining := s.db.Model(&types.UserTrainingRecord{}).Select("user_id").Group("user_id")
+		switch *query.Training {
+		case openapi.TrainingStatusFilterValid:
+			db = db.Where("id IN (?)", latestTraining.Having("MAX(completed_at) > ?", trainingExpiredBefore))
+		case openapi.TrainingStatusFilterExpiring:
+			db = db.Where("id IN (?)", latestTraining.Having(
+				"MAX(completed_at) > ? AND MAX(completed_at) <= ?",
+				trainingExpiredBefore, trainingExpiredBefore.Add(config.ExpiringSoonDuration),
+			))
+		case openapi.TrainingStatusFilterExpired:
+			db = db.Where("id IN (?)", latestTraining.Having("MAX(completed_at) <= ?", trainingExpiredBefore))
+		case openapi.TrainingStatusFilterNone:
+			db = db.Where("id NOT IN (?)", s.db.Model(&types.UserTrainingRecord{}).Select("user_id"))
+		}
+	}
+
+	var err error
+	if query.ApprovedResearcher != nil {
+		if db, err = whereHasRole(db, rbac.ApprovedResearcher, *query.ApprovedResearcher); err != nil {
+			return nil, err
+		}
+	}
+	if query.Staff != nil {
+		if db, err = whereHasRole(db, rbac.Staff, *query.Staff); err != nil {
+			return nil, err
+		}
+	}
+	return db, nil
+}
+
+// Filter users by whether they have (or don't have) an RBAC role
+func whereHasRole(db *gorm.DB, role rbac.RoleName, hasRole bool) (*gorm.DB, error) {
+	userIds, err := rbac.UserIdsWithRole(role)
+	if err != nil {
+		return nil, err
+	}
+	if hasRole {
+		return db.Where("id IN ?", userIds), nil
+	} else if len(userIds) == 0 {
+		return db, nil
+	}
+	return db.Where("id NOT IN ?", userIds), nil
 }
 
 func (s *Service) UserDataById(userId uuid.UUID) (*openapi.UserData, error) {

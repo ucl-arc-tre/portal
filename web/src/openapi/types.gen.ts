@@ -534,6 +534,11 @@ export type StudyApprovalStatus = 'Incomplete' | 'Pending' | 'Approved' | 'Rejec
 export type ExpiryFilter = 'expired' | 'expiring';
 
 /**
+ * Filter by training status. valid = training has not expired, expiring = expires within the next 90 days, expired = training has expired, none = no training completed
+ */
+export type TrainingStatusFilter = 'valid' | 'expiring' | 'expired' | 'none';
+
+/**
  * Order by created date. newest = most recent first, oldest = earliest first
  */
 export type SortOrder = 'newest' | 'oldest';
@@ -1478,11 +1483,31 @@ export type GetAgreementsByAgreementTypeResponse = GetAgreementsByAgreementTypeR
 export type GetUsersData = {
     body?: never;
     path?: never;
-    query: {
+    query?: {
         /**
-         * user details to lookup by in entra. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
+         * user details to search by. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
          */
-        find: string;
+        find?: string;
+        /**
+         * Only return users with this training status, based on their most recently completed training
+         */
+        training?: TrainingStatusFilter;
+        /**
+         * Only return users who are (true) or are not (false) approved researchers
+         */
+        approved_researcher?: boolean;
+        /**
+         * Only return users who are (true) or are not (false) staff
+         */
+        staff?: boolean;
+        /**
+         * Maximum number of items to return
+         */
+        limit?: number;
+        /**
+         * Index of the first item to return
+         */
+        offset?: number;
     };
     url: '/users';
 };

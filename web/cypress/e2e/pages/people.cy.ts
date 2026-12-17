@@ -38,10 +38,9 @@ describe(`People page content`, () => {
 
     cy.contains("You do not have permission to view this page").should("not.exist");
     cy.get("[data-testid='ucl-uikit-search']").should("be.visible");
-    cy.contains("View approved researchers").should("be.visible");
-
-    // should only show approved researchers...best way to test this? Or not bother here?
-    // idea would be to create 2 users, one AR and only AR is in the response
+    cy.contains("Search and filter portal users by training, approved researcher and staff status").should(
+      "be.visible"
+    );
   });
 });
 
