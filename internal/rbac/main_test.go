@@ -7,6 +7,7 @@ import (
 	fileadapter "github.com/casbin/casbin/v3/persist/file-adapter"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/ucl-arc-tre/portal/internal/types"
 )
 
@@ -48,6 +49,25 @@ func TestRBAC(t *testing.T) {
 	aliceStudyIDsWithOwnerRole, err := StudyIDsWithRole(alice, StudyOwner)
 	assert.NoError(t, err)
 	assert.Len(t, aliceStudyIDsWithOwnerRole, 0)
+}
+
+func TestGrantIAAAfterAgreement(t *testing.T) {
+	previous := enforcer
+	t.Cleanup(func() { enforcer = previous })
+	enforcer = must(casbin.NewSyncedEnforcer(makeCasbinModel()))
+	user := makeUser(uuid.NewString())
+	study := types.Study{StudyAdmins: []types.StudyAdmin{{UserID: user.ID}}}
+
+	require.NoError(t, AddIAARole(user, study))
+	assert.False(t, must(HasRole(user, InformationAssetAdministrator)))
+
+	_, err := AddRole(user, ApprovedStaffResearcher)
+	require.NoError(t, err)
+	require.NoError(t, AddIAARole(user, types.Study{}))
+	assert.False(t, must(HasRole(user, InformationAssetAdministrator)))
+
+	require.NoError(t, AddIAARole(user, study))
+	assert.True(t, must(HasRole(user, InformationAssetAdministrator)))
 }
 
 func TestKeyMatch2(t *testing.T) {
