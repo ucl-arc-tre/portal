@@ -26,8 +26,9 @@ export default function PeoplePage() {
   if (!isAuthed) return <LoginFallback />;
 
   const canSearch = isTreOpsStaff || isAdmin || isIGStaff || isDSHOpsStaff;
+  const canSeePeople = isIAO || isIAA || canSearch;
 
-  if (!isIAO && !canSearch) {
+  if (!canSeePeople) {
     return (
       <Alert type="warning">
         <AlertMessage>You do not have permission to view this page</AlertMessage>
