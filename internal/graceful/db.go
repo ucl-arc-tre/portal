@@ -142,6 +142,7 @@ func UpdateManyExisting[T UpdateObject](tx *gorm.DB, old []T, new []T) error {
 func RollbackTransactionOnPanic(tx *gorm.DB) {
 	if r := recover(); r != nil {
 		tx.Rollback()
+		panic(r)
 	}
 }
 
