@@ -178,6 +178,7 @@ func (h *Handler) PostStudiesStudyIdAgreements(ctx *gin.Context, studyId uuid.UU
 		setError(ctx, types.NewNotFoundError("study not found"))
 		return
 	}
+	study := studies[0]
 
 	agreementType, err := h.agreements.AgreementTypeById(agreementId)
 	if err != nil {
@@ -185,7 +186,7 @@ func (h *Handler) PostStudiesStudyIdAgreements(ctx *gin.Context, studyId uuid.UU
 		return
 	}
 
-	if *agreementType == agreements.StudyOwnerType && studies[0].OwnerUserID != user.ID {
+	if *agreementType == agreements.StudyOwnerType && study.OwnerUserID != user.ID {
 		setError(ctx, types.NewErrInvalidObject("cannot sign study owner agreement if not the owner"))
 		return
 	}
@@ -197,8 +198,13 @@ func (h *Handler) PostStudiesStudyIdAgreements(ctx *gin.Context, studyId uuid.UU
 
 	switch *agreementType {
 	case agreements.StudyOwnerType:
-		if _, err := rbac.AddRole(user, rbac.InformationAssetOwner); err != nil {
+		if err := rbac.AddIAORole(user, study); err != nil {
 			setError(ctx, err, "Failed to assign IAO role")
+			return
+		}
+	case agreements.StudyAdministratorType:
+		if err := rbac.AddIAARole(user, study); err != nil {
+			setError(ctx, err, "Failed to assign IAA role")
 			return
 		}
 	}

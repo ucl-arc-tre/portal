@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/ucl-arc-tre/portal/internal/types"
 )
 
 const (
@@ -21,6 +22,32 @@ type StudyRole struct {
 
 func (s StudyRole) RoleName() RoleName {
 	return RoleName(fmt.Sprintf("%s%s%v%s%v", studyPrefix, objectRoleDelimiter, s.StudyID, objectRoleDelimiter, s.Name))
+}
+
+// Add the information asset owner role to a user, given a study
+func AddIAORole(user types.User, study types.Study) error {
+	if study.Owner.ID != user.ID {
+		return nil
+	}
+	approved, err := HasRole(user, ApprovedStaffResearcher)
+	if err != nil || !approved {
+		return err
+	}
+	_, err = AddRole(user, InformationAssetOwner)
+	return err
+}
+
+// Add the information asset administrator role to a user, given a study
+func AddIAARole(user types.User, study types.Study) error {
+	if !study.IsStudyAdmin(user) {
+		return nil
+	}
+	approved, err := HasRole(user, ApprovedStaffResearcher)
+	if err != nil || !approved {
+		return err
+	}
+	_, err = AddRole(user, InformationAssetAdministrator)
+	return err
 }
 
 func makeStudyOwnerRole(studyId uuid.UUID) StudyRole {
