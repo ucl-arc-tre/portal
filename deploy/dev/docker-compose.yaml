@@ -29,7 +29,7 @@ services:
 
   fake-redcap:
     # In-memory fake of the REDCap API (internal/testutils/fakeredcap).
-    image: golang:1.27.4-alpine
+    image: golang:1.27.5-alpine
     working_dir: /repo
     command: go run ./deploy/dev/fake-redcap
     volumes:
