@@ -88,45 +88,37 @@ func addTreOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
 	)
 }
 
-func addIgOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
-	mustAddPolicies(enforcer,
-		Policy{RoleName: IGOpsStaff, Resource: "/users", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id/training", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id/attributes", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/metrics", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/invite", Action: WriteAction},
+// Information governance (IG) policies for operations staff and IG administrators
+func igPolicies(roleName RoleName) []Policy {
+	return []Policy{
+		{RoleName: roleName, Resource: "/users", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/:id", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/:id/training", Action: WriteAction},
+		{RoleName: roleName, Resource: "/users/:id/attributes", Action: WriteAction},
+		{RoleName: roleName, Resource: "/users/metrics", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/invite", Action: WriteAction},
+		{RoleName: roleName, Resource: "/studies", Action: ReadAction},
+		{RoleName: roleName, Resource: "/assets", Action: ReadAction},
+		{RoleName: roleName, Resource: "/contracts", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/admin/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/admin/*", Action: WriteAction},
+		{RoleName: roleName, Resource: "/projects/tre/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/projects/dsh/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
+	}
+}
 
-		Policy{RoleName: IGOpsStaff, Resource: "/studies", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/assets", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/contracts", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/admin/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/admin/*", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/tre/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/dsh/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
-	)
+func addIgOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
+	mustAddPolicies(enforcer, igPolicies(IGOpsStaff)...)
 }
 
 func addIgAdminPolicy(enforcer *casbin.SyncedEnforcer) {
-	mustAddPolicies(enforcer,
-		Policy{RoleName: IGAdmin, Resource: "/users", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id/training", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id/attributes", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/metrics", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/invite", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/studies", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/assets", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/contracts", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/studies/*", Action: ReadAction},
+	policies := append(igPolicies(IGAdmin),
 		Policy{RoleName: IGAdmin, Resource: "/studies/*", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/tre/*", Action: ReadAction},
 		Policy{RoleName: IGAdmin, Resource: "/projects/tre/:id/pending-deletion", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/dsh/*", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
 	)
+	mustAddPolicies(enforcer, policies...)
 }
 
 func addDSHOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
