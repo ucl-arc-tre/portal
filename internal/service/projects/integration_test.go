@@ -36,6 +36,8 @@ func migrate(db *gorm.DB) error {
 		&types.Environment{},
 		&types.Project{},
 		&types.ProjectTRE{},
+		&types.ProjectDSH{},
+		&types.ProjectSensitiveRedcap{},
 		&types.ProjectTRERoleBinding{},
 		&types.ProjectTREUserConfig{},
 		&types.ProjectTREVMImage{},

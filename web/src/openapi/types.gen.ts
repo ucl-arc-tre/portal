@@ -693,7 +693,7 @@ export type EnvironmentName = 'ARC Trusted Research Environment' | 'Data Safe Ha
 /**
  * Base REDCap (Tier 3) project properties
  */
-export type ProjectSensitiveRedCapBase = {
+export type ProjectSensitiveRedcapBase = {
     /**
      * Description of the project
      */
@@ -715,7 +715,7 @@ export type ProjectSensitiveRedCapBase = {
 /**
  * Request payload for creating a new REDCap (Tier 3) project
  */
-export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcapRequest = ProjectSensitiveRedcapBase & {
     /**
      * Name of the project
      */
@@ -726,7 +726,7 @@ export type ProjectSensitiveRedCapRequest = ProjectSensitiveRedCapBase & {
     study_id: string;
 };
 
-export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
+export type ProjectSensitiveRedcap = ProjectSensitiveRedcapBase & {
     id: string;
     study_id: string;
     study_title: string;
@@ -738,9 +738,17 @@ export type ProjectSensitiveRedCap = ProjectSensitiveRedCapBase & {
     environment_name: EnvironmentName;
     name: string;
     status: ProjectSensitiveRedcapStatus;
+    /**
+     * Project ID created by REDCap. May not exist yet.
+     */
+    redcap_project_id?: number;
+    /**
+     * Whether the last REDCap deployment attempt failed.
+     */
+    last_deploy_failed: boolean;
 };
 
-export type ProjectSensitiveRedCapUpdate = ProjectSensitiveRedCapBase;
+export type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase;
 
 /**
  * A project with base details (environment-agnostic)
@@ -2730,13 +2738,13 @@ export type GetProjectsSensitiveredcapErrors = {
 };
 
 export type GetProjectsSensitiveredcapResponses = {
-    200: Array<ProjectSensitiveRedCap>;
+    200: Array<ProjectSensitiveRedcap>;
 };
 
 export type GetProjectsSensitiveredcapResponse = GetProjectsSensitiveredcapResponses[keyof GetProjectsSensitiveredcapResponses];
 
 export type PostProjectsSensitiveredcapData = {
-    body: ProjectSensitiveRedCapRequest;
+    body: ProjectSensitiveRedcapRequest;
     path?: never;
     query?: never;
     url: '/projects/sensitiveredcap';
@@ -2804,13 +2812,13 @@ export type GetProjectsSensitiveredcapByProjectIdErrors = {
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponses = {
-    200: ProjectSensitiveRedCap;
+    200: ProjectSensitiveRedcap;
 };
 
 export type GetProjectsSensitiveredcapByProjectIdResponse = GetProjectsSensitiveredcapByProjectIdResponses[keyof GetProjectsSensitiveredcapByProjectIdResponses];
 
 export type PutProjectsSensitiveredcapByProjectIdData = {
-    body: ProjectSensitiveRedCapUpdate;
+    body: ProjectSensitiveRedcapUpdate;
     path: {
         /**
          * Project UUID
@@ -2854,6 +2862,51 @@ export type PutProjectsSensitiveredcapByProjectIdResponses = {
 };
 
 export type PutProjectsSensitiveredcapByProjectIdResponse = PutProjectsSensitiveredcapByProjectIdResponses[keyof PutProjectsSensitiveredcapByProjectIdResponses];
+
+export type PostProjectsSensitiveredcapByProjectIdDeployData = {
+    body?: never;
+    path: {
+        /**
+         * Project UUID
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/sensitiveredcap/{projectId}/deploy';
+};
+
+export type PostProjectsSensitiveredcapByProjectIdDeployErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Project not found
+     */
+    404: unknown;
+    /**
+     * Project is not incomplete, is already being deployed, or is cooling down after a failure
+     */
+    406: unknown;
+    /**
+     * REDCap deployment failed. The project stays incomplete with last_deploy_failed set, and can be retried after a short cooldown.
+     *
+     */
+    500: unknown;
+    /**
+     * Unexpected error
+     */
+    default: unknown;
+};
+
+export type PostProjectsSensitiveredcapByProjectIdDeployResponses = {
+    /**
+     * Project deployed in REDCap
+     */
+    200: ProjectSensitiveRedcap;
+};
+
+export type PostProjectsSensitiveredcapByProjectIdDeployResponse = PostProjectsSensitiveredcapByProjectIdDeployResponses[keyof PostProjectsSensitiveredcapByProjectIdDeployResponses];
 
 export type GetAssetsData = {
     body?: never;

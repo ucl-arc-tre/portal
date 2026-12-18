@@ -24,3 +24,33 @@
   color: var(--ucl-accent);
   text-decoration: underline;
 }
+
+.alert {
+  margin-bottom: 1rem;
+}
+
+.dialog {
+  padding: 1rem 0.5rem;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.dialog h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dialog p {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

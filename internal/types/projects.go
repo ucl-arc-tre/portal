@@ -227,9 +227,11 @@ const (
 
 type ProjectSensitiveRedcap struct {
 	ModelAuditable
-	ProjectID   uuid.UUID                    `gorm:"not null;index"`
-	Description string                       `gorm:"not null;default:''"`
-	Status      ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete';index"`
+	ProjectID       uuid.UUID                    `gorm:"not null;index"`
+	Description     string                       `gorm:"not null;default:''"`
+	Status          ProjectSensitiveRedcapStatus `gorm:"not null;default:'incomplete';index"`
+	RedcapProjectID *int                         `gorm:"uniqueIndex"`
+	DeployFailedAt  *time.Time
 
 	// Relationships
 	Project     Project      `gorm:"foreignKey:ProjectID"`
@@ -240,6 +242,6 @@ type ProjectSensitiveRedcap struct {
 type ProjectSensitiveRedcapStatus string
 
 const (
-	ProjectSensitiveRedcapStatusIncomplete = "incomplete"
-	ProjectSensitiveRedcapStatusCreated    = "created"
+	ProjectSensitiveRedcapStatusIncomplete ProjectSensitiveRedcapStatus = "incomplete" // Not yet created in REDCap
+	ProjectSensitiveRedcapStatusDeployed   ProjectSensitiveRedcapStatus = "deployed"   // Created in REDCap; RedcapProjectID is set
 )

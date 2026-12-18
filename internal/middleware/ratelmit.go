@@ -6,11 +6,24 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-chi/httprate"
+	"github.com/rs/zerolog/log"
 	"github.com/ucl-arc-tre/portal/internal/config"
 )
 
+const (
+	webRequestsPerMinute = 300
+	// e2e tests make many requests in quick succession as the same user
+	webRequestsPerMinuteTesting = 3000
+)
+
+// Create per-user rate limiting middleware. The default limit is raised in dev/testing
 func NewWebRateLimit() gin.HandlerFunc {
-	defaultLimiter := httprate.NewRateLimiter(300, time.Minute)
+	requestsPerMinute := webRequestsPerMinute
+	if config.IsTesting() || config.IsDevDeploy() {
+		log.Warn().Msg("Web rate limit raised in development + testing")
+		requestsPerMinute = webRequestsPerMinuteTesting
+	}
+	defaultLimiter := httprate.NewRateLimiter(requestsPerMinute, time.Minute)
 	slowLimiter := httprate.NewRateLimiter(5, time.Minute)
 	slowPaths := config.RateLimitSlowPaths()
 

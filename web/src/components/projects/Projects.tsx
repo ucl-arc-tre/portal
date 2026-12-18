@@ -29,7 +29,7 @@ export default function Projects() {
   const [refreshToken, refreshAllProjects] = useReducer((x) => x + 1, 0);
   const router = useRouter();
 
-  const { userData, canSeeAllProjects, isApprovedStaffResearcher } = useAuth();
+  const { userData, canSeeAllProjects, isApprovedStaffResearcher, refreshAuth } = useAuth();
 
   // Studies the current user owns or is an administrator on, and can create Projects under (not just any study that might be visible to e.g. ops staff)
   const myApprovedStudies = studies?.filter(
@@ -98,6 +98,7 @@ export default function Projects() {
     router.push("/projects");
     fetchData();
     refreshAllProjects();
+    void refreshAuth();
   };
 
   const handleCancelCreate = () => {

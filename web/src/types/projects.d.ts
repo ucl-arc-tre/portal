@@ -1,8 +1,8 @@
-import { ProjectDsh, ProjectSensitiveRedCap, ProjectTre, ProjectTreMember, ProjectTreRoleName } from "@/openapi";
+import { ProjectDsh, ProjectSensitiveRedcap, ProjectTre, ProjectTreMember, ProjectTreRoleName } from "@/openapi";
 
 // Union type for all project types across environments
-// e.g. export type AnyProject = ProjectTre | ProjectDsh | ProjectSensitiveRedCap;
-type AnyProject = ProjectTre | ProjectDsh | ProjectSensitiveRedCap;
+// e.g. export type AnyProject = ProjectTre | ProjectDsh | ProjectSensitiveRedcap;
+type AnyProject = ProjectTre | ProjectDsh | ProjectSensitiveRedcap;
 
 // Union type for project members across environments (add more as needed)
 type AnyProjectMember = ProjectTreMember;

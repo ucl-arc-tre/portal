@@ -50,10 +50,10 @@ func parseManyUUID(values []string) ([]uuid.UUID, error) {
 	return uuids, nil
 }
 
-func (p ProjectSensitiveREDCapRequest) AssetUUIDs() ([]uuid.UUID, error) {
+func (p ProjectSensitiveRedcapRequest) AssetUUIDs() ([]uuid.UUID, error) {
 	return parseManyUUID(p.AssetIds)
 }
 
-func (p ProjectSensitiveREDCapUpdate) AssetUUIDs() ([]uuid.UUID, error) {
+func (p ProjectSensitiveRedcapUpdate) AssetUUIDs() ([]uuid.UUID, error) {
 	return parseManyUUID(p.AssetIds)
 }

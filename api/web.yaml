@@ -1116,7 +1116,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ProjectSensitiveREDCap"
+                  $ref: "#/components/schemas/ProjectSensitiveRedcap"
         "403":
           description: Forbidden
         "500":
@@ -1130,7 +1130,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectSensitiveREDCapRequest"
+              $ref: "#/components/schemas/ProjectSensitiveRedcapRequest"
       responses:
         "204":
           description: Sensitive REDCap project created successfully
@@ -1157,7 +1157,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProjectSensitiveREDCap"
+                $ref: "#/components/schemas/ProjectSensitiveRedcap"
         "403":
           description: Forbidden
         "404":
@@ -1175,7 +1175,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProjectSensitiveREDCapUpdate"
+              $ref: "#/components/schemas/ProjectSensitiveRedcapUpdate"
       responses:
         "204":
           description: Project updated successfully
@@ -1191,6 +1191,34 @@ paths:
           description: Project not found
         "500":
           description: Internal server error
+        default:
+          description: Unexpected error
+
+  /projects/sensitiveredcap/{projectId}/deploy:
+    post:
+      description: >
+        Deploy the project in REDCap through the REDCap API. Only allowed while the
+        project is incomplete. The call is synchronous: on success the project is
+        deployed and has a REDCap project ID.
+      parameters:
+        - $ref: "#/components/parameters/ProjectIdParam"
+      responses:
+        "200":
+          description: Project deployed in REDCap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectSensitiveRedcap"
+        "403":
+          description: Forbidden
+        "404":
+          description: Project not found
+        "406":
+          description: Project is not incomplete, is already being deployed, or is cooling down after a failure
+        "500":
+          description: >
+            REDCap deployment failed. The project stays incomplete with
+            last_deploy_failed set, and can be retried after a short cooldown.
         default:
           description: Unexpected error
 
@@ -2888,7 +2916,7 @@ components:
         - "Data Safe Haven"
         - "Sensitive REDCap"
 
-    ProjectSensitiveREDCapBase:
+    ProjectSensitiveRedcapBase:
       type: object
       description: Base REDCap (Tier 3) project properties
       required:
@@ -2916,11 +2944,11 @@ components:
           items:
             type: string
 
-    ProjectSensitiveREDCapRequest:
+    ProjectSensitiveRedcapRequest:
       type: object
       description: Request payload for creating a new REDCap (Tier 3) project
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
         - required:
             - name
             - study_id
@@ -2932,10 +2960,10 @@ components:
               type: string
               description: Unique identifier of the study to which the project belongs
 
-    ProjectSensitiveREDCap:
+    ProjectSensitiveRedcap:
       type: object
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
         - required:
             - id
             - study_id
@@ -2943,6 +2971,7 @@ components:
             - environment_name
             - name
             - status
+            - last_deploy_failed
           properties:
             id:
               type: string
@@ -2963,11 +2992,17 @@ components:
               type: string
             status:
               $ref: "#/components/schemas/ProjectSensitiveRedcapStatus"
+            redcap_project_id:
+              type: integer
+              description: Project ID created by REDCap. May not exist yet.
+            last_deploy_failed:
+              type: boolean
+              description: Whether the last REDCap deployment attempt failed.
 
-    ProjectSensitiveREDCapUpdate:
+    ProjectSensitiveRedcapUpdate:
       type: object
       allOf:
-        - $ref: "#/components/schemas/ProjectSensitiveREDCapBase"
+        - $ref: "#/components/schemas/ProjectSensitiveRedcapBase"
 
     Project:
       type: object

@@ -1422,8 +1422,8 @@ type ProjectDSHRole string
 // ProjectDSHStatus defines model for ProjectDSHStatus.
 type ProjectDSHStatus string
 
-// ProjectSensitiveREDCap defines model for ProjectSensitiveREDCap.
-type ProjectSensitiveREDCap struct {
+// ProjectSensitiveRedcap defines model for ProjectSensitiveRedcap.
+type ProjectSensitiveRedcap struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1434,21 +1434,27 @@ type ProjectSensitiveREDCap struct {
 	Description     string          `json:"description"`
 	EnvironmentName EnvironmentName `json:"environment_name"`
 	Id              string          `json:"id"`
-	Name            string          `json:"name"`
+
+	// LastDeployFailed Whether the last REDCap deployment attempt failed.
+	LastDeployFailed bool   `json:"last_deploy_failed"`
+	Name             string `json:"name"`
 
 	// ProjectDshIds List of DSH project identifiers to link to this redcap project
 	ProjectDshIds []string `json:"project_dsh_ids"`
 
 	// ProjectTreIds List of TRE project identifiers to link to this redcap project
-	ProjectTreIds []string                     `json:"project_tre_ids"`
-	Status        ProjectSensitiveRedcapStatus `json:"status"`
-	StudyId       string                       `json:"study_id"`
-	StudyOwner    *UserDataSummary             `json:"study_owner,omitempty"`
-	StudyTitle    string                       `json:"study_title"`
+	ProjectTreIds []string `json:"project_tre_ids"`
+
+	// RedcapProjectId Project ID created by REDCap. May not exist yet.
+	RedcapProjectId *int                         `json:"redcap_project_id,omitempty"`
+	Status          ProjectSensitiveRedcapStatus `json:"status"`
+	StudyId         string                       `json:"study_id"`
+	StudyOwner      *UserDataSummary             `json:"study_owner,omitempty"`
+	StudyTitle      string                       `json:"study_title"`
 }
 
-// ProjectSensitiveREDCapBase Base REDCap (Tier 3) project properties
-type ProjectSensitiveREDCapBase struct {
+// ProjectSensitiveRedcapBase Base REDCap (Tier 3) project properties
+type ProjectSensitiveRedcapBase struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1462,8 +1468,8 @@ type ProjectSensitiveREDCapBase struct {
 	ProjectTreIds []string `json:"project_tre_ids"`
 }
 
-// ProjectSensitiveREDCapRequest Request payload for creating a new REDCap (Tier 3) project
-type ProjectSensitiveREDCapRequest struct {
+// ProjectSensitiveRedcapRequest Request payload for creating a new REDCap (Tier 3) project
+type ProjectSensitiveRedcapRequest struct {
 	// AssetIds List of asset identifiers to link to this project (can be empty)
 	AssetIds []string `json:"asset_ids"`
 
@@ -1483,11 +1489,11 @@ type ProjectSensitiveREDCapRequest struct {
 	StudyId string `json:"study_id"`
 }
 
-// ProjectSensitiveREDCapUpdate Base REDCap (Tier 3) project properties
-type ProjectSensitiveREDCapUpdate = ProjectSensitiveREDCapBase
-
 // ProjectSensitiveRedcapStatus defines model for ProjectSensitiveRedcapStatus.
 type ProjectSensitiveRedcapStatus string
+
+// ProjectSensitiveRedcapUpdate Base REDCap (Tier 3) project properties
+type ProjectSensitiveRedcapUpdate = ProjectSensitiveRedcapBase
 
 // ProjectTRE A TRE project with base project details and environment-specific data
 type ProjectTRE struct {
@@ -2199,10 +2205,10 @@ type PostProfileAgreementsJSONRequestBody = AgreementConfirmation
 type PostProfileTrainingJSONRequestBody = ProfileTrainingUpdate
 
 // PostProjectsSensitiveredcapJSONRequestBody defines body for PostProjectsSensitiveredcap for application/json ContentType.
-type PostProjectsSensitiveredcapJSONRequestBody = ProjectSensitiveREDCapRequest
+type PostProjectsSensitiveredcapJSONRequestBody = ProjectSensitiveRedcapRequest
 
 // PutProjectsSensitiveredcapProjectIdJSONRequestBody defines body for PutProjectsSensitiveredcapProjectId for application/json ContentType.
-type PutProjectsSensitiveredcapProjectIdJSONRequestBody = ProjectSensitiveREDCapUpdate
+type PutProjectsSensitiveredcapProjectIdJSONRequestBody = ProjectSensitiveRedcapUpdate
 
 // PostProjectsTreJSONRequestBody defines body for PostProjectsTre for application/json ContentType.
 type PostProjectsTreJSONRequestBody = ProjectTRERequest
@@ -2347,6 +2353,9 @@ type ServerInterface interface {
 
 	// (PUT /projects/sensitiveredcap/{projectId})
 	PutProjectsSensitiveredcapProjectId(c *gin.Context, projectId ProjectIdParam)
+
+	// (POST /projects/sensitiveredcap/{projectId}/deploy)
+	PostProjectsSensitiveredcapProjectIdDeploy(c *gin.Context, projectId ProjectIdParam)
 
 	// (GET /projects/tre)
 	GetProjectsTre(c *gin.Context)
@@ -3089,6 +3098,31 @@ func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Co
 	}
 
 	siw.Handler.PutProjectsSensitiveredcapProjectId(c, projectId)
+}
+
+// PostProjectsSensitiveredcapProjectIdDeploy operation middleware
+func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdDeploy(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "projectId" -------------
+	var projectId ProjectIdParam
+
+	err = runtime.BindStyledParameterWithOptions("simple", "projectId", c.Param("projectId"), &projectId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter projectId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostProjectsSensitiveredcapProjectIdDeploy(c, projectId)
 }
 
 // GetProjectsTre operation middleware
@@ -4547,6 +4581,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/projects/sensitiveredcap", wrapper.PostProjectsSensitiveredcap)
 	router.GET(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.GetProjectsSensitiveredcapProjectId)
 	router.PUT(options.BaseURL+"/projects/sensitiveredcap/:projectId", wrapper.PutProjectsSensitiveredcapProjectId)
+	router.POST(options.BaseURL+"/projects/sensitiveredcap/:projectId/deploy", wrapper.PostProjectsSensitiveredcapProjectIdDeploy)
 	router.GET(options.BaseURL+"/assets", wrapper.GetAssets)
 	router.GET(options.BaseURL+"/studies/:studyId/assets", wrapper.GetStudiesStudyIdAssets)
 	router.POST(options.BaseURL+"/studies/:studyId/assets", wrapper.PostStudiesStudyIdAssets)

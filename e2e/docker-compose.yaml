@@ -11,6 +11,7 @@ services:
     depends_on:
       - postgres
       - s3
+      - fake-redcap
 
   s3:
     image: chrislusf/seaweedfs
@@ -20,6 +21,13 @@ services:
       AWS_SECRET_ACCESS_KEY: s3 # pragma: allowlist secret
     volumes:
       - ./../deploy/dev/s3/entrypoint.sh:/entrypoint.sh:ro
+
+  fake-redcap:
+    image: golang:1.27.4-alpine
+    working_dir: /repo
+    command: go run ./deploy/dev/fake-redcap
+    volumes:
+      - ../:/repo:ro
 
   oauth2-proxy:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.2
