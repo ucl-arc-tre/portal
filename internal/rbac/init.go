@@ -26,27 +26,24 @@ func seedPolicies(enforcer *casbin.SyncedEnforcer) {
 }
 
 func addBasePolicies(enforcer *casbin.SyncedEnforcer) {
-	policies := []Policy{
-		{RoleName: Base, Resource: "/auth", Action: ReadAction},
-		{RoleName: Base, Resource: "/notifications", Action: ReadAction},
-		{RoleName: Base, Resource: "/notifications/:id", Action: WriteAction},
-		{RoleName: Base, Resource: "/notifications/:id/read", Action: WriteAction},
-		{RoleName: Base, Resource: "/notifications/read", Action: WriteAction},
-		{RoleName: Base, Resource: "/profile", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile", Action: WriteAction},
-		{RoleName: Base, Resource: "/agreements/approved-researcher", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements/:agreementId", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements", Action: WriteAction},
-		{RoleName: Base, Resource: "/profile/training", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/training", Action: WriteAction},
-		{RoleName: Base, Resource: "/projects", Action: ReadAction},
-		{RoleName: Base, Resource: "/logout", Action: ReadAction},
-		{RoleName: Base, Resource: "/feedback", Action: WriteAction},
-	}
-	for _, policy := range policies {
-		mustAddPolicies(enforcer, policy)
-	}
+	mustAddPolicies(enforcer,
+		Policy{RoleName: Base, Resource: "/auth", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/notifications", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/notifications/:id", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/notifications/:id/read", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/notifications/read", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/profile", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/agreements/approved-researcher", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements/:agreementId", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/profile/training", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/training", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/projects", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/logout", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/feedback", Action: WriteAction},
+	)
 }
 
 func addApprovedResearcherPolicies(enforcer *casbin.SyncedEnforcer) {
@@ -57,7 +54,9 @@ func addApprovedResearcherPolicies(enforcer *casbin.SyncedEnforcer) {
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/studies", Action: WriteAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/agreements/study-owner", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/agreements/study-administrator", Action: ReadAction},
+
 		Policy{RoleName: InformationAssetOwner, Resource: "/users/invite", Action: WriteAction},
+
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/users/lookup", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/projects/tre", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/projects/tre", Action: WriteAction},
