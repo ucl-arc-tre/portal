@@ -351,7 +351,7 @@ func TestIntegration_RedcapAccess(t *testing.T) {
 	access, err := svc.RedcapAccess()
 
 	require.NoError(t, err)
-	assert.Equal(t, map[string][]int{
+	assert.Equal(t, TRERedcapAccess{
 		"tremulti":   {12, 15}, // linked to pids 15 and 12 (inserted in that order): sorted
 		"treshared":  {12},     // pid 12 is also linked here: one REDCap project → many TRE projects
 		"trenolinks": {},       // live but unlinked: present with an empty list
