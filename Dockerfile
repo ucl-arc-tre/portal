@@ -19,11 +19,11 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # Whole repo should be mounted in under /repo
 FROM golang:1.27.4-alpine AS api-dev
 
-RUN go install github.com/air-verse/air@latest
+RUN go install github.com/air-verse/air@v1.67.4
 
 WORKDIR /repo
 ENV GIN_MODE="debug"
-CMD ["air", "--build.cmd", "go build -o bin/api cmd/api/main.go", "--build.entrypoint", "./bin/api", "--build.exclude_dir", "web,bin,deploy,tmp,e2e,docs"]
+CMD ["air", "--build.cmd", "go build -o bin/api cmd/api/main.go", "--build.entrypoint", "./bin/api", "--build.exclude_dir", "web,bin,deploy,tmp,e2e,docs", "--build.poll", "true", "--build.poll_interval", "500"]
 
 # -------------------------------------------
 # Whole repo should be mounted in under /repo
