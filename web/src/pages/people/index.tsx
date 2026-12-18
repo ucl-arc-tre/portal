@@ -17,6 +17,7 @@ export default function PeoplePage() {
     isAdmin,
     isTreOpsStaff,
     isIAO,
+    isIAA,
     isDshOpsStaff: isDSHOpsStaff,
   } = useAuth();
 
@@ -42,7 +43,7 @@ export default function PeoplePage() {
       />
 
       <PageHeader title="People" />
-      {(isAdmin || isIAO || isIGStaff) && (
+      {(isAdmin || isIAO || isIGStaff || isIAA) && (
         <div className={styles.actions}>
           <ExternalInvite />
         </div>

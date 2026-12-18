@@ -56,6 +56,7 @@ func addApprovedResearcherPolicies(enforcer *casbin.SyncedEnforcer) {
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/agreements/study-administrator", Action: ReadAction},
 
 		Policy{RoleName: InformationAssetOwner, Resource: "/users/invite", Action: WriteAction},
+		Policy{RoleName: InformationAssetAdministrator, Resource: "/users/invite", Action: WriteAction},
 
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/users/lookup", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/projects/tre", Action: ReadAction},

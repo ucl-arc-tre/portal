@@ -14,6 +14,7 @@ type AuthCtxValue = {
   isApprovedStaffResearcher: boolean;
   isAdmin: boolean;
   isIAO: boolean;
+  isIAA: boolean;
   isDshOpsStaff: boolean;
   canSeeAllStudies: boolean;
   canSeeAllProjects: boolean;
@@ -30,6 +31,7 @@ const AuthCtx = createContext<AuthCtxValue>({
   isTreOpsStaff: false,
   isApprovedStaffResearcher: false,
   isIAO: false,
+  isIAA: false,
   isAdmin: false,
   isDshOpsStaff: false,
   canSeeAllStudies: false,
@@ -54,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isApprovedResearcher = userData?.roles.includes("approved-researcher") ?? false;
   const isApprovedStaffResearcher = userData?.roles.includes("approved-staff-researcher") ?? false;
   const isIAO = userData?.roles.includes("information-asset-owner") ?? false;
+  const isIAA = userData?.roles.includes("information-asset-administrator") ?? false;
   const canSeeAllStudies = isIGStaff || isIGAdmin || isTreOpsStaff || isDshOpsStaff || isAdmin;
   const canSeeAllProjects = isIGStaff || isIGAdmin || isTreOpsStaff || isDshOpsStaff || isAdmin;
   const isProjectOwner = (projectId: string) =>
@@ -103,6 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isTreOpsStaff,
         isApprovedStaffResearcher,
         isIAO,
+        isIAA,
         isDshOpsStaff,
         canSeeAllStudies,
         canSeeAllProjects,
