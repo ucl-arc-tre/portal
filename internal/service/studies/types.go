@@ -5,7 +5,6 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/ucl-arc-tre/portal/internal/graceful"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
 	"github.com/ucl-arc-tre/portal/internal/types"
 	"gorm.io/gorm"
@@ -60,5 +59,8 @@ func (s *StudyTransaction) Rollback() {
 }
 
 func (s *StudyTransaction) RollbackOnPanic() {
-	graceful.RollbackTransactionOnPanic(s.db)
+	if r := recover(); r != nil {
+		s.Rollback()
+		panic(r)
+	}
 }

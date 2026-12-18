@@ -262,7 +262,9 @@ func TestIntegration_DeployProjectSensitiveRedcapInRedcap_PanicLeavesProjectDepl
 	f.mock.On("CreateProject", mock.Anything, mock.Anything).
 		Run(func(mock.Arguments) { panic("interrupted") }).Return(0, nil).Once()
 
-	_, _ = f.deploy()
+	require.PanicsWithValue(t, "interrupted", func() {
+		_, _ = f.deploy()
+	})
 	assert.Equal(t, types.ProjectSensitiveRedcapStatusIncomplete, f.reload(t).Status)
 
 	// The lock was released, so the project can be deployed
