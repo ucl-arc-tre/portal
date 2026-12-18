@@ -304,3 +304,58 @@ func TestIntegration_Projects_IncludesSensitiveRedcapStatus(t *testing.T) {
 	assert.Equal(t, string(environments.SensitiveRedCap), projects[0].EnvironmentName)
 	assert.Equal(t, string(types.ProjectSensitiveRedcapStatusDeployed), projects[0].Status)
 }
+
+func TestIntegration_RedcapAccess(t *testing.T) {
+	svc, study, creator, treEnv, _ := setupProjectTRETest(t)
+	db := svc.db
+
+	redcapEnv := types.Environment{Name: environments.SensitiveRedCap, Tier: 3}
+	require.NoError(t, db.Create(&redcapEnv).Error)
+
+	createRedcapProject := func(name string, status types.ProjectSensitiveRedcapStatus, pid *int, linkedTREs ...*types.ProjectTRE) types.ProjectSensitiveRedcap {
+		t.Helper()
+		project := types.Project{Name: name, StudyID: study.ID, CreatorUserID: creator.ID, EnvironmentID: redcapEnv.ID}
+		require.NoError(t, db.Create(&project).Error)
+		row := types.ProjectSensitiveRedcap{ProjectID: project.ID, Status: status, RedcapProjectID: pid}
+		require.NoError(t, db.Create(&row).Error)
+		if len(linkedTREs) > 0 {
+			require.NoError(t, db.Model(&row).Association("ProjectsTRE").Append(linkedTREs))
+		}
+		return row
+	}
+	deployed := types.ProjectSensitiveRedcapStatusDeployed
+
+	// Live TRE projects
+	treMulti := createTREProject(t, db, "tremulti", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	treShared := createTREProject(t, db, "treshared", study, creator, treEnv, types.ProjectTREStatusPendingCreation)
+	createTREProject(t, db, "trenolinks", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	trePendDel := createTREProject(t, db, "trependdel", study, creator, treEnv, types.ProjectTREStatusPendingDeletion)
+
+	// TRE projects that are not live
+	treIncomplete := createTREProject(t, db, "treincomplete", study, creator, treEnv, types.ProjectTREStatusIncomplete)
+	treDeleted := createTREProject(t, db, "tredeleted", study, creator, treEnv, types.ProjectTREStatusDeleted)
+	treSoftDeleted := createTREProject(t, db, "tresoftdeleted", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	require.NoError(t, db.Where("id = ?", treSoftDeleted.ProjectID).Delete(&types.Project{}).Error)
+
+	// Deployed REDCap projects granting access; pid 15 is inserted first to check sorting
+	createRedcapProject("redcap15", deployed, new(15), treMulti, trePendDel)
+	createRedcapProject("redcap12", deployed, new(12), treMulti, treShared, treIncomplete, treDeleted, treSoftDeleted)
+
+	// REDCap projects that must not grant access
+	createRedcapProject("redcapincomplete", types.ProjectSensitiveRedcapStatusIncomplete, nil, treMulti)
+	softDeletedRow := createRedcapProject("redcapsoftdeletedrow", deployed, new(99), treMulti)
+	require.NoError(t, db.Delete(&softDeletedRow).Error)
+	softDeletedProject := createRedcapProject("redcapsoftdeletedproject", deployed, new(98), treShared)
+	require.NoError(t, db.Where("id = ?", softDeletedProject.ProjectID).Delete(&types.Project{}).Error)
+
+	access, err := svc.RedcapAccess()
+
+	require.NoError(t, err)
+	assert.Equal(t, map[string][]int{
+		"tremulti":   {12, 15}, // linked to pids 15 and 12 (inserted in that order): sorted
+		"treshared":  {12},     // pid 12 is also linked here: one REDCap project → many TRE projects
+		"trenolinks": {},       // live but unlinked: present with an empty list
+		"trependdel": {15},     // pending-deletion is still live
+	}, access)
+	assert.NotNil(t, access["trenolinks"], "unlinked TRE projects must get a non-nil empty list")
+}
