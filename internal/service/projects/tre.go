@@ -393,6 +393,14 @@ func (s *Service) AllProjectTREs() ([]types.ProjectTRE, error) {
 		Preload("Project.Study.StudyAdmins.User").
 		Preload("UserConfigs.User").
 		Preload("UserConfigs.DesktopImage").
+		Scopes(liveProjectTREs).
+		Find(&projectTREs).Error
+
+	return projectTREs, types.NewErrFromGorm(err, "failed to retrieve project TREs")
+}
+
+func liveProjectTREs(db *gorm.DB) *gorm.DB {
+	return db.
 		Joins("join projects on projects.id = project_tres.project_id").
 		Joins("join environments on environments.id = projects.environment_id").
 		Where("environments.name = ?", environments.TRE).
@@ -401,10 +409,7 @@ func (s *Service) AllProjectTREs() ([]types.ProjectTRE, error) {
 			types.ProjectTREStatusPendingCreation,
 			types.ProjectTREStatusDeployed,
 			types.ProjectTREStatusPendingDeletion,
-		}).
-		Find(&projectTREs).Error
-
-	return projectTREs, types.NewErrFromGorm(err, "failed to retrieve project TREs")
+		})
 }
 
 // retrieves a single TRE project by ID with all related data
@@ -1053,7 +1058,6 @@ func (s *Service) ImportProjectTRE(data openapi.ProjectTREImport) error {
 			Platform:                      types.ProjectTREPlatform(data.Platform),
 		}).
 		FirstOrCreate(&projectTRE).Error
-
 	if err != nil {
 		tx.Rollback()
 		return types.NewErrFromGorm(err, "failed to create tre project")
