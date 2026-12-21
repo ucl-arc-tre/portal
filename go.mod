@@ -1,6 +1,6 @@
 module github.com/ucl-arc-tre/portal
 
-go 1.27.5
+go 1.27.0
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0
