@@ -43,7 +43,6 @@ func (s *Service) RedcapAccess() (TRERedcapAccess, error) {
 
 	for _, v := range out {
 		slices.Sort(v)
-		slices.Compact(v)
 	}
 
 	return out, types.NewErrFromGorm(err, "failed to retrieve REDCap Access")
