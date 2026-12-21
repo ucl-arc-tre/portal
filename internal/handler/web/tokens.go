@@ -1,6 +1,7 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -13,22 +14,19 @@ import (
 )
 
 func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openapi.GetTokensEnvironmentParamsEnvironment) {
-	environmentName := types.EnvironmentName("")
-	switch environmentParam {
-	case openapi.GetTokensEnvironmentParamsEnvironmentTre:
-		environmentName = environments.TRE
-	case openapi.GetTokensEnvironmentParamsEnvironmentDsh:
-		environmentName = environments.DSH
+	environmentName, _, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
-
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
 	}
-	tokens, err := h.tokens.AllEnvironment(dshId)
+	tokens, err := h.tokens.AllEnvironment(environmentId)
 	if err != nil {
-		setError(ctx, err, "Failed to get DSH API tokens")
+		setError(ctx, err, "Failed to get environment API tokens")
 		return
 	}
 	response := []openapi.Token{}
@@ -52,18 +50,12 @@ func (h *Handler) PostTokensEnvironment(
 	if err := bindJSONOrSetError(ctx, &request); err != nil {
 		return
 	}
-
-	environmentName := types.EnvironmentName("")
-	scopes := []string{}
-	switch environmentParam {
-	case openapi.PostTokensEnvironmentParamsEnvironmentTre:
-		environmentName = environments.TRE
-		scopes = []string{"tre:r", "tre:w"} // defined by the OpenAPI schema
-	case openapi.PostTokensEnvironmentParamsEnvironmentDsh:
-		environmentName = environments.DSH
-		scopes = []string{"dsh:r", "dsh:w"} // defined by the OpenAPI schema
+	environmentName, scopes, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
@@ -73,11 +65,11 @@ func (h *Handler) PostTokensEnvironment(
 		Name:           request.Name,
 		ExpiresAt:      time.Now().Add(time.Duration(request.ValidForDays) * 24 * time.Hour),
 		CreatorUserID:  user.ID,
-		EnvironmentID:  dshId,
+		EnvironmentID:  environmentId,
 	}
 	tokenWithValue, err := h.tokens.Create(token, scopes)
 	if err != nil {
-		setError(ctx, err, "Failed to get DSH API tokens")
+		setError(ctx, err, "Failed to create API token")
 		return
 	}
 	ctx.Header("Cache-Control", "no-store")
@@ -95,26 +87,37 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 	environmentParam openapi.DeleteTokensEnvironmentTokenIdParamsEnvironment,
 	tokenId string,
 ) {
-	environmentName := types.EnvironmentName("")
-	switch environmentParam {
-	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentTre:
-		environmentName = environments.TRE
-	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh:
-		environmentName = environments.DSH
+	environmentName, _, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
 
 	tokenUUID, err := parseUUIDOrSetError(ctx, tokenId)
 	if err != nil {
 		return
 	}
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
 	}
-	if err := h.tokens.Delete(tokenUUID, dshId); err != nil {
+	if err := h.tokens.Delete(tokenUUID, environmentId); err != nil {
 		setError(ctx, err, "Failed to delete token")
 		return
 	}
 	ctx.Status(http.StatusNoContent)
+}
+
+func tokenEnvironment(environment string) (types.EnvironmentName, []string, error) {
+	switch environment {
+	case "tre":
+		return environments.TRE, []string{"tre:r", "tre:w"}, nil
+	case "dsh":
+		return environments.DSH, []string{"dsh:r", "dsh:w"}, nil
+	case "redcap":
+		return environments.SensitiveRedCap, []string{"redcap:r"}, nil
+	default:
+		return "", nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid environment: %v", environment))
+	}
 }
