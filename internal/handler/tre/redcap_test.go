@@ -88,8 +88,8 @@ func TestIfNoneMatch(t *testing.T) {
 		header string
 		want   bool
 	}{
-		{"empty", `""`, false},
-		{"weak exaxt", `W/"abc"`, true},
+		{"empty", "", false},
+		{"weak exact", `W/"abc"`, true},
 		{"strong form", `"abc"`, true},
 		{"list match", `"x", W/"abc"`, true},
 		{"list no spaces", `"x",W/"abc"`, true},
