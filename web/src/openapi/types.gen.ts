@@ -1005,7 +1005,7 @@ export type NotificationIdParam = string;
 /**
  * Short environment name
  */
-export type EnvironmentParam = 'dsh' | 'tre';
+export type EnvironmentParam = 'dsh' | 'tre' | 'redcap';
 
 /**
  * user details to lookup by in entra. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
@@ -1371,7 +1371,7 @@ export type GetTokensByEnvironmentData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre';
+        environment: 'dsh' | 'tre' | 'redcap';
     };
     query?: never;
     url: '/tokens/{environment}';
@@ -1400,7 +1400,7 @@ export type PostTokensByEnvironmentData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre';
+        environment: 'dsh' | 'tre' | 'redcap';
     };
     query?: never;
     url: '/tokens/{environment}';
@@ -1429,7 +1429,7 @@ export type DeleteTokensByEnvironmentByTokenIdData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre';
+        environment: 'dsh' | 'tre' | 'redcap';
         /**
          * ID of the token to be updated
          */
