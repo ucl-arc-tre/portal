@@ -25,8 +25,8 @@ func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAcce
 		return
 	}
 
-	projects := toApiRedcapAccessProjects(access)
-	etag, err := redcapAccessETag(projects)
+	entries := toApiRedcapAccessProjects(access)
+	etag, err := redcapAccessETag(entries)
 	if err != nil {
 		log.Err(err).Msg("Failed to compute ETag")
 		ctx.Status(http.StatusInternalServerError)
@@ -34,7 +34,7 @@ func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAcce
 	}
 
 	ctx.Header("ETag", etag)
-	ctx.Header("Cache-control", "no-cache")
+	ctx.Header("Cache-Control", "no-cache")
 	notModified := params.IfNoneMatch != nil && ifNoneMatch(*params.IfNoneMatch, etag)
 
 	log.Debug().
@@ -49,11 +49,11 @@ func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAcce
 	}
 	ctx.JSON(http.StatusOK, openapi.RedcapAccess{
 		GeneratedAt: time.Now().UTC().Format(config.TimeFormat),
-		Projects:    projects,
+		Projects:    entries,
 	})
 }
 
-func toApiRedcapAccessProjects(access projects.TRERedcapAccess) []openapi.RedcapAccessProject {
+func toApiRedcapAccessProjects(access projects.ProjectTRERedcapAccess) []openapi.RedcapAccessProject {
 	out := []openapi.RedcapAccessProject{}
 	for name, pids := range access {
 		if pids == nil {

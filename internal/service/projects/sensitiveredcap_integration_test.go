@@ -343,6 +343,7 @@ func TestIntegration_RedcapAccess(t *testing.T) {
 
 	// REDCap projects that must not grant access
 	createRedcapProject("redcapincomplete", types.ProjectSensitiveRedcapStatusIncomplete, nil, treMulti)
+	createRedcapProject("redcapincompletewithpid", types.ProjectSensitiveRedcapStatusIncomplete, new(77), treMulti)
 	softDeletedRow := createRedcapProject("redcapsoftdeletedrow", deployed, new(99), treMulti)
 	require.NoError(t, db.Delete(&softDeletedRow).Error)
 	softDeletedProject := createRedcapProject("redcapsoftdeletedproject", deployed, new(98), treShared)
@@ -351,7 +352,7 @@ func TestIntegration_RedcapAccess(t *testing.T) {
 	access, err := svc.RedcapAccess()
 
 	require.NoError(t, err)
-	assert.Equal(t, TRERedcapAccess{
+	assert.Equal(t, ProjectTRERedcapAccess{
 		"tremulti":   {12, 15}, // linked to pids 15 and 12 (inserted in that order): sorted
 		"treshared":  {12},     // pid 12 is also linked here: one REDCap project → many TRE projects
 		"trenolinks": {},       // live but unlinked: present with an empty list
