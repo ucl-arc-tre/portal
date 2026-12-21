@@ -99,7 +99,7 @@ func TestIfNoneMatch(t *testing.T) {
 		{"prefix only", `W/"ab"`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			assert.Equal(t, tc.want, ifNoneMtatch(tc.header, etag))
+			assert.Equal(t, tc.want, ifNoneMatch(tc.header, etag))
 		})
 	}
 }

@@ -6,12 +6,52 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/rs/zerolog/log"
+	"github.com/ucl-arc-tre/portal/internal/config"
 	openapi "github.com/ucl-arc-tre/portal/internal/openapi/tre"
 	"github.com/ucl-arc-tre/portal/internal/service/projects"
 )
+
+func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAccessParams) {
+	access, err := h.projects.RedcapAccess()
+	if err != nil {
+		setError(ctx, err)
+		return
+	}
+
+	projects := toApiRedcapAccessProjects(access)
+	etag, err := redcapAccessETag(projects)
+	if err != nil {
+		log.Err(err).Msg("Failed to compute ETag")
+		ctx.Status(http.StatusInternalServerError)
+		return
+	}
+
+	ctx.Header("ETag", etag)
+	ctx.Header("Cache-control", "no-cache")
+	notModified := params.IfNoneMatch != nil && ifNoneMatch(*params.IfNoneMatch, etag)
+
+	log.Debug().
+		Int("projects", len(access)).
+		Str("etag", etag).
+		Bool("notModified", notModified).
+		Msg("Serving REDCap access list")
+
+	if notModified {
+		ctx.Status(http.StatusNotModified)
+		return
+	}
+	ctx.JSON(http.StatusOK, openapi.RedcapAccess{
+		GeneratedAt: time.Now().UTC().Format(config.TimeFormat),
+		Projects:    projects,
+	})
+}
 
 func toApiRedcapAccessProjects(access projects.TRERedcapAccess) []openapi.RedcapAccessProject {
 	out := []openapi.RedcapAccessProject{}
@@ -42,7 +82,7 @@ func redcapAccessETag(entries []openapi.RedcapAccessProject) (string, error) {
 // ifNoneMatch reports whether an If-None-Match header value matches etag.
 // It uses the weak comparison RFC 9110 §13.1.2 requires: a W/ prefix is
 // ignored on both sides, and the quoted values must be equal.
-func ifNoneMtatch(header string, etag string) bool {
+func ifNoneMatch(header string, etag string) bool {
 	header = strings.TrimSpace(header)
 	if header == "" {
 		return false
