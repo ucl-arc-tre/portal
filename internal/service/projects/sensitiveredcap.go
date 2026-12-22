@@ -107,6 +107,12 @@ func (s *Service) CreateProjectSensitiveRedcap(creator types.User, studyId uuid.
 		tx.Rollback()
 		return err
 	}
+	if len(linkableProjects.TRE) > 0 || len(linkableProjects.DSH) > 0 {
+		if err := audit.LogProjectSensitiveRedcapLinks(tx, creator, project, linkableProjects.TRE, linkableProjects.DSH); err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
 	if _, err := rbac.AddProjectSensitiveRedcapOwnerRole(study.ID, project.ID); err != nil {
 		tx.Rollback()
 		return err
@@ -120,7 +126,7 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 		return err
 	}
 	var existing types.ProjectSensitiveRedcap
-	if result := s.db.Preload("Project.Study").Where("project_id = ?", projectId).Find(&existing); result.Error != nil {
+	if result := s.db.Preload("Project.Study").Preload("ProjectsTRE").Preload("ProjectsDSH").Where("project_id = ?", projectId).Find(&existing); result.Error != nil {
 		return types.NewErrFromGorm(result.Error, "failed to get existing sensitive redcap project")
 	} else if result.RowsAffected == 0 {
 		return types.NewNotFoundError("failed to find sensitive redcap project")
@@ -142,6 +148,8 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 		tx.Rollback()
 		return err
 	}
+	linksChanged := !sameLinkedProjects(existing.ProjectsTRE, linkableProjects.TRE, func(p types.ProjectTRE) uuid.UUID { return p.ID }) ||
+		!sameLinkedProjects(existing.ProjectsDSH, linkableProjects.DSH, func(p types.ProjectDSH) uuid.UUID { return p.ID })
 	if err := tx.Model(&existing).Omit("ProjectsTRE.*").Association("ProjectsTRE").Replace(linkableProjects.TRE); err != nil {
 		tx.Rollback()
 		return types.NewErrFromGorm(err, "failed to update linked TRE projects")
@@ -149,6 +157,12 @@ func (s *Service) UpdateProjectSensitiveRedcap(updater types.User, projectId uui
 	if err := tx.Model(&existing).Omit("ProjectsDSH.*").Association("ProjectsDSH").Replace(linkableProjects.DSH); err != nil {
 		tx.Rollback()
 		return types.NewErrFromGorm(err, "failed to update linked DSH projects")
+	}
+	if linksChanged {
+		if err := audit.LogProjectSensitiveRedcapLinks(tx, updater, existing.Project, linkableProjects.TRE, linkableProjects.DSH); err != nil {
+			tx.Rollback()
+			return err
+		}
 	}
 	if err := tx.Model(&existing).Update("description", data.Description).Error; err != nil {
 		tx.Rollback()
@@ -278,7 +292,7 @@ func (s *Service) redcapLinkableProjects(tx *gorm.DB, user types.User, studyId u
 		return projects, err
 	}
 	if len(treIDs) > 0 {
-		if err := tx.Where("project_id IN ?", treIDs).Find(&projects.TRE).Error; err != nil {
+		if err := tx.Preload("Project").Where("project_id IN ?", treIDs).Find(&projects.TRE).Error; err != nil {
 			return projects, types.NewErrFromGorm(err, "failed to load linked TRE projects")
 		}
 	}
@@ -290,7 +304,7 @@ func (s *Service) redcapLinkableProjects(tx *gorm.DB, user types.User, studyId u
 		return projects, err
 	}
 	if len(dshIDs) > 0 {
-		if err := tx.Where("project_id IN ?", dshIDs).Find(&projects.DSH).Error; err != nil {
+		if err := tx.Preload("Project").Where("project_id IN ?", dshIDs).Find(&projects.DSH).Error; err != nil {
 			return projects, types.NewErrFromGorm(err, "failed to load linked DSH projects")
 		}
 	}
@@ -316,4 +330,21 @@ func validateRedcapLinkIDs(requested []string, accessible []GenericProject, envi
 		ids[id] = true
 	}
 	return slices.Collect(maps.Keys(ids)), nil
+}
+
+// sameLinkedProjects reports whether two sets of linked projects hold the same projects, in any order
+func sameLinkedProjects[T any](a, b []T, id func(T) uuid.UUID) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	ids := make(map[uuid.UUID]struct{}, len(a))
+	for _, p := range a {
+		ids[id(p)] = struct{}{}
+	}
+	for _, p := range b {
+		if _, ok := ids[id(p)]; !ok {
+			return false
+		}
+	}
+	return true
 }

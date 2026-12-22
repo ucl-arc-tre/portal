@@ -43,3 +43,24 @@ func TestValidateRedcapLinkIDs(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []uuid.UUID{dsh}, got)
 }
+
+func TestSameLinkedProjects(t *testing.T) {
+	a, b, c := uuid.New(), uuid.New(), uuid.New()
+	id := func(u uuid.UUID) uuid.UUID { return u }
+	for _, tc := range []struct {
+		name string
+		x, y []uuid.UUID
+		want bool
+	}{
+		{"both empty", nil, []uuid.UUID{}, true},
+		{"same order", []uuid.UUID{a, b}, []uuid.UUID{a, b}, true},
+		{"different order", []uuid.UUID{a, b}, []uuid.UUID{b, a}, true},
+		{"added", []uuid.UUID{a}, []uuid.UUID{a, b}, false},
+		{"removed", []uuid.UUID{a, b}, []uuid.UUID{a}, false},
+		{"swapped", []uuid.UUID{a, b}, []uuid.UUID{a, c}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, sameLinkedProjects(tc.x, tc.y, id))
+		})
+	}
+}

@@ -53,6 +53,13 @@ func NewEnforcer(db *gorm.DB) *casbin.SyncedEnforcer {
 	return enforcer
 }
 
+// ResetEnforcerForTesting drops the enforcer so that the next Init binds a new one to the current database.
+// Integration tests each get their own database, which is closed when the test ends.
+func ResetEnforcerForTesting() {
+	log.Warn().Msg("Resetting the casbin enforcer for testing")
+	enforcer = nil
+}
+
 // Add a role for a user. Returns if the role was added
 func AddRole(user types.User, role RoleName) (bool, error) {
 	roleAdded, err := enforcer.AddRoleForUser(user.ID.String(), string(role))

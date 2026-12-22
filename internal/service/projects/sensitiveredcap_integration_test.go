@@ -16,6 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/ucl-arc-tre/portal/internal/controller/redcap"
 	"github.com/ucl-arc-tre/portal/internal/graceful"
+	openapi "github.com/ucl-arc-tre/portal/internal/openapi/web"
+	"github.com/ucl-arc-tre/portal/internal/rbac"
 	"github.com/ucl-arc-tre/portal/internal/service/environments"
 	"github.com/ucl-arc-tre/portal/internal/testutils/mockcontrollers"
 	"github.com/ucl-arc-tre/portal/internal/testutils/mockdb"
@@ -359,4 +361,66 @@ func TestIntegration_RedcapAccess(t *testing.T) {
 		"trependdel": {15},     // pending-deletion is still live
 	}, access)
 	assert.NotNil(t, access["trenolinks"], "unlinked TRE projects must get a non-nil empty list")
+}
+
+func TestIntegration_UpdateProjectSensitiveRedcap_AuditsLinkChanges(t *testing.T) {
+	rbac.ResetEnforcerForTesting() // bind the enforcer to this test's database, not an earlier test's closed one
+	svc, study, creator, treEnv, _ := setupProjectTRETest(t)
+	db := svc.db
+	svc.environments = environments.New()
+
+	redcapEnv := types.Environment{Name: environments.SensitiveRedCap, Tier: 3}
+	require.NoError(t, db.Create(&redcapEnv).Error)
+	project := types.Project{Name: "redcaplinks", StudyID: study.ID, CreatorUserID: creator.ID, EnvironmentID: redcapEnv.ID}
+	require.NoError(t, db.Create(&project).Error)
+	require.NoError(t, db.Create(&types.ProjectSensitiveRedcap{ProjectID: project.ID}).Error)
+
+	treA := createTREProject(t, db, "trea", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	treB := createTREProject(t, db, "treb", study, creator, treEnv, types.ProjectTREStatusDeployed)
+	_, err := rbac.AddStudyOwnerRole(*creator, study.ID)
+	require.NoError(t, err)
+	for _, tre := range []*types.ProjectTRE{treA, treB} {
+		_, err := rbac.AddProjectTreOwnerRole(study.ID, tre.ProjectID)
+		require.NoError(t, err)
+	}
+
+	update := func(description string, treProjectIds ...uuid.UUID) {
+		t.Helper()
+		ids := []string{}
+		for _, id := range treProjectIds {
+			ids = append(ids, id.String())
+		}
+		require.NoError(t, svc.UpdateProjectSensitiveRedcap(*creator, project.ID, openapi.ProjectSensitiveRedcapUpdate{
+			Description:   description,
+			AssetIds:      []string{},
+			ProjectTreIds: ids,
+			ProjectDshIds: []string{},
+		}))
+	}
+	linkEvents := func() []types.AuditEvent {
+		t.Helper()
+		events := []types.AuditEvent{}
+		require.NoError(t, db.Where("body LIKE ?", "Linked projects for REDCap project%").Order("created_at").Find(&events).Error)
+		return events
+	}
+
+	update("one", treA.ProjectID)
+	events := linkEvents()
+	require.Len(t, events, 1)
+	assert.Equal(t, creator.ID, events[0].UserID)
+	assert.Equal(t, project.ID, events[0].Object.ID)
+	assert.Equal(t, fmt.Sprintf("Linked projects for REDCap project 'redcaplinks':\nTRE: 'trea' (%s).\nDSH: none.", treA.ProjectID), events[0].Body)
+
+	update("same links, new description", treA.ProjectID)
+	assert.Len(t, linkEvents(), 1, "an update that keeps the same links must not log a link change")
+
+	update("swap", treB.ProjectID)
+	events = linkEvents()
+	require.Len(t, events, 2)
+	assert.Equal(t, fmt.Sprintf("Linked projects for REDCap project 'redcaplinks':\nTRE: 'treb' (%s).\nDSH: none.", treB.ProjectID), events[1].Body)
+
+	update("unlink all")
+	events = linkEvents()
+	require.Len(t, events, 3)
+	assert.Equal(t, "Linked projects for REDCap project 'redcaplinks':\nTRE: none.\nDSH: none.", events[2].Body)
 }
