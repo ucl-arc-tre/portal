@@ -12,19 +12,19 @@ import (
 
 func TestToApiRedcapAccessProjects(t *testing.T) {
 	t.Run("sorted by name, ids kept", func(t *testing.T) {
-		got := toApiRedcapAccessProjects(projects.TRERedcapAccess{"b": {1}, "a": {2, 3}})
+		got := toApiRedcapAccessProjects(projects.ProjectTRERedcapAccess{"b": {1}, "a": {2, 3}})
 		assert.Equal(t, []openapi.RedcapAccessProject{
 			{Name: "a", RedcapProjectIds: []int{2, 3}},
 			{Name: "b", RedcapProjectIds: []int{1}},
 		}, got)
 	})
 	t.Run("empty lists serialise as []", func(t *testing.T) {
-		got, err := json.Marshal(toApiRedcapAccessProjects(projects.TRERedcapAccess{"a": {}}))
+		got, err := json.Marshal(toApiRedcapAccessProjects(projects.ProjectTRERedcapAccess{"a": {}}))
 		require.NoError(t, err)
 		assert.JSONEq(t, `[{"name":"a","redcap_project_ids":[]}]`, string(got))
 	})
 	t.Run("nil ids serialise as []", func(t *testing.T) {
-		got, err := json.Marshal(toApiRedcapAccessProjects(projects.TRERedcapAccess{"a": nil}))
+		got, err := json.Marshal(toApiRedcapAccessProjects(projects.ProjectTRERedcapAccess{"a": nil}))
 		require.NoError(t, err)
 		assert.JSONEq(t, `[{"name":"a","redcap_project_ids":[]}]`, string(got))
 	})
@@ -48,7 +48,7 @@ func TestRedcapAccessETag(t *testing.T) {
 
 	t.Run("same content from a map gives the same etag", func(t *testing.T) {
 		// map iteration order is random; run conversion + etag several times
-		access := projects.TRERedcapAccess{"a": {1}, "b": {2}, "c": {3}}
+		access := projects.ProjectTRERedcapAccess{"a": {1}, "b": {2}, "c": {3}}
 		want, err := redcapAccessETag(toApiRedcapAccessProjects(access))
 		require.NoError(t, err)
 		for range 20 {
