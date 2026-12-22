@@ -38,17 +38,19 @@ func TestTokenScopes(t *testing.T) {
 		name        string
 		environment types.EnvironmentName
 		access      *openapi.TokenAccess
+		wantAccess  types.TokenAccess
 		wantScopes  []string
 	}{
-		{"tre default", environments.TRE, nil, []string{"tre:r", "tre:w"}},
-		{"tre full", environments.TRE, &full, []string{"tre:r", "tre:w"}},
-		{"tre redcap", environments.TRE, &redcap, []string{"redcap:r"}},
-		{"dsh default", environments.DSH, nil, []string{"dsh:r", "dsh:w"}},
-		{"dsh full", environments.DSH, &full, []string{"dsh:r", "dsh:w"}},
+		{"tre default", environments.TRE, nil, types.TokenAccessFull, []string{"tre:r", "tre:w"}},
+		{"tre full", environments.TRE, &full, types.TokenAccessFull, []string{"tre:r", "tre:w"}},
+		{"tre redcap", environments.TRE, &redcap, types.TokenAccessRedcap, []string{"redcap:r"}},
+		{"dsh default", environments.DSH, nil, types.TokenAccessFull, []string{"dsh:r", "dsh:w"}},
+		{"dsh full", environments.DSH, &full, types.TokenAccessFull, []string{"dsh:r", "dsh:w"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			gotScopes, err := tokenScopes(tc.environment, tc.access)
+			gotAccess, gotScopes, err := tokenScopes(tc.environment, tc.access)
 			require.NoError(t, err)
+			assert.Equal(t, tc.wantAccess, gotAccess)
 			assert.Equal(t, tc.wantScopes, gotScopes)
 		})
 	}
@@ -63,7 +65,7 @@ func TestTokenScopes(t *testing.T) {
 		{"unknown environment", environments.SensitiveRedCap, nil},
 	} {
 		t.Run(tc.name+" errors", func(t *testing.T) {
-			_, err := tokenScopes(tc.environment, tc.access)
+			_, _, err := tokenScopes(tc.environment, tc.access)
 			assert.Error(t, err)
 		})
 	}

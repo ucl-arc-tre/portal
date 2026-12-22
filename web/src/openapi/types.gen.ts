@@ -966,6 +966,7 @@ export type Token = {
      * Time in RFC3339 at which the token expires
      */
     expires_at: string;
+    access: TokenAccess;
 };
 
 export type TokenWithValue = Token & {

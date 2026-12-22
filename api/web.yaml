@@ -3269,6 +3269,7 @@ components:
         - id
         - name
         - expires_at
+        - access
       properties:
         id:
           type: string
@@ -3277,6 +3278,8 @@ components:
         expires_at:
           type: string
           description: Time in RFC3339 at which the token expires
+        access:
+          $ref: "#/components/schemas/TokenAccess"
     TokenWithValue:
       allOf:
         - $ref: "#/components/schemas/Token"

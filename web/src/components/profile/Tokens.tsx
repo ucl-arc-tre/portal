@@ -35,6 +35,11 @@ const environmentExamples: Record<Props["environment"], string> = {
   dsh: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/dsh/api/v0/approved-researchers`,
 };
 
+const accessLabels: Record<TokenAccess, string> = {
+  full: "Full",
+  redcap: "REDCap access list only",
+};
+
 const redcapAccessExample = `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/redcap/access`;
 
 type FormData = {
@@ -120,11 +125,12 @@ export default function Tokens(props: Props) {
       }
 
       setTokenValue(response.data.value);
-      setTokenAccess(data.access);
+      setTokenAccess(response.data.access);
       const newToken: Token = {
         id: response.data.id,
         name: data.name,
         expires_at: response.data.expires_at,
+        access: response.data.access,
       };
       setTokens([...tokens, newToken]);
     } catch (error) {
@@ -178,6 +184,7 @@ export default function Tokens(props: Props) {
                 <tr>
                   <th>Name</th>
                   <th>Expiry</th>
+                  {environment === "tre" && <th>Access</th>}
                   <th>Action</th>
                 </tr>
               </thead>
@@ -186,6 +193,7 @@ export default function Tokens(props: Props) {
                   <tr key={token.id} className={styles.row}>
                     <td>{token.name}</td>
                     <td>{token.expires_at}</td>
+                    {environment === "tre" && <td>{accessLabels[token.access]}</td>}
                     <td>
                       <Button
                         onClick={() => handleDelete(token.id)}

@@ -35,6 +35,7 @@ func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openap
 			Id:        token.ID.String(),
 			Name:      token.Name,
 			ExpiresAt: openapi.FormatTime(token.ExpiresAt),
+			Access:    openapi.TokenAccess(token.Access),
 		})
 	}
 	ctx.JSON(http.StatusOK, response)
@@ -55,7 +56,7 @@ func (h *Handler) PostTokensEnvironment(
 		setError(ctx, err, "Invalid environment")
 		return
 	}
-	scopes, err := tokenScopes(environmentName, request.Access)
+	access, scopes, err := tokenScopes(environmentName, request.Access)
 	if err != nil {
 		setError(ctx, err, "Invalid token access")
 		return
@@ -69,6 +70,7 @@ func (h *Handler) PostTokensEnvironment(
 		ModelAuditable: types.ModelAuditable{Model: types.Model{ID: uuid.New()}},
 		Name:           request.Name,
 		ExpiresAt:      time.Now().Add(time.Duration(request.ValidForDays) * 24 * time.Hour),
+		Access:         access,
 		CreatorUserID:  user.ID,
 		EnvironmentID:  environmentId,
 	}
@@ -84,6 +86,7 @@ func (h *Handler) PostTokensEnvironment(
 		Value:     tokenWithValue.Value,
 		Name:      token.Name,
 		ExpiresAt: openapi.FormatTime(token.ExpiresAt),
+		Access:    openapi.TokenAccess(token.Access),
 	})
 }
 
@@ -125,18 +128,19 @@ func tokenEnvironment(environment string) (types.EnvironmentName, error) {
 	}
 }
 
-// tokenScopes are the scopes granted to a new token for an environment's API.
-// Full access is the default; REDCap access is a read-only subset of the TRE API.
-func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) ([]string, error) {
+// tokenScopes resolves the access level and the scopes granted to a new token for an
+// environment's API. Full access is the default; REDCap access is a read-only subset
+// of the TRE API.
+func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) (types.TokenAccess, []string, error) {
 	if access == nil || *access == openapi.Full {
 		switch environment {
 		case environments.TRE:
-			return []string{"tre:r", "tre:w"}, nil
+			return types.TokenAccessFull, []string{"tre:r", "tre:w"}, nil
 		case environments.DSH:
-			return []string{"dsh:r", "dsh:w"}, nil
+			return types.TokenAccessFull, []string{"dsh:r", "dsh:w"}, nil
 		}
 	} else if *access == openapi.Redcap && environment == environments.TRE {
-		return []string{"redcap:r"}, nil
+		return types.TokenAccessRedcap, []string{"redcap:r"}, nil
 	}
-	return nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
+	return "", nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
 }

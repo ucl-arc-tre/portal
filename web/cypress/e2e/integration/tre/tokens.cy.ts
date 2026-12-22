@@ -82,6 +82,7 @@ describe("Create use and delete TRE API tokens end-to-end", () => {
     cy.loginAsTREOps();
     cy.visit("/profile");
     cy.get('[data-cy="tokens-tre"]').within(() => {
+      cy.contains("tr", tokenName).should("contain", "Full");
       cy.get(`button[aria-label="Delete ${tokenName}"]`).click();
     });
     cy.contains("TRE API Tokens").should("exist");
@@ -200,6 +201,7 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
     cy.loginAsTREOps();
     cy.visit("/profile");
     cy.get('[data-cy="tokens-tre"]').within(() => {
+      cy.contains("tr", tokenName).should("contain", "REDCap access list only");
       cy.get(`button[aria-label="Delete ${tokenName}"]`).click();
     });
     cy.contains("TRE API Tokens").should("exist");

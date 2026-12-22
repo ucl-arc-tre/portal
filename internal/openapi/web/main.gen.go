@@ -1935,6 +1935,11 @@ type StudyReview struct {
 
 // Token defines model for Token.
 type Token struct {
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "redcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access TokenAccess `json:"access"`
+
 	// ExpiresAt Time in RFC3339 at which the token expires
 	ExpiresAt string `json:"expires_at"`
 	Id        string `json:"id"`
@@ -1958,6 +1963,11 @@ type TokenRequest struct {
 
 // TokenWithValue defines model for TokenWithValue.
 type TokenWithValue struct {
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "redcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access TokenAccess `json:"access"`
+
 	// ExpiresAt Time in RFC3339 at which the token expires
 	ExpiresAt string `json:"expires_at"`
 	Id        string `json:"id"`

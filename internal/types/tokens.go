@@ -8,14 +8,22 @@ import (
 
 const (
 	VerificationKeyKindEd25519 = VerificationKeyKind("ed25519")
+
+	TokenAccessFull   = TokenAccess("full")
+	TokenAccessRedcap = TokenAccess("redcap")
 )
+
+// TokenAccess is what a token grants access to. Tokens created before this
+// was recorded all had full access, hence the default.
+type TokenAccess string
 
 type VerificationKeyKind string
 
 type Token struct {
 	ModelAuditable
-	Name      string    `gorm:"not null"`
-	ExpiresAt time.Time `gorm:"not null"`
+	Name      string      `gorm:"not null"`
+	ExpiresAt time.Time   `gorm:"not null"`
+	Access    TokenAccess `gorm:"not null;default:full"`
 
 	EnvironmentID     uuid.UUID
 	VerificationKeyID uuid.UUID `gorm:"not null;index"`
