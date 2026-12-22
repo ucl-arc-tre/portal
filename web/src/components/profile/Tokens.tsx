@@ -17,20 +17,20 @@ type Props = {
 const environmentTitles: Record<Props["environment"], string> = {
   tre: "TRE",
   dsh: "DSH",
-  redcap: "REDCap"
-}
+  redcap: "REDCap",
+};
 
 const environmentAPISpecs: Record<Props["environment"], string> = {
   tre: "tre.yaml",
   dsh: "dsh.yaml",
-  redcap: "tre.yaml"
-}
+  redcap: "tre.yaml",
+};
 
 const environmentExamples: Record<Props["environment"], string> = {
   tre: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/user-status?username=bob`,
   dsh: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/dsh/api/v0/approved-researchers`,
-  redcap: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/redcap/access`
-}
+  redcap: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/redcap/access`,
+};
 
 type FormData = {
   name: string;
@@ -46,7 +46,7 @@ export default function Tokens(props: Props) {
   const [tokenValue, setTokenValue] = useState<string | null>(null);
 
   const { environment } = props;
-  const environmentTitle = environmentTitles[environment]
+  const environmentTitle = environmentTitles[environment];
 
   useEffect(() => {
     const fetchTokens = async () => {
@@ -151,7 +151,9 @@ export default function Tokens(props: Props) {
           <div className={styles.list}>
             <p>No items to display</p>
             <HelperText>
-              <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}>
+              <TextLink
+                href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}
+              >
                 {environmentTitle} API
               </TextLink>{" "}
               tokens can be used to query the state of approved researchers and studies from the portal.
@@ -194,72 +196,70 @@ export default function Tokens(props: Props) {
         {errorMessage && <Error message={errorMessage} />}
       </Box>
 
-      {
-        formOpen && (
-          <Dialog setDialogOpen={handleCloseForm} cy="create-token-form">
-            {!tokenValue && (
-              <form onSubmit={handleSubmit(onFormSubmit)} className="form">
-                <h3>{environmentTitle} API Tokens</h3>
-                <div className={styles.field}>
-                  <Label htmlFor="name">Name *</Label>
-                  <input
-                    id="name"
-                    type="text"
-                    {...register("name", {
-                      required: "Name is required",
-                      minLength: { value: 1, message: "Name must be at least 1 characters" },
-                      maxLength: { value: 50, message: "Name must be less than 50 characters" },
-                    })}
-                    aria-invalid={!!errors.name}
-                    className={errors.name ? styles.error : ""}
-                  />
-                  {errors.name && <Error message={errors.name.message} />}
-                </div>
-
-                <div className={styles.field}>
-                  <Label htmlFor="expiryDays">Expires after *</Label>
-                  <select {...register("expiryDays")}>
-                    <option value="7">7 Days</option>
-                    <option value="30">1 Month</option>
-                    <option value="90">3 Months</option>
-                    <option value="180">6 Months</option>
-                    <option value="365">1 Year</option>
-                  </select>
-                </div>
-
-                {formErrorMessage && <Error message={formErrorMessage} />}
-
-                <div className={styles.actions}>
-                  <Button type="submit" disabled={isSubmitting} className={styles["submit-button"]}>
-                    {isSubmitting ? "Creating..." : "Create"}
-                  </Button>
-                </div>
-              </form>
-            )}
-
-            {tokenValue && (
-              <div className={styles["token-container"]}>
-                <Alert type="info">
-                  Use this bearer token for the{" "}
-                  <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}>
-                    {environmentTitle} API
-                  </TextLink>{" "}
-                  with e.g.
-                  <p className={styles.code}>
-                    {environmentExamples[environment]}
-                  </p>
-                </Alert>
-                <div className={styles["token-display"]} data-cy="token-value">
-                  {tokenValue}
-                </div>
-                <Alert type="warning">
-                  <AlertMessage>Save this token securely now. It will not be shown again</AlertMessage>
-                </Alert>
+      {formOpen && (
+        <Dialog setDialogOpen={handleCloseForm} cy="create-token-form">
+          {!tokenValue && (
+            <form onSubmit={handleSubmit(onFormSubmit)} className="form">
+              <h3>{environmentTitle} API Tokens</h3>
+              <div className={styles.field}>
+                <Label htmlFor="name">Name *</Label>
+                <input
+                  id="name"
+                  type="text"
+                  {...register("name", {
+                    required: "Name is required",
+                    minLength: { value: 1, message: "Name must be at least 1 characters" },
+                    maxLength: { value: 50, message: "Name must be less than 50 characters" },
+                  })}
+                  aria-invalid={!!errors.name}
+                  className={errors.name ? styles.error : ""}
+                />
+                {errors.name && <Error message={errors.name.message} />}
               </div>
-            )}
-          </Dialog>
-        )
-      }
+
+              <div className={styles.field}>
+                <Label htmlFor="expiryDays">Expires after *</Label>
+                <select {...register("expiryDays")}>
+                  <option value="7">7 Days</option>
+                  <option value="30">1 Month</option>
+                  <option value="90">3 Months</option>
+                  <option value="180">6 Months</option>
+                  <option value="365">1 Year</option>
+                </select>
+              </div>
+
+              {formErrorMessage && <Error message={formErrorMessage} />}
+
+              <div className={styles.actions}>
+                <Button type="submit" disabled={isSubmitting} className={styles["submit-button"]}>
+                  {isSubmitting ? "Creating..." : "Create"}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {tokenValue && (
+            <div className={styles["token-container"]}>
+              <Alert type="info">
+                Use this bearer token for the{" "}
+                <TextLink
+                  href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}
+                >
+                  {environmentTitle} API
+                </TextLink>{" "}
+                with e.g.
+                <p className={styles.code}>{environmentExamples[environment]}</p>
+              </Alert>
+              <div className={styles["token-display"]} data-cy="token-value">
+                {tokenValue}
+              </div>
+              <Alert type="warning">
+                <AlertMessage>Save this token securely now. It will not be shown again</AlertMessage>
+              </Alert>
+            </div>
+          )}
+        </Dialog>
+      )}
     </div>
   );
 }
