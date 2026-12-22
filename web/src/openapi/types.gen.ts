@@ -948,7 +948,16 @@ export type ContractObjectMetadata = {
 export type TokenRequest = {
     name: string;
     valid_for_days: number;
+    access?: TokenAccess;
 };
+
+/**
+ * What the token grants access to. "full" (the default) grants all scopes
+ * of the environment's API. "redcap" is only valid for the TRE API and
+ * grants read access to the REDCap access list only.
+ *
+ */
+export type TokenAccess = 'full' | 'redcap';
 
 export type Token = {
     id: string;
@@ -1005,7 +1014,7 @@ export type NotificationIdParam = string;
 /**
  * Short environment name
  */
-export type EnvironmentParam = 'dsh' | 'tre' | 'redcap';
+export type EnvironmentParam = 'dsh' | 'tre';
 
 /**
  * user details to lookup by in entra. This can be valid within the user principal name, email, given name or display name eg. "tom", "hughes", "ccaeaea", "laura@example"
@@ -1371,7 +1380,7 @@ export type GetTokensByEnvironmentData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre' | 'redcap';
+        environment: 'dsh' | 'tre';
     };
     query?: never;
     url: '/tokens/{environment}';
@@ -1400,7 +1409,7 @@ export type PostTokensByEnvironmentData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre' | 'redcap';
+        environment: 'dsh' | 'tre';
     };
     query?: never;
     url: '/tokens/{environment}';
@@ -1429,7 +1438,7 @@ export type DeleteTokensByEnvironmentByTokenIdData = {
         /**
          * Short environment name
          */
-        environment: 'dsh' | 'tre' | 'redcap';
+        environment: 'dsh' | 'tre';
         /**
          * ID of the token to be updated
          */

@@ -783,6 +783,24 @@ func (e StudyLifecycleStatus) Valid() bool {
 	}
 }
 
+// Defines values for TokenAccess.
+const (
+	Full   TokenAccess = "full"
+	Redcap TokenAccess = "redcap"
+)
+
+// Valid indicates whether the value is a known member of the TokenAccess enum.
+func (e TokenAccess) Valid() bool {
+	switch e {
+	case Full:
+		return true
+	case Redcap:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TrainingKind.
 const (
 	TrainingKindNhsd   TrainingKind = "training_kind_nhsd"
@@ -827,17 +845,14 @@ func (e TrainingStatusFilter) Valid() bool {
 
 // Defines values for EnvironmentParam.
 const (
-	EnvironmentParamDsh    EnvironmentParam = "dsh"
-	EnvironmentParamRedcap EnvironmentParam = "redcap"
-	EnvironmentParamTre    EnvironmentParam = "tre"
+	EnvironmentParamDsh EnvironmentParam = "dsh"
+	EnvironmentParamTre EnvironmentParam = "tre"
 )
 
 // Valid indicates whether the value is a known member of the EnvironmentParam enum.
 func (e EnvironmentParam) Valid() bool {
 	switch e {
 	case EnvironmentParamDsh:
-		return true
-	case EnvironmentParamRedcap:
 		return true
 	case EnvironmentParamTre:
 		return true
@@ -866,17 +881,14 @@ func (e PatchProjectsTreProjectIdStatusParamsStatus) Valid() bool {
 
 // Defines values for GetTokensEnvironmentParamsEnvironment.
 const (
-	GetTokensEnvironmentParamsEnvironmentDsh    GetTokensEnvironmentParamsEnvironment = "dsh"
-	GetTokensEnvironmentParamsEnvironmentRedcap GetTokensEnvironmentParamsEnvironment = "redcap"
-	GetTokensEnvironmentParamsEnvironmentTre    GetTokensEnvironmentParamsEnvironment = "tre"
+	GetTokensEnvironmentParamsEnvironmentDsh GetTokensEnvironmentParamsEnvironment = "dsh"
+	GetTokensEnvironmentParamsEnvironmentTre GetTokensEnvironmentParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the GetTokensEnvironmentParamsEnvironment enum.
 func (e GetTokensEnvironmentParamsEnvironment) Valid() bool {
 	switch e {
 	case GetTokensEnvironmentParamsEnvironmentDsh:
-		return true
-	case GetTokensEnvironmentParamsEnvironmentRedcap:
 		return true
 	case GetTokensEnvironmentParamsEnvironmentTre:
 		return true
@@ -887,17 +899,14 @@ func (e GetTokensEnvironmentParamsEnvironment) Valid() bool {
 
 // Defines values for PostTokensEnvironmentParamsEnvironment.
 const (
-	PostTokensEnvironmentParamsEnvironmentDsh    PostTokensEnvironmentParamsEnvironment = "dsh"
-	PostTokensEnvironmentParamsEnvironmentRedcap PostTokensEnvironmentParamsEnvironment = "redcap"
-	PostTokensEnvironmentParamsEnvironmentTre    PostTokensEnvironmentParamsEnvironment = "tre"
+	PostTokensEnvironmentParamsEnvironmentDsh PostTokensEnvironmentParamsEnvironment = "dsh"
+	PostTokensEnvironmentParamsEnvironmentTre PostTokensEnvironmentParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the PostTokensEnvironmentParamsEnvironment enum.
 func (e PostTokensEnvironmentParamsEnvironment) Valid() bool {
 	switch e {
 	case PostTokensEnvironmentParamsEnvironmentDsh:
-		return true
-	case PostTokensEnvironmentParamsEnvironmentRedcap:
 		return true
 	case PostTokensEnvironmentParamsEnvironmentTre:
 		return true
@@ -908,17 +917,14 @@ func (e PostTokensEnvironmentParamsEnvironment) Valid() bool {
 
 // Defines values for DeleteTokensEnvironmentTokenIdParamsEnvironment.
 const (
-	DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh    DeleteTokensEnvironmentTokenIdParamsEnvironment = "dsh"
-	DeleteTokensEnvironmentTokenIdParamsEnvironmentRedcap DeleteTokensEnvironmentTokenIdParamsEnvironment = "redcap"
-	DeleteTokensEnvironmentTokenIdParamsEnvironmentTre    DeleteTokensEnvironmentTokenIdParamsEnvironment = "tre"
+	DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh DeleteTokensEnvironmentTokenIdParamsEnvironment = "dsh"
+	DeleteTokensEnvironmentTokenIdParamsEnvironmentTre DeleteTokensEnvironmentTokenIdParamsEnvironment = "tre"
 )
 
 // Valid indicates whether the value is a known member of the DeleteTokensEnvironmentTokenIdParamsEnvironment enum.
 func (e DeleteTokensEnvironmentTokenIdParamsEnvironment) Valid() bool {
 	switch e {
 	case DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh:
-		return true
-	case DeleteTokensEnvironmentTokenIdParamsEnvironmentRedcap:
 		return true
 	case DeleteTokensEnvironmentTokenIdParamsEnvironmentTre:
 		return true
@@ -1935,10 +1941,19 @@ type Token struct {
 	Name      string `json:"name"`
 }
 
+// TokenAccess What the token grants access to. "full" (the default) grants all scopes
+// of the environment's API. "redcap" is only valid for the TRE API and
+// grants read access to the REDCap access list only.
+type TokenAccess string
+
 // TokenRequest defines model for TokenRequest.
 type TokenRequest struct {
-	Name         string `json:"name"`
-	ValidForDays int    `json:"valid_for_days"`
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "redcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access       *TokenAccess `json:"access,omitempty"`
+	Name         string       `json:"name"`
+	ValidForDays int          `json:"valid_for_days"`
 }
 
 // TokenWithValue defines model for TokenWithValue.

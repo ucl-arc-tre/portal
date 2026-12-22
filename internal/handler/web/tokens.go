@@ -14,7 +14,7 @@ import (
 )
 
 func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openapi.GetTokensEnvironmentParamsEnvironment) {
-	environmentName, _, err := tokenEnvironment(string(environmentParam))
+	environmentName, err := tokenEnvironment(string(environmentParam))
 	if err != nil {
 		setError(ctx, err, "Invalid environment")
 		return
@@ -50,9 +50,14 @@ func (h *Handler) PostTokensEnvironment(
 	if err := bindJSONOrSetError(ctx, &request); err != nil {
 		return
 	}
-	environmentName, scopes, err := tokenEnvironment(string(environmentParam))
+	environmentName, err := tokenEnvironment(string(environmentParam))
 	if err != nil {
 		setError(ctx, err, "Invalid environment")
+		return
+	}
+	scopes, err := tokenScopes(environmentName, request.Access)
+	if err != nil {
+		setError(ctx, err, "Invalid token access")
 		return
 	}
 	environmentId, err := h.environments.EnvironmentId(environmentName)
@@ -87,7 +92,7 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 	environmentParam openapi.DeleteTokensEnvironmentTokenIdParamsEnvironment,
 	tokenId string,
 ) {
-	environmentName, _, err := tokenEnvironment(string(environmentParam))
+	environmentName, err := tokenEnvironment(string(environmentParam))
 	if err != nil {
 		setError(ctx, err, "Invalid environment")
 		return
@@ -109,15 +114,29 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 	ctx.Status(http.StatusNoContent)
 }
 
-func tokenEnvironment(environment string) (types.EnvironmentName, []string, error) {
+func tokenEnvironment(environment string) (types.EnvironmentName, error) {
 	switch environment {
 	case "tre":
-		return environments.TRE, []string{"tre:r", "tre:w"}, nil
+		return environments.TRE, nil
 	case "dsh":
-		return environments.DSH, []string{"dsh:r", "dsh:w"}, nil
-	case "redcap":
-		return environments.SensitiveRedCap, []string{"redcap:r"}, nil
+		return environments.DSH, nil
 	default:
-		return "", nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid environment: %v", environment))
+		return "", types.NewErrClientInvalidObject(fmt.Sprintf("invalid environment: %v", environment))
 	}
+}
+
+// tokenScopes are the scopes granted to a new token for an environment's API.
+// Full access is the default; REDCap access is a read-only subset of the TRE API.
+func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) ([]string, error) {
+	if access == nil || *access == openapi.Full {
+		switch environment {
+		case environments.TRE:
+			return []string{"tre:r", "tre:w"}, nil
+		case environments.DSH:
+			return []string{"dsh:r", "dsh:w"}, nil
+		}
+	} else if *access == openapi.Redcap && environment == environments.TRE {
+		return []string{"redcap:r"}, nil
+	}
+	return nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
 }

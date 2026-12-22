@@ -1821,7 +1821,6 @@ components:
         enum:
           - dsh
           - tre
-          - redcap
     UserFindParam:
       in: query
       name: find
@@ -3253,6 +3252,17 @@ components:
         valid_for_days:
           type: integer
           minimum: 1
+        access:
+          $ref: "#/components/schemas/TokenAccess"
+    TokenAccess:
+      type: string
+      description: |
+        What the token grants access to. "full" (the default) grants all scopes
+        of the environment's API. "redcap" is only valid for the TRE API and
+        grants read access to the REDCap access list only.
+      enum:
+        - full
+        - redcap
     Token:
       type: object
       required:

@@ -25,7 +25,6 @@ export default function ProfilePage() {
 
         {canSeeDSHTokens && <Tokens environment="dsh" />}
         {canSeeTRETokens && <Tokens environment="tre" />}
-        {canSeeTRETokens && <Tokens environment="redcap" />}
       </div>
     </>
   );

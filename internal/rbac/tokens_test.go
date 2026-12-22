@@ -16,9 +16,9 @@ func TestTokenPolicies(t *testing.T) {
 	addDSHOpsStaffPolicy(enforcer)
 
 	canManage := map[RoleName]map[string]bool{
-		TreOpsStaff: {"tre": true, "dsh": false, "redcap": true},
-		DSHOpsStaff: {"tre": false, "dsh": true, "redcap": false},
-		Base:        {"tre": false, "dsh": false, "redcap": false},
+		TreOpsStaff: {"tre": true, "dsh": false},
+		DSHOpsStaff: {"tre": false, "dsh": true},
+		Base:        {"tre": false, "dsh": false},
 	}
 	operations := []struct {
 		name   string
