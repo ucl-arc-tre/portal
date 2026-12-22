@@ -10,6 +10,10 @@ import (
 	"github.com/ucl-arc-tre/portal/internal/service/tokens/verify"
 )
 
+// jwtScopesKey is the context key under which the generated openapi
+// wrappers store a route's required JWT scopes
+const jwtScopesKey = "JWT.Scopes"
+
 func NewJWT() func(*gin.Context) {
 	verify := verify.New()
 	return func(ctx *gin.Context) {
@@ -27,7 +31,7 @@ func NewJWT() func(*gin.Context) {
 			return
 		}
 
-		requiredScopes := ctx.MustGet("JWT.Scopes").([]string) // Set by openapi
+		requiredScopes := ctx.MustGet(jwtScopesKey).([]string) // Set by openapi
 		if !claims.HasAll(requiredScopes) {
 			ctx.AbortWithStatus(http.StatusUnauthorized)
 			log.Warn().Any("scopes", claims.Scopes).Any("required", requiredScopes).Msg("Missing required scopes")
