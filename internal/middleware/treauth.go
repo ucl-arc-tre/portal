@@ -6,9 +6,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// legacyBasicAuthScopes are the scopes that legacy TRE Basic Auth accounts
+// basicAuthScopes are the scopes that TRE Basic Auth accounts
 // implicitly hold. Routes requiring any other scope always need a JWT.
-var legacyBasicAuthScopes = []string{"tre:r", "tre:w"}
+var basicAuthScopes = []string{"tre:r", "tre:w", "redcap:r"}
 
 // NewTREAuth authenticates TRE API requests. Without Basic Auth accounts every
 // route requires a JWT. With them, routes whose required scopes are all legacy
@@ -37,7 +37,7 @@ func allowsBasicAuth(requiredScopes []string) bool {
 		return false
 	}
 	for _, scope := range requiredScopes {
-		if !slices.Contains(legacyBasicAuthScopes, scope) {
+		if !slices.Contains(basicAuthScopes, scope) {
 			return false
 		}
 	}

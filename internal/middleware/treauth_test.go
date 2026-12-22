@@ -28,8 +28,7 @@ func TestTREAuth(t *testing.T) {
 		{"tre:r route accepts basic auth", []string{"tre:r"}, true, 0},
 		{"tre:w route accepts basic auth", []string{"tre:w"}, true, 0},
 		{"tre:r route without credentials", []string{"tre:r"}, false, http.StatusUnauthorized},
-		{"redcap:r route requires jwt", []string{"redcap:r"}, true, jwtChosen},
-		{"mixed scopes require jwt", []string{"tre:r", "redcap:r"}, true, jwtChosen},
+		{"redcap:r route accepts basic auth", []string{"redcap:r"}, true, 0},
 		{"no scopes require jwt", []string{}, true, jwtChosen},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
