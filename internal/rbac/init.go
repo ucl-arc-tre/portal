@@ -26,27 +26,24 @@ func seedPolicies(enforcer *casbin.SyncedEnforcer) {
 }
 
 func addBasePolicies(enforcer *casbin.SyncedEnforcer) {
-	policies := []Policy{
-		{RoleName: Base, Resource: "/auth", Action: ReadAction},
-		{RoleName: Base, Resource: "/notifications", Action: ReadAction},
-		{RoleName: Base, Resource: "/notifications/:id", Action: WriteAction},
-		{RoleName: Base, Resource: "/notifications/:id/read", Action: WriteAction},
-		{RoleName: Base, Resource: "/notifications/read", Action: WriteAction},
-		{RoleName: Base, Resource: "/profile", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile", Action: WriteAction},
-		{RoleName: Base, Resource: "/agreements/approved-researcher", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements/:agreementId", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/agreements", Action: WriteAction},
-		{RoleName: Base, Resource: "/profile/training", Action: ReadAction},
-		{RoleName: Base, Resource: "/profile/training", Action: WriteAction},
-		{RoleName: Base, Resource: "/projects", Action: ReadAction},
-		{RoleName: Base, Resource: "/logout", Action: ReadAction},
-		{RoleName: Base, Resource: "/feedback", Action: WriteAction},
-	}
-	for _, policy := range policies {
-		mustAddPolicies(enforcer, policy)
-	}
+	mustAddPolicies(enforcer,
+		Policy{RoleName: Base, Resource: "/auth", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/notifications", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/notifications/:id", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/notifications/:id/read", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/notifications/read", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/profile", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/agreements/approved-researcher", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements/:agreementId", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/agreements", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/profile/training", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/profile/training", Action: WriteAction},
+		Policy{RoleName: Base, Resource: "/projects", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/logout", Action: ReadAction},
+		Policy{RoleName: Base, Resource: "/feedback", Action: WriteAction},
+	)
 }
 
 func addApprovedResearcherPolicies(enforcer *casbin.SyncedEnforcer) {
@@ -57,7 +54,10 @@ func addApprovedResearcherPolicies(enforcer *casbin.SyncedEnforcer) {
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/studies", Action: WriteAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/agreements/study-owner", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/agreements/study-administrator", Action: ReadAction},
+
 		Policy{RoleName: InformationAssetOwner, Resource: "/users/invite", Action: WriteAction},
+		Policy{RoleName: InformationAssetAdministrator, Resource: "/users/invite", Action: WriteAction},
+
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/users/lookup", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/projects/tre", Action: ReadAction},
 		Policy{RoleName: ApprovedStaffResearcher, Resource: "/projects/tre", Action: WriteAction},
@@ -89,45 +89,37 @@ func addTreOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
 	)
 }
 
-func addIgOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
-	mustAddPolicies(enforcer,
-		Policy{RoleName: IGOpsStaff, Resource: "/users", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id/training", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/:id/attributes", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/metrics", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/users/invite", Action: WriteAction},
+// Information governance (IG) policies for operations staff and IG administrators
+func igPolicies(roleName RoleName) []Policy {
+	return []Policy{
+		{RoleName: roleName, Resource: "/users", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/:id", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/:id/training", Action: WriteAction},
+		{RoleName: roleName, Resource: "/users/:id/attributes", Action: WriteAction},
+		{RoleName: roleName, Resource: "/users/metrics", Action: ReadAction},
+		{RoleName: roleName, Resource: "/users/invite", Action: WriteAction},
+		{RoleName: roleName, Resource: "/studies", Action: ReadAction},
+		{RoleName: roleName, Resource: "/assets", Action: ReadAction},
+		{RoleName: roleName, Resource: "/contracts", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/admin/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/studies/admin/*", Action: WriteAction},
+		{RoleName: roleName, Resource: "/projects/tre/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/projects/dsh/*", Action: ReadAction},
+		{RoleName: roleName, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
+	}
+}
 
-		Policy{RoleName: IGOpsStaff, Resource: "/studies", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/assets", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/contracts", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/admin/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/studies/admin/*", Action: WriteAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/tre/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/dsh/*", Action: ReadAction},
-		Policy{RoleName: IGOpsStaff, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
-	)
+func addIgOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {
+	mustAddPolicies(enforcer, igPolicies(IGOpsStaff)...)
 }
 
 func addIgAdminPolicy(enforcer *casbin.SyncedEnforcer) {
-	mustAddPolicies(enforcer,
-		Policy{RoleName: IGAdmin, Resource: "/users", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id/training", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/:id/attributes", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/metrics", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/users/invite", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/studies", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/assets", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/contracts", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/studies/*", Action: ReadAction},
+	policies := append(igPolicies(IGAdmin),
 		Policy{RoleName: IGAdmin, Resource: "/studies/*", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/tre/*", Action: ReadAction},
 		Policy{RoleName: IGAdmin, Resource: "/projects/tre/:id/pending-deletion", Action: WriteAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/dsh/*", Action: ReadAction},
-		Policy{RoleName: IGAdmin, Resource: "/projects/sensitiveredcap/*", Action: ReadAction},
 	)
+	mustAddPolicies(enforcer, policies...)
 }
 
 func addDSHOpsStaffPolicy(enforcer *casbin.SyncedEnforcer) {

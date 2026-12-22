@@ -84,12 +84,13 @@ export default function Nav() {
     isApprovedResearcher,
     isApprovedStaffResearcher,
     isIAO,
+    isIAA,
   } = useAuth();
   if (authInProgress) return null;
 
   const canSeeStudies = isApprovedStaffResearcher || isAdmin || isIGStaff;
   const canSeeProjects = isApprovedResearcher || isAdmin || isTreOpsStaff || isDshOpsStaff || isIGStaff;
-  const canSeePeople = isIAO || isTreOpsStaff || isAdmin || isIGStaff || isDshOpsStaff;
+  const canSeePeople = isIAO || isIAA || isTreOpsStaff || isAdmin || isIGStaff || isDshOpsStaff;
   const canSeeMetrics = isAdmin || isIGStaff;
 
   const contractsEnabled = process.env.NEXT_PUBLIC_ENABLE_CONTRACT_PAGE === "true";

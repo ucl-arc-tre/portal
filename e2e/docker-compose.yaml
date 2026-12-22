@@ -23,7 +23,7 @@ services:
       - ./../deploy/dev/s3/entrypoint.sh:/entrypoint.sh:ro
 
   fake-redcap:
-    image: golang:1.27.4-alpine
+    image: golang:1.27.5-alpine
     working_dir: /repo
     command: go run ./deploy/dev/fake-redcap
     volumes:
