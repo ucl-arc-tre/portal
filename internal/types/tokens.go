@@ -8,14 +8,49 @@ import (
 
 const (
 	VerificationKeyKindEd25519 = VerificationKeyKind("ed25519")
+
+	TokenAccessFull            = TokenAccessLevel("full")
+	TokenAccessSensitiveRedcap = TokenAccessLevel("sensitiveredcap")
 )
+
+type (
+	TokenAccessLevel string
+	TokenScopes      []string
+)
+
+type TokenAccess struct {
+	Level  TokenAccessLevel
+	Scopes TokenScopes
+}
+
+func TokenAccessTREFull() TokenAccess {
+	return TokenAccess{
+		Level:  TokenAccessFull,
+		Scopes: TokenScopes{"tre:r", "tre:w"},
+	}
+}
+
+func TokenAccessTRESensitiveRedcap() TokenAccess {
+	return TokenAccess{
+		Level:  TokenAccessSensitiveRedcap,
+		Scopes: TokenScopes{"sensitiveredcap:r"},
+	}
+}
+
+func TokenAccessDsh() TokenAccess {
+	return TokenAccess{
+		Level:  TokenAccessFull,
+		Scopes: TokenScopes{"dsh:r", "dsh:w"},
+	}
+}
 
 type VerificationKeyKind string
 
 type Token struct {
 	ModelAuditable
-	Name      string    `gorm:"not null"`
-	ExpiresAt time.Time `gorm:"not null"`
+	Name      string           `gorm:"not null"`
+	ExpiresAt time.Time        `gorm:"not null"`
+	Access    TokenAccessLevel `gorm:"not null;default:full"`
 
 	EnvironmentID     uuid.UUID
 	VerificationKeyID uuid.UUID `gorm:"not null;index"`

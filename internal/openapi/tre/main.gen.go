@@ -166,6 +166,24 @@ type ProjectUpdate struct {
 // ProjectUpdateStatus Current status of the project in the TRE
 type ProjectUpdateStatus string
 
+// SensitiveRedcapAccess defines model for SensitiveRedcapAccess.
+type SensitiveRedcapAccess struct {
+	// GeneratedAt Instant the access list was generated, in RFC3339 format
+	GeneratedAt string `json:"generated_at"`
+
+	// Projects Every live TRE project, including those without REDCap access
+	Projects []SensitiveRedcapAccessProject `json:"projects"`
+}
+
+// SensitiveRedcapAccessProject defines model for SensitiveRedcapAccessProject.
+type SensitiveRedcapAccessProject struct {
+	// Name Unique TRE project name
+	Name string `json:"name"`
+
+	// RedcapProjectIds REDCap project IDs (pids) this TRE project may access. Empty if none
+	RedcapProjectIds []int `json:"redcap_project_ids"`
+}
+
 // UserStatus defines model for UserStatus.
 type UserStatus struct {
 	// IsApprovedResearcher Is the user an approved researcher?
@@ -205,6 +223,14 @@ type jWTContextKey string
 // basicAuthContextKey is the context key for basicAuth security scheme
 type basicAuthContextKey string
 
+// GetSensitiveredcapAccessParams defines parameters for GetSensitiveredcapAccess.
+type GetSensitiveredcapAccessParams struct {
+	// IfNoneMatch ETag from a previous response. If the access list is unchanged, the
+	// response is 304 Not Modified with no body. If it has changed, or the
+	// value doesn't match, the response is 200 with the full list.
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
 // GetUserStatusParams defines parameters for GetUserStatus.
 type GetUserStatusParams struct {
 	// Username Username of the user to get the status of. e.g. ccxyz@ucl.ac.uk
@@ -228,6 +254,9 @@ type ServerInterface interface {
 
 	// (POST /projects/{projectName})
 	PostProjectsProjectName(c *gin.Context, projectName string)
+
+	// (GET /sensitiveredcap/access)
+	GetSensitiveredcapAccess(c *gin.Context, params GetSensitiveredcapAccessParams)
 
 	// (GET /user-status)
 	GetUserStatus(c *gin.Context, params GetUserStatusParams)
@@ -300,6 +329,48 @@ func (siw *ServerInterfaceWrapper) PostProjectsProjectName(c *gin.Context) {
 	}
 
 	siw.Handler.PostProjectsProjectName(c, projectName)
+}
+
+// GetSensitiveredcapAccess operation middleware
+func (siw *ServerInterfaceWrapper) GetSensitiveredcapAccess(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	c.Set(string(JWTScopes), []string{"sensitiveredcap:r"})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetSensitiveredcapAccessParams
+
+	headers := c.Request.Header
+
+	// ------------- Optional header parameter "If-None-Match" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("If-None-Match")]; found {
+		var IfNoneMatch string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandler(c, fmt.Errorf("Expected one value for If-None-Match, got %d", n), http.StatusBadRequest)
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "If-None-Match", valueList[0], &IfNoneMatch, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter If-None-Match: %w", err), http.StatusBadRequest)
+			return
+		}
+
+		params.IfNoneMatch = &IfNoneMatch
+
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetSensitiveredcapAccess(c, params)
 }
 
 // GetUserStatus operation middleware
@@ -378,4 +449,5 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/vm-images", wrapper.PostVmImages)
 	router.GET(options.BaseURL+"/projects", wrapper.GetProjects)
 	router.POST(options.BaseURL+"/projects/:projectName", wrapper.PostProjectsProjectName)
+	router.GET(options.BaseURL+"/sensitiveredcap/access", wrapper.GetSensitiveredcapAccess)
 }

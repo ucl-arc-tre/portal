@@ -2,6 +2,7 @@ package audit
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/ucl-arc-tre/portal/internal/types"
 	"gorm.io/gorm"
@@ -118,6 +119,42 @@ func LogProjectSensitiveRedcapDeployedInRedcap(tx *gorm.DB, creator types.User, 
 		Body:      fmt.Sprintf("Project '%s' deployed in REDCap with REDCap project ID %d.", project.Name, redcapProjectID),
 	}
 	return createOrError(tx, &event, "failed to record REDCap project deployment audit event")
+}
+
+// LogProjectSensitiveRedcapLinks records the full set of TRE and DSH projects linked to a REDCap project.
+// Linked projects must have their Project preloaded.
+func LogProjectSensitiveRedcapLinks(tx *gorm.DB, updater types.User, project types.Project, treProjects []types.ProjectTRE, dshProjects []types.ProjectDSH) error {
+	body := fmt.Sprintf("Linked projects for REDCap project '%s':", project.Name)
+	treNames := []string{}
+	for _, tre := range treProjects {
+		if tre.Project.Name == "" {
+			return types.NewErrInvalidObject("linked TRE project missing name")
+		}
+		treNames = append(treNames, fmt.Sprintf("'%s' (%s)", tre.Project.Name, tre.ProjectID))
+	}
+	dshNames := []string{}
+	for _, dsh := range dshProjects {
+		if dsh.Project.Name == "" {
+			return types.NewErrInvalidObject("linked DSH project missing name")
+		}
+		dshNames = append(dshNames, fmt.Sprintf("'%s' (%s)", dsh.Project.Name, dsh.ProjectID))
+	}
+	body += "\nTRE: " + joinOrNone(treNames) + "\nDSH: " + joinOrNone(dshNames)
+
+	event := types.AuditEvent{
+		UserID:    updater.ID,
+		Operation: types.AuditOperationUpdate,
+		Object:    project.EventObject(),
+		Body:      body,
+	}
+	return createOrError(tx, &event, "failed to record REDCap project links audit event")
+}
+
+func joinOrNone(items []string) string {
+	if len(items) == 0 {
+		return "none."
+	}
+	return strings.Join(items, ", ") + "."
 }
 
 func LogProjectTREApproval(tx *gorm.DB, approver types.User, project types.Project) error {

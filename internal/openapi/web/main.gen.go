@@ -783,6 +783,24 @@ func (e StudyLifecycleStatus) Valid() bool {
 	}
 }
 
+// Defines values for TokenAccess.
+const (
+	Full            TokenAccess = "full"
+	Sensitiveredcap TokenAccess = "sensitiveredcap"
+)
+
+// Valid indicates whether the value is a known member of the TokenAccess enum.
+func (e TokenAccess) Valid() bool {
+	switch e {
+	case Full:
+		return true
+	case Sensitiveredcap:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TrainingKind.
 const (
 	TrainingKindNhsd   TrainingKind = "training_kind_nhsd"
@@ -1917,20 +1935,39 @@ type StudyReview struct {
 
 // Token defines model for Token.
 type Token struct {
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "sensitiveredcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access TokenAccess `json:"access"`
+
 	// ExpiresAt Time in RFC3339 at which the token expires
 	ExpiresAt string `json:"expires_at"`
 	Id        string `json:"id"`
 	Name      string `json:"name"`
 }
 
+// TokenAccess What the token grants access to. "full" (the default) grants all scopes
+// of the environment's API. "sensitiveredcap" is only valid for the TRE API and
+// grants read access to the REDCap access list only.
+type TokenAccess string
+
 // TokenRequest defines model for TokenRequest.
 type TokenRequest struct {
-	Name         string `json:"name"`
-	ValidForDays int    `json:"valid_for_days"`
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "sensitiveredcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access       *TokenAccess `json:"access,omitempty"`
+	Name         string       `json:"name"`
+	ValidForDays int          `json:"valid_for_days"`
 }
 
 // TokenWithValue defines model for TokenWithValue.
 type TokenWithValue struct {
+	// Access What the token grants access to. "full" (the default) grants all scopes
+	// of the environment's API. "sensitiveredcap" is only valid for the TRE API and
+	// grants read access to the REDCap access list only.
+	Access TokenAccess `json:"access"`
+
 	// ExpiresAt Time in RFC3339 at which the token expires
 	ExpiresAt string `json:"expires_at"`
 	Id        string `json:"id"`

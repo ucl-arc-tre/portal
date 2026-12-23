@@ -1,6 +1,7 @@
 package web
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -13,22 +14,19 @@ import (
 )
 
 func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openapi.GetTokensEnvironmentParamsEnvironment) {
-	environmentName := types.EnvironmentName("")
-	switch environmentParam {
-	case openapi.GetTokensEnvironmentParamsEnvironmentTre:
-		environmentName = environments.TRE
-	case openapi.GetTokensEnvironmentParamsEnvironmentDsh:
-		environmentName = environments.DSH
+	environmentName, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
-
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
 	}
-	tokens, err := h.tokens.AllEnvironment(dshId)
+	tokens, err := h.tokens.AllEnvironment(environmentId)
 	if err != nil {
-		setError(ctx, err, "Failed to get DSH API tokens")
+		setError(ctx, err, "Failed to get environment API tokens")
 		return
 	}
 	response := []openapi.Token{}
@@ -37,6 +35,7 @@ func (h *Handler) GetTokensEnvironment(ctx *gin.Context, environmentParam openap
 			Id:        token.ID.String(),
 			Name:      token.Name,
 			ExpiresAt: openapi.FormatTime(token.ExpiresAt),
+			Access:    openapi.TokenAccess(token.Access),
 		})
 	}
 	ctx.JSON(http.StatusOK, response)
@@ -52,18 +51,17 @@ func (h *Handler) PostTokensEnvironment(
 	if err := bindJSONOrSetError(ctx, &request); err != nil {
 		return
 	}
-
-	environmentName := types.EnvironmentName("")
-	scopes := []string{}
-	switch environmentParam {
-	case openapi.PostTokensEnvironmentParamsEnvironmentTre:
-		environmentName = environments.TRE
-		scopes = []string{"tre:r", "tre:w"} // defined by the OpenAPI schema
-	case openapi.PostTokensEnvironmentParamsEnvironmentDsh:
-		environmentName = environments.DSH
-		scopes = []string{"dsh:r", "dsh:w"} // defined by the OpenAPI schema
+	environmentName, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	access, err := tokenScopes(environmentName, request.Access)
+	if err != nil {
+		setError(ctx, err, "Invalid token access")
+		return
+	}
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
@@ -72,12 +70,13 @@ func (h *Handler) PostTokensEnvironment(
 		ModelAuditable: types.ModelAuditable{Model: types.Model{ID: uuid.New()}},
 		Name:           request.Name,
 		ExpiresAt:      time.Now().Add(time.Duration(request.ValidForDays) * 24 * time.Hour),
+		Access:         access.Level,
 		CreatorUserID:  user.ID,
-		EnvironmentID:  dshId,
+		EnvironmentID:  environmentId,
 	}
-	tokenWithValue, err := h.tokens.Create(token, scopes)
+	tokenWithValue, err := h.tokens.Create(token, access.Scopes)
 	if err != nil {
-		setError(ctx, err, "Failed to get DSH API tokens")
+		setError(ctx, err, "Failed to create API token")
 		return
 	}
 	ctx.Header("Cache-Control", "no-store")
@@ -87,6 +86,7 @@ func (h *Handler) PostTokensEnvironment(
 		Value:     tokenWithValue.Value,
 		Name:      token.Name,
 		ExpiresAt: openapi.FormatTime(token.ExpiresAt),
+		Access:    openapi.TokenAccess(token.Access),
 	})
 }
 
@@ -95,26 +95,49 @@ func (h *Handler) DeleteTokensEnvironmentTokenId(
 	environmentParam openapi.DeleteTokensEnvironmentTokenIdParamsEnvironment,
 	tokenId string,
 ) {
-	environmentName := types.EnvironmentName("")
-	switch environmentParam {
-	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentTre:
-		environmentName = environments.TRE
-	case openapi.DeleteTokensEnvironmentTokenIdParamsEnvironmentDsh:
-		environmentName = environments.DSH
+	environmentName, err := tokenEnvironment(string(environmentParam))
+	if err != nil {
+		setError(ctx, err, "Invalid environment")
+		return
 	}
 
 	tokenUUID, err := parseUUIDOrSetError(ctx, tokenId)
 	if err != nil {
 		return
 	}
-	dshId, err := h.environments.EnvironmentId(environmentName)
+	environmentId, err := h.environments.EnvironmentId(environmentName)
 	if err != nil {
 		setError(ctx, err, "Failed to get environment")
 		return
 	}
-	if err := h.tokens.Delete(tokenUUID, dshId); err != nil {
+	if err := h.tokens.Delete(tokenUUID, environmentId); err != nil {
 		setError(ctx, err, "Failed to delete token")
 		return
 	}
 	ctx.Status(http.StatusNoContent)
+}
+
+func tokenEnvironment(environment string) (types.EnvironmentName, error) {
+	switch environment {
+	case "tre":
+		return environments.TRE, nil
+	case "dsh":
+		return environments.DSH, nil
+	default:
+		return "", types.NewErrClientInvalidObject(fmt.Sprintf("invalid environment: %v", environment))
+	}
+}
+
+func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) (types.TokenAccess, error) {
+	if access == nil || *access == openapi.Full {
+		switch environment {
+		case environments.TRE:
+			return types.TokenAccessTREFull(), nil
+		case environments.DSH:
+			return types.TokenAccessDsh(), nil
+		}
+	} else if *access == openapi.Sensitiveredcap && environment == environments.TRE {
+		return types.TokenAccessTRESensitiveRedcap(), nil
+	}
+	return types.TokenAccess{}, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
 }

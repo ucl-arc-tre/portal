@@ -96,17 +96,18 @@ describe("TRE project creation end-to-end", () => {
     cy.get(`[data-cy="approve-project-button"]`).click();
   });
 
-  it("trepos API should be able to get an api token", () => {
+  it("tre ops staff should be able to get an api token", () => {
     cy.loginAsTREOps();
 
     cy.visit("/profile");
-    cy.get('[data-cy="create-token-button"]').click();
-    cy.get('[data-cy="create-token-form"]').should("be.visible");
-    cy.get('[name="name"]').type(tokenName);
-    cy.get('button[aria-disabled="false"][type="submit"]').click();
-
-    cy.get('[data-cy="token-value"]').then(($div) => {
-      tokenValue = $div.text();
+    cy.get('[data-cy="tokens-tre"]').within(() => {
+      cy.get('[data-cy="create-token-button"]').click();
+      cy.get('[data-cy="create-token-form"]').should("be.visible");
+      cy.get('[name="name"]').type(tokenName);
+      cy.get('button[aria-disabled="false"][type="submit"]').click();
+      cy.get('[data-cy="token-value"]').then(($div) => {
+        tokenValue = $div.text();
+      });
     });
   });
 

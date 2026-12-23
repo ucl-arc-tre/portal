@@ -948,7 +948,16 @@ export type ContractObjectMetadata = {
 export type TokenRequest = {
     name: string;
     valid_for_days: number;
+    access?: TokenAccess;
 };
+
+/**
+ * What the token grants access to. "full" (the default) grants all scopes
+ * of the environment's API. "sensitiveredcap" is only valid for the TRE API and
+ * grants read access to the REDCap access list only.
+ *
+ */
+export type TokenAccess = 'full' | 'sensitiveredcap';
 
 export type Token = {
     id: string;
@@ -957,6 +966,7 @@ export type Token = {
      * Time in RFC3339 at which the token expires
      */
     expires_at: string;
+    access: TokenAccess;
 };
 
 export type TokenWithValue = Token & {

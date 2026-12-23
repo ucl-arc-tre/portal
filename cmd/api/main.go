@@ -55,18 +55,12 @@ func addWeb(router gin.IRouter) {
 
 // Add the TRE API defined by its OpenAPI spec with suitable middleware
 func addTRE(router gin.IRouter) {
-	middlewares := []apitre.MiddlewareFunc{
-		middleware.LimitBodySize,
-		middleware.NewDefaultRateLimit(),
-	}
-	basicAuthAccounts := config.TREUserAccounts()
-	if useBasicAuth := len(basicAuthAccounts) > 0; useBasicAuth {
-		router.Use(gin.BasicAuth(basicAuthAccounts))
-	} else {
-		middlewares = append(middlewares, middleware.NewJWT())
-	}
 	apitre.RegisterHandlersWithOptions(router, tre.New(), apitre.GinServerOptions{
-		Middlewares: middlewares,
+		Middlewares: []apitre.MiddlewareFunc{
+			middleware.LimitBodySize,
+			middleware.NewDefaultRateLimit(),
+			middleware.NewTREAuth(config.TREUserAccounts()),
+		},
 	})
 }
 

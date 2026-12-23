@@ -4,7 +4,13 @@ import Dialog from "../ui/Dialog";
 import Button from "../ui/Button";
 import TextLink from "../ui/TextLink";
 import { useForm } from "react-hook-form";
-import { deleteTokensByEnvironmentByTokenId, postTokensByEnvironment, getTokensByEnvironment, Token } from "@/openapi";
+import {
+  deleteTokensByEnvironmentByTokenId,
+  postTokensByEnvironment,
+  getTokensByEnvironment,
+  Token,
+  TokenAccess,
+} from "@/openapi";
 import { extractErrorMessage, responseIsError } from "@/lib/errorHandler";
 import styles from "./Tokens.module.css";
 import { Alert, AlertMessage, HelperText, Label } from "../ui/uikitExports";
@@ -14,9 +20,32 @@ type Props = {
   environment: "tre" | "dsh";
 };
 
+const environmentTitles: Record<Props["environment"], string> = {
+  tre: "TRE",
+  dsh: "DSH",
+};
+
+const environmentAPISpecs: Record<Props["environment"], string> = {
+  tre: "tre.yaml",
+  dsh: "dsh.yaml",
+};
+
+const environmentExamples: Record<Props["environment"], string> = {
+  tre: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/user-status?username=bob`,
+  dsh: `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/dsh/api/v0/approved-researchers`,
+};
+
+const accessLabels: Record<TokenAccess, string> = {
+  full: "Full",
+  sensitiveredcap: "REDCap access list only",
+};
+
+const redcapAccessExample = `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/sensitiveredcap/access`;
+
 type FormData = {
   name: string;
   expiryDays: string;
+  access: TokenAccess;
 };
 
 export default function Tokens(props: Props) {
@@ -26,9 +55,10 @@ export default function Tokens(props: Props) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [tokens, setTokens] = useState<Array<Token>>([]);
   const [tokenValue, setTokenValue] = useState<string | null>(null);
+  const [tokenAccess, setTokenAccess] = useState<TokenAccess>("full");
 
   const { environment } = props;
-  const environmentTitle = environment.toLocaleUpperCase();
+  const environmentTitle = environmentTitles[environment];
 
   useEffect(() => {
     const fetchTokens = async () => {
@@ -85,6 +115,7 @@ export default function Tokens(props: Props) {
         body: {
           name: data.name,
           valid_for_days: parseInt(data.expiryDays),
+          access: data.access,
         },
       });
       if (responseIsError(response) || !response.data) {
@@ -94,10 +125,12 @@ export default function Tokens(props: Props) {
       }
 
       setTokenValue(response.data.value);
+      setTokenAccess(response.data.access);
       const newToken: Token = {
         id: response.data.id,
         name: data.name,
         expires_at: response.data.expires_at,
+        access: response.data.access,
       };
       setTokens([...tokens, newToken]);
     } catch (error) {
@@ -116,11 +149,12 @@ export default function Tokens(props: Props) {
   } = useForm<FormData>({
     defaultValues: {
       name: "",
+      access: "full",
     },
   });
 
   return (
-    <>
+    <div data-cy={`tokens-${environment}`}>
       <Box>
         <div className={styles["title-container"]}>
           <h3>{environmentTitle} API Tokens</h3>
@@ -133,7 +167,9 @@ export default function Tokens(props: Props) {
           <div className={styles.list}>
             <p>No items to display</p>
             <HelperText>
-              <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environment}.yaml`}>
+              <TextLink
+                href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}
+              >
                 {environmentTitle} API
               </TextLink>{" "}
               tokens can be used to query the state of approved researchers and studies from the portal.
@@ -148,6 +184,7 @@ export default function Tokens(props: Props) {
                 <tr>
                   <th>Name</th>
                   <th>Expiry</th>
+                  {environment === "tre" && <th>Access</th>}
                   <th>Action</th>
                 </tr>
               </thead>
@@ -156,6 +193,7 @@ export default function Tokens(props: Props) {
                   <tr key={token.id} className={styles.row}>
                     <td>{token.name}</td>
                     <td>{token.expires_at}</td>
+                    {environment === "tre" && <td>{accessLabels[token.access]}</td>}
                     <td>
                       <Button
                         onClick={() => handleDelete(token.id)}
@@ -208,6 +246,19 @@ export default function Tokens(props: Props) {
                 </select>
               </div>
 
+              {environment === "tre" && (
+                <div className={styles.field}>
+                  <Label htmlFor="access">Access *</Label>
+                  <select id="access" {...register("access")}>
+                    <option value="full">Full TRE API</option>
+                    <option value="sensitiveredcap">REDCap access list only</option>
+                  </select>
+                  <HelperText>
+                    REDCap access tokens can only read the REDCap access list, e.g. for the REDCap proxy.
+                  </HelperText>
+                </div>
+              )}
+
               {formErrorMessage && <Error message={formErrorMessage} />}
 
               <div className={styles.actions}>
@@ -222,15 +273,14 @@ export default function Tokens(props: Props) {
             <div className={styles["token-container"]}>
               <Alert type="info">
                 Use this bearer token for the{" "}
-                <TextLink href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environment}.yaml`}>
+                <TextLink
+                  href={`https://github.com/ucl-arc-tre/portal/blob/main/api/${environmentAPISpecs[environment]}`}
+                >
                   {environmentTitle} API
                 </TextLink>{" "}
                 with e.g.
                 <p className={styles.code}>
-                  {environment === "dsh" &&
-                    `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/dsh/api/v0/approved-researchers`}
-                  {environment === "tre" &&
-                    `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/user-status?username=bob`}
+                  {tokenAccess === "sensitiveredcap" ? redcapAccessExample : environmentExamples[environment]}
                 </p>
               </Alert>
               <div className={styles["token-display"]} data-cy="token-value">
@@ -243,6 +293,6 @@ export default function Tokens(props: Props) {
           )}
         </Dialog>
       )}
-    </>
+    </div>
   );
 }

@@ -10,15 +10,19 @@ describe("Create use and delete DSH API tokens end-to-end", () => {
   it("dsh ops should become an approved researcher", () => {
     cy.loginAsDSHOps();
     cy.becomeApprovedResearcher();
+  });
 
+  it("dsh ops should be able to create DSH API token", () => {
+    cy.loginAsDSHOps();
     cy.visit("/profile");
-    cy.get('[data-cy="create-token-button"]').click();
-    cy.get('[data-cy="create-token-form"]').should("be.visible");
-    cy.get('[name="name"]').type(tokenName);
-    cy.get('button[aria-disabled="false"][type="submit"]').click();
-
-    cy.get('[data-cy="token-value"]').then(($div) => {
-      tokenValue = $div.text();
+    cy.get('[data-cy="tokens-dsh"]').within(() => {
+      cy.get('[data-cy="create-token-button"]').click();
+      cy.get('[data-cy="create-token-form"]').should("be.visible");
+      cy.get('[name="name"]').type(tokenName);
+      cy.get('button[aria-disabled="false"][type="submit"]').click();
+      cy.get('[data-cy="token-value"]').then(($div) => {
+        tokenValue = $div.text();
+      });
     });
   });
 

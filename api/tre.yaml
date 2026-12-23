@@ -122,6 +122,51 @@ paths:
         default:
           description: Unexpected error
 
+  /sensitiveredcap/access:
+    get:
+      description: |
+        For each live TRE project, the REDCap project IDs it may access.
+        TRE projects without access are listed with an empty list.
+      security:
+        - JWT: ["sensitiveredcap:r"]
+      parameters:
+        - in: header
+          name: If-None-Match
+          required: false
+          description: |
+            ETag from a previous response. If the access list is unchanged, the
+            response is 304 Not Modified with no body. If it has changed, or the
+            value doesn't match, the response is 200 with the full list.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: REDCap access list for all live TRE projects
+          headers:
+            ETag:
+              description: |
+                Opaque version of the access list. Send it back in If-None-Match
+                to get a 304 when nothing has changed.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SensitiveRedcapAccess"
+        "304":
+          description: Not modified; the access list matches the ETag in If-None-Match
+          headers:
+            ETag:
+              description: Current ETag of the access list (unchanged)
+              schema:
+                type: string
+        "401":
+          description: Unauthenticated
+        "500":
+          description: Internal server error
+        default:
+          description: Unexpected error
+
 components:
   securitySchemes:
     basicAuth:
@@ -349,6 +394,36 @@ components:
         deployed_version_updated_at:
           type: string
           description: Value of the updated_at field that the deployed version is, in RFC3339 format
+
+    SensitiveRedcapAccess:
+      type: object
+      required:
+        - generated_at
+        - projects
+      properties:
+        generated_at:
+          type: string
+          description: Instant the access list was generated, in RFC3339 format
+        projects:
+          type: array
+          description: Every live TRE project, including those without REDCap access
+          items:
+            $ref: "#/components/schemas/SensitiveRedcapAccessProject"
+
+    SensitiveRedcapAccessProject:
+      type: object
+      required:
+        - name
+        - redcap_project_ids
+      properties:
+        name:
+          type: string
+          description: Unique TRE project name
+        redcap_project_ids:
+          type: array
+          description: REDCap project IDs (pids) this TRE project may access. Empty if none
+          items:
+            type: integer
 
     Error:
       type: object
