@@ -6,8 +6,10 @@ import (
 	"github.com/ucl-arc-tre/portal/internal/types"
 )
 
+type RedcapProjectID = int
+
 // Maps TRE project names to an array of REDCap project IDs they have access to
-type ProjectTRERedcapAccess map[string][]int
+type ProjectTRERedcapAccess map[string][]RedcapProjectID
 
 type redcapAccessRow struct {
 	// TRE project name

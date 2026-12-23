@@ -56,7 +56,7 @@ func (h *Handler) PostTokensEnvironment(
 		setError(ctx, err, "Invalid environment")
 		return
 	}
-	access, scopes, err := tokenScopes(environmentName, request.Access)
+	access, err := tokenScopes(environmentName, request.Access)
 	if err != nil {
 		setError(ctx, err, "Invalid token access")
 		return
@@ -70,11 +70,11 @@ func (h *Handler) PostTokensEnvironment(
 		ModelAuditable: types.ModelAuditable{Model: types.Model{ID: uuid.New()}},
 		Name:           request.Name,
 		ExpiresAt:      time.Now().Add(time.Duration(request.ValidForDays) * 24 * time.Hour),
-		Access:         access,
+		Access:         access.Level,
 		CreatorUserID:  user.ID,
 		EnvironmentID:  environmentId,
 	}
-	tokenWithValue, err := h.tokens.Create(token, scopes)
+	tokenWithValue, err := h.tokens.Create(token, access.Scopes)
 	if err != nil {
 		setError(ctx, err, "Failed to create API token")
 		return
@@ -128,19 +128,16 @@ func tokenEnvironment(environment string) (types.EnvironmentName, error) {
 	}
 }
 
-// tokenScopes resolves the access level and the scopes granted to a new token for an
-// environment's API. Full access is the default; REDCap access is a read-only subset
-// of the TRE API.
-func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) (types.TokenAccess, []string, error) {
+func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess) (types.TokenAccess, error) {
 	if access == nil || *access == openapi.Full {
 		switch environment {
 		case environments.TRE:
-			return types.TokenAccessFull, []string{"tre:r", "tre:w"}, nil
+			return types.TokenAccessTREFull(), nil
 		case environments.DSH:
-			return types.TokenAccessFull, []string{"dsh:r", "dsh:w"}, nil
+			return types.TokenAccessDsh(), nil
 		}
 	} else if *access == openapi.Sensitiveredcap && environment == environments.TRE {
-		return types.TokenAccessSensitiveRedcap, []string{"sensitiveredcap:r"}, nil
+		return types.TokenAccessTRESensitiveRedcap(), nil
 	}
-	return "", nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
+	return types.TokenAccess{}, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
 }

@@ -52,7 +52,7 @@ func (s *Service) AllEnvironment(environmentId uuid.UUID) ([]types.Token, error)
 	return tokens, nil
 }
 
-// Create a DSH API token with the default scopes
+// Create an API token with scopes
 func (s *Service) Create(token types.Token, scopes []string) (*TokenWithValue, error) {
 	if time.Now().After(token.ExpiresAt) {
 		return nil, types.NewErrInvalidObject("cannot create an already expired token")

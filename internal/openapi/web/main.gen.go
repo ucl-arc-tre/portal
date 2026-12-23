@@ -2315,6 +2315,7 @@ type PostUsersUserIdTrainingJSONRequestBody = UserTrainingUpdate
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+
 	// (GET /agreements/{agreementType})
 	GetAgreementsAgreementType(c *gin.Context, agreementType AgreementType)
 
@@ -2555,6 +2556,7 @@ type MiddlewareFunc func(c *gin.Context)
 
 // GetAgreementsAgreementType operation middleware
 func (siw *ServerInterfaceWrapper) GetAgreementsAgreementType(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2579,6 +2581,7 @@ func (siw *ServerInterfaceWrapper) GetAgreementsAgreementType(c *gin.Context) {
 
 // GetAssets operation middleware
 func (siw *ServerInterfaceWrapper) GetAssets(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2653,6 +2656,7 @@ func (siw *ServerInterfaceWrapper) GetAssets(c *gin.Context) {
 
 // GetAuth operation middleware
 func (siw *ServerInterfaceWrapper) GetAuth(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2665,6 +2669,7 @@ func (siw *ServerInterfaceWrapper) GetAuth(c *gin.Context) {
 
 // GetContracts operation middleware
 func (siw *ServerInterfaceWrapper) GetContracts(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2739,6 +2744,7 @@ func (siw *ServerInterfaceWrapper) GetContracts(c *gin.Context) {
 
 // GetEnvironments operation middleware
 func (siw *ServerInterfaceWrapper) GetEnvironments(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2751,6 +2757,7 @@ func (siw *ServerInterfaceWrapper) GetEnvironments(c *gin.Context) {
 
 // PostFeedback operation middleware
 func (siw *ServerInterfaceWrapper) PostFeedback(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2763,6 +2770,7 @@ func (siw *ServerInterfaceWrapper) PostFeedback(c *gin.Context) {
 
 // GetLogout operation middleware
 func (siw *ServerInterfaceWrapper) GetLogout(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2775,6 +2783,7 @@ func (siw *ServerInterfaceWrapper) GetLogout(c *gin.Context) {
 
 // GetNotifications operation middleware
 func (siw *ServerInterfaceWrapper) GetNotifications(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2787,6 +2796,7 @@ func (siw *ServerInterfaceWrapper) GetNotifications(c *gin.Context) {
 
 // PostNotificationsRead operation middleware
 func (siw *ServerInterfaceWrapper) PostNotificationsRead(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2799,6 +2809,7 @@ func (siw *ServerInterfaceWrapper) PostNotificationsRead(c *gin.Context) {
 
 // DeleteNotificationsNotificationId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteNotificationsNotificationId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2823,6 +2834,7 @@ func (siw *ServerInterfaceWrapper) DeleteNotificationsNotificationId(c *gin.Cont
 
 // PostNotificationsNotificationIdRead operation middleware
 func (siw *ServerInterfaceWrapper) PostNotificationsNotificationIdRead(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2847,6 +2859,7 @@ func (siw *ServerInterfaceWrapper) PostNotificationsNotificationIdRead(c *gin.Co
 
 // GetProfile operation middleware
 func (siw *ServerInterfaceWrapper) GetProfile(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2859,6 +2872,7 @@ func (siw *ServerInterfaceWrapper) GetProfile(c *gin.Context) {
 
 // PostProfile operation middleware
 func (siw *ServerInterfaceWrapper) PostProfile(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2871,6 +2885,7 @@ func (siw *ServerInterfaceWrapper) PostProfile(c *gin.Context) {
 
 // GetProfileAgreements operation middleware
 func (siw *ServerInterfaceWrapper) GetProfileAgreements(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2883,6 +2898,7 @@ func (siw *ServerInterfaceWrapper) GetProfileAgreements(c *gin.Context) {
 
 // PostProfileAgreements operation middleware
 func (siw *ServerInterfaceWrapper) PostProfileAgreements(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2895,6 +2911,7 @@ func (siw *ServerInterfaceWrapper) PostProfileAgreements(c *gin.Context) {
 
 // GetProfileAgreementsAgreementId operation middleware
 func (siw *ServerInterfaceWrapper) GetProfileAgreementsAgreementId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2919,6 +2936,7 @@ func (siw *ServerInterfaceWrapper) GetProfileAgreementsAgreementId(c *gin.Contex
 
 // GetProfileTraining operation middleware
 func (siw *ServerInterfaceWrapper) GetProfileTraining(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2931,6 +2949,7 @@ func (siw *ServerInterfaceWrapper) GetProfileTraining(c *gin.Context) {
 
 // PostProfileTraining operation middleware
 func (siw *ServerInterfaceWrapper) PostProfileTraining(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -2943,6 +2962,7 @@ func (siw *ServerInterfaceWrapper) PostProfileTraining(c *gin.Context) {
 
 // GetProjects operation middleware
 func (siw *ServerInterfaceWrapper) GetProjects(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -2993,6 +3013,7 @@ func (siw *ServerInterfaceWrapper) GetProjects(c *gin.Context) {
 
 // GetProjectsDshProjectId operation middleware
 func (siw *ServerInterfaceWrapper) GetProjectsDshProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3017,6 +3038,7 @@ func (siw *ServerInterfaceWrapper) GetProjectsDshProjectId(c *gin.Context) {
 
 // PostProjectsDshProjectIdAccessReviewSignoff operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsDshProjectIdAccessReviewSignoff(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3041,6 +3063,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsDshProjectIdAccessReviewSignoff(c
 
 // GetProjectsSensitiveredcap operation middleware
 func (siw *ServerInterfaceWrapper) GetProjectsSensitiveredcap(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3053,6 +3076,7 @@ func (siw *ServerInterfaceWrapper) GetProjectsSensitiveredcap(c *gin.Context) {
 
 // PostProjectsSensitiveredcap operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcap(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3065,6 +3089,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcap(c *gin.Context) {
 
 // GetProjectsSensitiveredcapProjectId operation middleware
 func (siw *ServerInterfaceWrapper) GetProjectsSensitiveredcapProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3089,6 +3114,7 @@ func (siw *ServerInterfaceWrapper) GetProjectsSensitiveredcapProjectId(c *gin.Co
 
 // PutProjectsSensitiveredcapProjectId operation middleware
 func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3113,6 +3139,7 @@ func (siw *ServerInterfaceWrapper) PutProjectsSensitiveredcapProjectId(c *gin.Co
 
 // PostProjectsSensitiveredcapProjectIdDeploy operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdDeploy(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3137,6 +3164,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsSensitiveredcapProjectIdDeploy(c 
 
 // GetProjectsTre operation middleware
 func (siw *ServerInterfaceWrapper) GetProjectsTre(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3149,6 +3177,7 @@ func (siw *ServerInterfaceWrapper) GetProjectsTre(c *gin.Context) {
 
 // PostProjectsTre operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsTre(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3161,6 +3190,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsTre(c *gin.Context) {
 
 // PostProjectsTreAdminImport operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsTreAdminImport(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3173,6 +3203,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsTreAdminImport(c *gin.Context) {
 
 // PostProjectsTreAdminProjectIdApprove operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsTreAdminProjectIdApprove(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3197,6 +3228,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsTreAdminProjectIdApprove(c *gin.C
 
 // DeleteProjectsTreProjectId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteProjectsTreProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3221,6 +3253,7 @@ func (siw *ServerInterfaceWrapper) DeleteProjectsTreProjectId(c *gin.Context) {
 
 // GetProjectsTreProjectId operation middleware
 func (siw *ServerInterfaceWrapper) GetProjectsTreProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3245,6 +3278,7 @@ func (siw *ServerInterfaceWrapper) GetProjectsTreProjectId(c *gin.Context) {
 
 // PutProjectsTreProjectId operation middleware
 func (siw *ServerInterfaceWrapper) PutProjectsTreProjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3269,6 +3303,7 @@ func (siw *ServerInterfaceWrapper) PutProjectsTreProjectId(c *gin.Context) {
 
 // PostProjectsTreProjectIdAccessReviewSignoff operation middleware
 func (siw *ServerInterfaceWrapper) PostProjectsTreProjectIdAccessReviewSignoff(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3293,6 +3328,7 @@ func (siw *ServerInterfaceWrapper) PostProjectsTreProjectIdAccessReviewSignoff(c
 
 // PatchProjectsTreProjectIdStatus operation middleware
 func (siw *ServerInterfaceWrapper) PatchProjectsTreProjectIdStatus(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3326,6 +3362,7 @@ func (siw *ServerInterfaceWrapper) PatchProjectsTreProjectIdStatus(c *gin.Contex
 
 // GetStudies operation middleware
 func (siw *ServerInterfaceWrapper) GetStudies(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3408,6 +3445,7 @@ func (siw *ServerInterfaceWrapper) GetStudies(c *gin.Context) {
 
 // PostStudies operation middleware
 func (siw *ServerInterfaceWrapper) PostStudies(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3420,6 +3458,7 @@ func (siw *ServerInterfaceWrapper) PostStudies(c *gin.Context) {
 
 // PostStudiesAdminImport operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminImport(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -3432,6 +3471,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminImport(c *gin.Context) {
 
 // PostStudiesAdminStudyIdAssetsImport operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdAssetsImport(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3456,6 +3496,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdAssetsImport(c *gin.Co
 
 // PostStudiesAdminStudyIdContractsImport operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdContractsImport(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3480,6 +3521,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdContractsImport(c *gin
 
 // PostStudiesAdminStudyIdOwnerApprove operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdOwnerApprove(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3504,6 +3546,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdOwnerApprove(c *gin.Co
 
 // PostStudiesAdminStudyIdOwnerRequest operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdOwnerRequest(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3528,6 +3571,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdOwnerRequest(c *gin.Co
 
 // PostStudiesAdminStudyIdReview operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdReview(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3552,6 +3596,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesAdminStudyIdReview(c *gin.Context)
 
 // GetStudiesStudyId operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3576,6 +3621,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyId(c *gin.Context) {
 
 // PutStudiesStudyId operation middleware
 func (siw *ServerInterfaceWrapper) PutStudiesStudyId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3600,6 +3646,7 @@ func (siw *ServerInterfaceWrapper) PutStudiesStudyId(c *gin.Context) {
 
 // GetStudiesStudyIdAgreements operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAgreements(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3624,6 +3671,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAgreements(c *gin.Context) {
 
 // PostStudiesStudyIdAgreements operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdAgreements(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3648,6 +3696,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdAgreements(c *gin.Context) 
 
 // GetStudiesStudyIdAssets operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssets(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3672,6 +3721,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssets(c *gin.Context) {
 
 // PostStudiesStudyIdAssets operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdAssets(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3696,6 +3746,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdAssets(c *gin.Context) {
 
 // DeleteStudiesStudyIdAssetsAssetId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdAssetsAssetId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3729,6 +3780,7 @@ func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdAssetsAssetId(c *gin.Cont
 
 // GetStudiesStudyIdAssetsAssetId operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssetsAssetId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3762,6 +3814,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssetsAssetId(c *gin.Context
 
 // PutStudiesStudyIdAssetsAssetId operation middleware
 func (siw *ServerInterfaceWrapper) PutStudiesStudyIdAssetsAssetId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3795,6 +3848,7 @@ func (siw *ServerInterfaceWrapper) PutStudiesStudyIdAssetsAssetId(c *gin.Context
 
 // GetStudiesStudyIdAssetsAssetIdContracts operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssetsAssetIdContracts(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3828,6 +3882,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdAssetsAssetIdContracts(c *gi
 
 // GetStudiesStudyIdContracts operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContracts(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3852,6 +3907,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContracts(c *gin.Context) {
 
 // PostStudiesStudyIdContracts operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdContracts(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3876,6 +3932,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdContracts(c *gin.Context) {
 
 // DeleteStudiesStudyIdContractsContractId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdContractsContractId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3909,6 +3966,7 @@ func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdContractsContractId(c *gi
 
 // GetStudiesStudyIdContractsContractId operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContractsContractId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3942,6 +4000,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContractsContractId(c *gin.C
 
 // PutStudiesStudyIdContractsContractId operation middleware
 func (siw *ServerInterfaceWrapper) PutStudiesStudyIdContractsContractId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -3975,6 +4034,7 @@ func (siw *ServerInterfaceWrapper) PutStudiesStudyIdContractsContractId(c *gin.C
 
 // PostStudiesStudyIdContractsContractIdObjects operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdContractsContractIdObjects(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4008,6 +4068,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdContractsContractIdObjects(
 
 // DeleteStudiesStudyIdContractsContractIdObjectsContractObjectId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdContractsContractIdObjectsContractObjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4050,6 +4111,7 @@ func (siw *ServerInterfaceWrapper) DeleteStudiesStudyIdContractsContractIdObject
 
 // GetStudiesStudyIdContractsContractIdObjectsContractObjectId operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContractsContractIdObjectsContractObjectId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4092,6 +4154,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdContractsContractIdObjectsCo
 
 // GetStudiesStudyIdFeedback operation middleware
 func (siw *ServerInterfaceWrapper) GetStudiesStudyIdFeedback(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4116,6 +4179,7 @@ func (siw *ServerInterfaceWrapper) GetStudiesStudyIdFeedback(c *gin.Context) {
 
 // PostStudiesStudyIdOwnerRequest operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdOwnerRequest(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4140,6 +4204,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdOwnerRequest(c *gin.Context
 
 // PatchStudiesStudyIdPending operation middleware
 func (siw *ServerInterfaceWrapper) PatchStudiesStudyIdPending(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4164,6 +4229,7 @@ func (siw *ServerInterfaceWrapper) PatchStudiesStudyIdPending(c *gin.Context) {
 
 // PostStudiesStudyIdSignoff operation middleware
 func (siw *ServerInterfaceWrapper) PostStudiesStudyIdSignoff(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4188,6 +4254,7 @@ func (siw *ServerInterfaceWrapper) PostStudiesStudyIdSignoff(c *gin.Context) {
 
 // GetTokensEnvironment operation middleware
 func (siw *ServerInterfaceWrapper) GetTokensEnvironment(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4212,6 +4279,7 @@ func (siw *ServerInterfaceWrapper) GetTokensEnvironment(c *gin.Context) {
 
 // PostTokensEnvironment operation middleware
 func (siw *ServerInterfaceWrapper) PostTokensEnvironment(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4236,6 +4304,7 @@ func (siw *ServerInterfaceWrapper) PostTokensEnvironment(c *gin.Context) {
 
 // DeleteTokensEnvironmentTokenId operation middleware
 func (siw *ServerInterfaceWrapper) DeleteTokensEnvironmentTokenId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4269,6 +4338,7 @@ func (siw *ServerInterfaceWrapper) DeleteTokensEnvironmentTokenId(c *gin.Context
 
 // GetUsers operation middleware
 func (siw *ServerInterfaceWrapper) GetUsers(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4327,6 +4397,7 @@ func (siw *ServerInterfaceWrapper) GetUsers(c *gin.Context) {
 
 // PostUsersApprovedResearchersImportCsv operation middleware
 func (siw *ServerInterfaceWrapper) PostUsersApprovedResearchersImportCsv(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -4339,6 +4410,7 @@ func (siw *ServerInterfaceWrapper) PostUsersApprovedResearchersImportCsv(c *gin.
 
 // PostUsersInvite operation middleware
 func (siw *ServerInterfaceWrapper) PostUsersInvite(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -4351,6 +4423,7 @@ func (siw *ServerInterfaceWrapper) PostUsersInvite(c *gin.Context) {
 
 // GetUsersLookup operation middleware
 func (siw *ServerInterfaceWrapper) GetUsersLookup(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4377,6 +4450,7 @@ func (siw *ServerInterfaceWrapper) GetUsersLookup(c *gin.Context) {
 
 // GetUsersMetrics operation middleware
 func (siw *ServerInterfaceWrapper) GetUsersMetrics(c *gin.Context) {
+
 	for _, middleware := range siw.HandlerMiddlewares {
 		middleware(c)
 		if c.IsAborted() {
@@ -4389,6 +4463,7 @@ func (siw *ServerInterfaceWrapper) GetUsersMetrics(c *gin.Context) {
 
 // GetUsersUserId operation middleware
 func (siw *ServerInterfaceWrapper) GetUsersUserId(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4413,6 +4488,7 @@ func (siw *ServerInterfaceWrapper) GetUsersUserId(c *gin.Context) {
 
 // PutUsersUserIdAttributes operation middleware
 func (siw *ServerInterfaceWrapper) PutUsersUserIdAttributes(c *gin.Context) {
+
 	var err error
 	_ = err
 
@@ -4437,6 +4513,7 @@ func (siw *ServerInterfaceWrapper) PutUsersUserIdAttributes(c *gin.Context) {
 
 // PostUsersUserIdTraining operation middleware
 func (siw *ServerInterfaceWrapper) PostUsersUserIdTraining(c *gin.Context) {
+
 	var err error
 	_ = err
 
