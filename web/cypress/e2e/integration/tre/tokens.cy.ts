@@ -70,7 +70,7 @@ describe("Create use and delete TRE API tokens end-to-end", () => {
     // TRE token should not give access to REDCap API
     cy.request({
       method: "GET",
-      url: "/tre/api/v0/redcap/access",
+      url: "/tre/api/v0/sensitiveredcap/access",
       headers: headers,
       failOnStatusCode: false,
     }).then((response) => {
@@ -120,7 +120,7 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
       cy.get('[data-cy="create-token-button"]').click();
       cy.get('[data-cy="create-token-form"]').should("be.visible");
       cy.get('[name="name"]').type(tokenName);
-      cy.get('[name="access"]').select("redcap");
+      cy.get('[name="access"]').select("sensitiveredcap");
       cy.get('button[aria-disabled="false"][type="submit"]').click();
       cy.get('[data-cy="token-value"]').then(($div) => {
         tokenValue = $div.text();
@@ -131,14 +131,14 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
   it("without a token should not be able to get the REDCap access list", () => {
     cy.request({
       method: "GET",
-      url: "/tre/api/v0/redcap/access",
+      url: "/tre/api/v0/sensitiveredcap/access",
       failOnStatusCode: false,
     }).then((response) => {
       expect(response.status).to.be.equal(406);
     });
     cy.request({
       method: "GET",
-      url: "/tre/api/v0/redcap/access",
+      url: "/tre/api/v0/sensitiveredcap/access",
       headers: {
         authorization: `Bearer blah`,
       },
@@ -152,7 +152,7 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
     cy.wait(100); // for the token to become active
     cy.request({
       method: "GET",
-      url: "/tre/api/v0/redcap/access",
+      url: "/tre/api/v0/sensitiveredcap/access",
       headers: { authorization: `Bearer ${tokenValue}` },
     }).then((response) => {
       expect(response.status).to.equal(200);
@@ -176,7 +176,7 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
       const etag = response.headers.etag as string;
       cy.request({
         method: "GET",
-        url: "/tre/api/v0/redcap/access",
+        url: "/tre/api/v0/sensitiveredcap/access",
         headers: { authorization: `Bearer ${tokenValue}`, "if-none-match": etag },
       }).then((notModified) => {
         expect(notModified.status).to.equal(304);
@@ -211,7 +211,7 @@ describe("Create use and delete REDCap access TRE API tokens end-to-end", () => 
   it("the revoked token should be rejected", () => {
     cy.request({
       method: "GET",
-      url: "/tre/api/v0/redcap/access",
+      url: "/tre/api/v0/sensitiveredcap/access",
       headers: { authorization: `Bearer ${tokenValue}` },
       failOnStatusCode: false,
     }).then((response) => {

@@ -166,17 +166,17 @@ type ProjectUpdate struct {
 // ProjectUpdateStatus Current status of the project in the TRE
 type ProjectUpdateStatus string
 
-// RedcapAccess defines model for RedcapAccess.
-type RedcapAccess struct {
+// SensitiveRedcapAccess defines model for SensitiveRedcapAccess.
+type SensitiveRedcapAccess struct {
 	// GeneratedAt Instant the access list was generated, in RFC3339 format
 	GeneratedAt string `json:"generated_at"`
 
 	// Projects Every live TRE project, including those without REDCap access
-	Projects []RedcapAccessProject `json:"projects"`
+	Projects []SensitiveRedcapAccessProject `json:"projects"`
 }
 
-// RedcapAccessProject defines model for RedcapAccessProject.
-type RedcapAccessProject struct {
+// SensitiveRedcapAccessProject defines model for SensitiveRedcapAccessProject.
+type SensitiveRedcapAccessProject struct {
 	// Name Unique TRE project name
 	Name string `json:"name"`
 
@@ -223,8 +223,8 @@ type jWTContextKey string
 // basicAuthContextKey is the context key for basicAuth security scheme
 type basicAuthContextKey string
 
-// GetRedcapAccessParams defines parameters for GetRedcapAccess.
-type GetRedcapAccessParams struct {
+// GetSensitiveredcapAccessParams defines parameters for GetSensitiveredcapAccess.
+type GetSensitiveredcapAccessParams struct {
 	// IfNoneMatch ETag from a previous response. If the access list is unchanged, the
 	// response is 304 Not Modified with no body. If it has changed, or the
 	// value doesn't match, the response is 200 with the full list.
@@ -255,8 +255,8 @@ type ServerInterface interface {
 	// (POST /projects/{projectName})
 	PostProjectsProjectName(c *gin.Context, projectName string)
 
-	// (GET /redcap/access)
-	GetRedcapAccess(c *gin.Context, params GetRedcapAccessParams)
+	// (GET /sensitiveredcap/access)
+	GetSensitiveredcapAccess(c *gin.Context, params GetSensitiveredcapAccessParams)
 
 	// (GET /user-status)
 	GetUserStatus(c *gin.Context, params GetUserStatusParams)
@@ -331,16 +331,16 @@ func (siw *ServerInterfaceWrapper) PostProjectsProjectName(c *gin.Context) {
 	siw.Handler.PostProjectsProjectName(c, projectName)
 }
 
-// GetRedcapAccess operation middleware
-func (siw *ServerInterfaceWrapper) GetRedcapAccess(c *gin.Context) {
+// GetSensitiveredcapAccess operation middleware
+func (siw *ServerInterfaceWrapper) GetSensitiveredcapAccess(c *gin.Context) {
 
 	var err error
 	_ = err
 
-	c.Set(string(JWTScopes), []string{"redcap:r"})
+	c.Set(string(JWTScopes), []string{"sensitiveredcap:r"})
 
 	// Parameter object where we will unmarshal all parameters from the context
-	var params GetRedcapAccessParams
+	var params GetSensitiveredcapAccessParams
 
 	headers := c.Request.Header
 
@@ -370,7 +370,7 @@ func (siw *ServerInterfaceWrapper) GetRedcapAccess(c *gin.Context) {
 		}
 	}
 
-	siw.Handler.GetRedcapAccess(c, params)
+	siw.Handler.GetSensitiveredcapAccess(c, params)
 }
 
 // GetUserStatus operation middleware
@@ -449,5 +449,5 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/vm-images", wrapper.PostVmImages)
 	router.GET(options.BaseURL+"/projects", wrapper.GetProjects)
 	router.POST(options.BaseURL+"/projects/:projectName", wrapper.PostProjectsProjectName)
-	router.GET(options.BaseURL+"/redcap/access", wrapper.GetRedcapAccess)
+	router.GET(options.BaseURL+"/sensitiveredcap/access", wrapper.GetSensitiveredcapAccess)
 }

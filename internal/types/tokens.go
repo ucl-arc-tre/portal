@@ -9,8 +9,8 @@ import (
 const (
 	VerificationKeyKindEd25519 = VerificationKeyKind("ed25519")
 
-	TokenAccessFull   = TokenAccess("full")
-	TokenAccessRedcap = TokenAccess("redcap")
+	TokenAccessFull            = TokenAccess("full")
+	TokenAccessSensitiveRedcap = TokenAccess("sensitiveredcap")
 )
 
 // TokenAccess is what a token grants access to. Tokens created before this

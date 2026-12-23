@@ -18,14 +18,14 @@ import (
 	"github.com/ucl-arc-tre/portal/internal/service/projects"
 )
 
-func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAccessParams) {
-	access, err := h.projects.RedcapAccess()
+func (h *Handler) GetSensitiveredcapAccess(ctx *gin.Context, params openapi.GetSensitiveredcapAccessParams) {
+	access, err := h.projects.SensitiveRedcapAccess()
 	if err != nil {
 		setError(ctx, err)
 		return
 	}
 
-	entries := toApiRedcapAccessProjects(access)
+	entries := toApiSensitiveRedcapAccessProjects(access)
 	etag, err := redcapAccessETag(entries)
 	if err != nil {
 		log.Err(err).Msg("Failed to compute ETag")
@@ -47,30 +47,30 @@ func (h *Handler) GetRedcapAccess(ctx *gin.Context, params openapi.GetRedcapAcce
 		ctx.Status(http.StatusNotModified)
 		return
 	}
-	ctx.JSON(http.StatusOK, openapi.RedcapAccess{
+	ctx.JSON(http.StatusOK, openapi.SensitiveRedcapAccess{
 		GeneratedAt: time.Now().UTC().Format(config.TimeFormat),
 		Projects:    entries,
 	})
 }
 
-func toApiRedcapAccessProjects(access projects.ProjectTRERedcapAccess) []openapi.RedcapAccessProject {
-	out := []openapi.RedcapAccessProject{}
+func toApiSensitiveRedcapAccessProjects(access projects.ProjectTRERedcapAccess) []openapi.SensitiveRedcapAccessProject {
+	out := []openapi.SensitiveRedcapAccessProject{}
 	for name, pids := range access {
 		if pids == nil {
 			pids = []int{}
 		}
-		out = append(out, openapi.RedcapAccessProject{
+		out = append(out, openapi.SensitiveRedcapAccessProject{
 			Name:             name,
 			RedcapProjectIds: pids,
 		})
 	}
-	slices.SortStableFunc(out, func(a, b openapi.RedcapAccessProject) int {
+	slices.SortStableFunc(out, func(a, b openapi.SensitiveRedcapAccessProject) int {
 		return cmp.Compare(a.Name, b.Name)
 	})
 	return out
 }
 
-func redcapAccessETag(entries []openapi.RedcapAccessProject) (string, error) {
+func redcapAccessETag(entries []openapi.SensitiveRedcapAccessProject) (string, error) {
 	raw, err := json.Marshal(entries)
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal REDCap access for ETag: %w", err)

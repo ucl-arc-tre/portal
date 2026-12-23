@@ -43,7 +43,7 @@ func TestTokenScopes(t *testing.T) {
 	}{
 		{"tre default", environments.TRE, nil, types.TokenAccessFull, []string{"tre:r", "tre:w"}},
 		{"tre full", environments.TRE, &full, types.TokenAccessFull, []string{"tre:r", "tre:w"}},
-		{"tre redcap", environments.TRE, &redcap, types.TokenAccessRedcap, []string{"redcap:r"}},
+		{"tre redcap", environments.TRE, &redcap, types.TokenAccessSensitiveRedcap, []string{"sensitiveredcap:r"}},
 		{"dsh default", environments.DSH, nil, types.TokenAccessFull, []string{"dsh:r", "dsh:w"}},
 		{"dsh full", environments.DSH, &full, types.TokenAccessFull, []string{"dsh:r", "dsh:w"}},
 	} {

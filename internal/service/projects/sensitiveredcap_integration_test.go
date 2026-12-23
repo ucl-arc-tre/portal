@@ -351,7 +351,7 @@ func TestIntegration_RedcapAccess(t *testing.T) {
 	softDeletedProject := createRedcapProject("redcapsoftdeletedproject", deployed, new(98), treShared)
 	require.NoError(t, db.Where("id = ?", softDeletedProject.ProjectID).Delete(&types.Project{}).Error)
 
-	access, err := svc.RedcapAccess()
+	access, err := svc.SensitiveRedcapAccess()
 
 	require.NoError(t, err)
 	assert.Equal(t, ProjectTRERedcapAccess{

@@ -37,10 +37,10 @@ const environmentExamples: Record<Props["environment"], string> = {
 
 const accessLabels: Record<TokenAccess, string> = {
   full: "Full",
-  redcap: "REDCap access list only",
+  sensitiveredcap: "REDCap access list only",
 };
 
-const redcapAccessExample = `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/redcap/access`;
+const redcapAccessExample = `curl -H "Authorization: Bearer <token>" \ https://portal.arc.ucl.ac.uk/tre/api/v0/sensitiveredcap/access`;
 
 type FormData = {
   name: string;
@@ -251,7 +251,7 @@ export default function Tokens(props: Props) {
                   <Label htmlFor="access">Access *</Label>
                   <select id="access" {...register("access")}>
                     <option value="full">Full TRE API</option>
-                    <option value="redcap">REDCap access list only</option>
+                    <option value="sensitiveredcap">REDCap access list only</option>
                   </select>
                   <HelperText>
                     REDCap access tokens can only read the REDCap access list, e.g. for the REDCap proxy.
@@ -280,7 +280,7 @@ export default function Tokens(props: Props) {
                 </TextLink>{" "}
                 with e.g.
                 <p className={styles.code}>
-                  {tokenAccess === "redcap" ? redcapAccessExample : environmentExamples[environment]}
+                  {tokenAccess === "sensitiveredcap" ? redcapAccessExample : environmentExamples[environment]}
                 </p>
               </Alert>
               <div className={styles["token-display"]} data-cy="token-value">

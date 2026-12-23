@@ -953,11 +953,11 @@ export type TokenRequest = {
 
 /**
  * What the token grants access to. "full" (the default) grants all scopes
- * of the environment's API. "redcap" is only valid for the TRE API and
+ * of the environment's API. "sensitiveredcap" is only valid for the TRE API and
  * grants read access to the REDCap access list only.
  *
  */
-export type TokenAccess = 'full' | 'redcap';
+export type TokenAccess = 'full' | 'sensitiveredcap';
 
 export type Token = {
     id: string;

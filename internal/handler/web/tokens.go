@@ -139,8 +139,8 @@ func tokenScopes(environment types.EnvironmentName, access *openapi.TokenAccess)
 		case environments.DSH:
 			return types.TokenAccessFull, []string{"dsh:r", "dsh:w"}, nil
 		}
-	} else if *access == openapi.Redcap && environment == environments.TRE {
-		return types.TokenAccessRedcap, []string{"redcap:r"}, nil
+	} else if *access == openapi.Sensitiveredcap && environment == environments.TRE {
+		return types.TokenAccessSensitiveRedcap, []string{"sensitiveredcap:r"}, nil
 	}
 	return "", nil, types.NewErrClientInvalidObject(fmt.Sprintf("invalid token access for %v", environment))
 }

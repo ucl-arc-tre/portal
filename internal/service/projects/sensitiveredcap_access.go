@@ -17,7 +17,7 @@ type redcapAccessRow struct {
 	RedcapProjectID *int
 }
 
-func (s *Service) RedcapAccess() (ProjectTRERedcapAccess, error) {
+func (s *Service) SensitiveRedcapAccess() (ProjectTRERedcapAccess, error) {
 	var access []redcapAccessRow
 	err := s.db.Model(&types.ProjectTRE{}).
 		Scopes(liveProjectTREs).

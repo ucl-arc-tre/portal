@@ -122,13 +122,13 @@ paths:
         default:
           description: Unexpected error
 
-  /redcap/access:
+  /sensitiveredcap/access:
     get:
       description: |
         For each live TRE project, the REDCap project IDs it may access.
         TRE projects without access are listed with an empty list.
       security:
-        - JWT: ["redcap:r"]
+        - JWT: ["sensitiveredcap:r"]
       parameters:
         - in: header
           name: If-None-Match
@@ -152,7 +152,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RedcapAccess"
+                $ref: "#/components/schemas/SensitiveRedcapAccess"
         "304":
           description: Not modified; the access list matches the ETag in If-None-Match
           headers:
@@ -395,7 +395,7 @@ components:
           type: string
           description: Value of the updated_at field that the deployed version is, in RFC3339 format
 
-    RedcapAccess:
+    SensitiveRedcapAccess:
       type: object
       required:
         - generated_at
@@ -408,9 +408,9 @@ components:
           type: array
           description: Every live TRE project, including those without REDCap access
           items:
-            $ref: "#/components/schemas/RedcapAccessProject"
+            $ref: "#/components/schemas/SensitiveRedcapAccessProject"
 
-    RedcapAccessProject:
+    SensitiveRedcapAccessProject:
       type: object
       required:
         - name

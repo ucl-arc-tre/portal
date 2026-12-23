@@ -8,7 +8,7 @@ import (
 
 // basicAuthScopes are the scopes that TRE Basic Auth accounts
 // implicitly hold. Routes requiring any other scope always need a JWT.
-var basicAuthScopes = []string{"tre:r", "tre:w", "redcap:r"}
+var basicAuthScopes = []string{"tre:r", "tre:w", "sensitiveredcap:r"}
 
 // NewTREAuth authenticates TRE API requests. Without Basic Auth accounts every
 // route requires a JWT. With them, routes whose required scopes are all legacy
