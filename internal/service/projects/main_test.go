@@ -71,17 +71,17 @@ func TestCreateProjectTRE(t *testing.T) {
 			wantErr: "cannot have fewer than 1 egress approver",
 		},
 		{
-			name:    "airlock whitelist with malformed entry",
+			name:    "airlock outbound whitelist with malformed entry",
 			mutate:  func(r *openapi.ProjectTRERequest) { r.AirlockOutboundWhitelist = whitelist("not an ip!") },
 			wantErr: "airlock outbound whitelist must contain only IPs or FQDNs",
 		},
 		{
-			name:    "airlock whitelist with malformed entry",
+			name:    "airlock ssh whitelist with malformed entry",
 			mutate:  func(r *openapi.ProjectTRERequest) { r.AirlockSshWhitelist = whitelist("not an ip!") },
 			wantErr: "airlock SSH whitelist must contain only IPs",
 		},
 		{
-			name:    "airlock whitelist rejects IPv6",
+			name:    "airlock outbound whitelist rejects IPv6",
 			mutate:  func(r *openapi.ProjectTRERequest) { r.AirlockOutboundWhitelist = whitelist("::1") },
 			wantErr: "airlock outbound whitelist must contain only IPs or FQDNs",
 		},
